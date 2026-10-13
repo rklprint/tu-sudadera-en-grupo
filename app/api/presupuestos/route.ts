@@ -51,6 +51,19 @@ type QuoteInput = {
 
 const MAX_QUOTE_REQUEST_BYTES = 16 * 1024 * 1024;
 
+/** Read-only readiness check, without infrastructure details or credentials. */
+export async function GET() {
+  const { DB, BUCKET } = getSiteRuntimeEnv();
+  let available = false;
+  if (DB) {
+    try {
+      await DB.prepare("SELECT id FROM quote_requests LIMIT 1").first();
+      available = true;
+    } catch { /* Keep the contact alternative available. */ }
+  }
+  return secureJson({ available, uploadsAvailable: available && Boolean(BUCKET) }, { headers: { "Cache-Control": "no-store" } });
+}
+
 function trim(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }

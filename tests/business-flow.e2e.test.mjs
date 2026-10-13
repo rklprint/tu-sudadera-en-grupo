@@ -29,6 +29,14 @@ const runtime = {
 const execution = { waitUntil() {}, passThroughOnException() {} };
 const origin = "https://e2e.example.invalid";
 
+test("quote readiness checks persistent storage without creating a quote", async () => {
+  const before = db.query("SELECT count(*) AS total FROM quote_requests").total;
+  const result = await request("/api/presupuestos");
+  assert.equal(result.response.status, 200);
+  assert.deepEqual(result.body, { available: true, uploadsAvailable: true });
+  assert.equal(db.query("SELECT count(*) AS total FROM quote_requests").total, before);
+});
+
 test("100-unit boundary migration is scoped and repeatable", () => {
   const fixture = new D1TestDatabase();
   fixture.execute("INSERT INTO products (id, name, slug, category, model) VALUES (1, 'QA', 'sudadera-gildan-18500', 'hoodie', 'Gildan 18500'), (2, 'Other', 'other', 'hoodie', 'Other')");

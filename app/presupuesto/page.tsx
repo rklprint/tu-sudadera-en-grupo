@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Script from "next/script";
 import { FlowFooter, FlowHeader, FlowSteps } from "@/app/_components/flow-shell";
 import { WhatsAppLink } from "@/app/_components/whatsapp-link";
+import { QuickInquiry } from "@/app/_components/quick-inquiry";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { trackProductEvent } from "@/lib/analytics";
 import { normalizePersonalizerSelection, pricingForSelection, type PersonalizerSelection } from "@/lib/commercial";
 import { DEFAULT_CATALOG, type CatalogProduct } from "@/lib/catalog";
@@ -100,6 +102,7 @@ function QuotePageContent() {
     website: "",
   });
   const [sending, setSending] = useState(false);
+  const [availability, setAvailability] = useState<{ available: boolean; uploadsAvailable: boolean } | null>(null);
   const [error, setError] = useState("");
   const errorRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
@@ -113,6 +116,15 @@ function QuotePageContent() {
     widgetId.current = api.render(turnstileRef.current, { sitekey: turnstileSiteKey, action: "quote_request", theme: "light", size: "flexible" });
   };
   useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    fetch("/api/presupuestos", { signal: controller.signal, cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error("unavailable");
+        const result = await response.json();
+        setAvailability({ available: result.available === true, uploadsAvailable: result.uploadsAvailable === true });
+      }).catch(() => setAvailability({ available: false, uploadsAvailable: false }))
+      .finally(() => clearTimeout(timeout));
     fetch("/api/catalogo").then(async response => {
       if (response.ok) {
         const result = await response.json() as { products?: CatalogProduct[] };
@@ -120,6 +132,8 @@ function QuotePageContent() {
       }
     }).catch(() => undefined);
     return () => {
+      controller.abort();
+      clearTimeout(timeout);
       if (widgetId.current !== undefined) (window as TurnstileWindow).turnstile?.remove(widgetId.current);
       widgetId.current = undefined;
     };
@@ -199,13 +213,25 @@ function QuotePageContent() {
     ["Total estimado · IVA incluido", money(pricing?.quotedUnitPriceCents == null ? null : pricing.quotedUnitPriceCents * form.quantity)],
   ];
 
+  const whatsappConfiguration = { product: configuration.product, model: configuration.model, color: configuration.color, quantity: form.quantity, design: configuration.backDesign, printColor: configuration.printColor, front: configuration.frontDesign, sleeve: configuration.sleeve };
+  const hasConfiguration = query.has("productSlug");
+
+  if (!hasConfiguration || availability?.available === false) return <main className="flow-page">
+    <FlowHeader current="quote" />
+    <section className="quote-hero"><div><p className="flow-eyebrow">Tu primer paso</p><h1>Cuéntanos<br /><em>vuestra idea.</em></h1></div><p>Te ayudamos a concretar la prenda, el diseño y la cantidad. Antes de producir, vuestro grupo aprueba la propuesta.</p></section>
+    <div className="inquiry-layout"><QuickInquiry configuration={hasConfiguration ? whatsappConfiguration : undefined} initialGroup={queriedGroupType} /><aside><h2>También puedes escribirnos</h2><a href={`mailto:${CONTACT_EMAIL}`} onClick={() => void trackProductEvent("contact_email_clicked", { source: "quick_inquiry" })}>{CONTACT_EMAIL}</a><p>Incluye la prenda que os interesa, cuántos sois aproximadamente y la fecha del evento. Si aún no lo sabes, empezamos por la idea.</p><Link href={hasConfiguration ? `/?${editQuery.toString()}#personalizador` : "/#personalizador"}>{hasConfiguration ? "Volver a mi diseño" : "Explorar el personalizador"} ↗</Link></aside></div>
+    <FlowFooter />
+  </main>;
+
+  if (!availability) return <main className="flow-page"><FlowHeader current="quote" /><section className="order-loading" role="status"><p>Preparando tu consulta…</p></section><FlowFooter /></main>;
+
   return <main className="flow-page">
     <FlowHeader current="quote" />
     <FlowSteps active={2} />
     <section className="quote-hero">
       <div>
         <p className="flow-eyebrow">Solicitud de presupuesto</p>
-        <h1>Contadnos<br /><em>quiénes sois.</em></h1>
+        <h1>Cuéntanos<br /><em>quiénes sois.</em></h1>
       </div>
       <p>No pagaréis nada ahora. Revisaremos vuestra idea y os contactaremos para confirmar diseño, cantidad y precio antes de abrir el pedido.</p>
     </section>
@@ -222,7 +248,7 @@ function QuotePageContent() {
       </aside>
 
       <form className="quote-form" onSubmit={submit}>
-        <div className="form-heading"><span>01</span><div><h2>Datos del organizador</h2><p>Los campos con * son obligatorios. El resto es opcional.</p></div></div>
+        <div className="form-heading"><span>01</span><div><h2>Tus datos de contacto</h2><p>Solo necesitamos los datos del organizador. Los campos con * son obligatorios.</p></div></div>
         <div className="form-grid">
           <label className="wide"><span>Nombre y apellidos *</span><input required minLength={2} maxLength={80} autoComplete="name" value={form.organizerName} onChange={event => setField("organizerName", event.target.value)} placeholder="Ej. Lucía Martínez" /></label>
           <label><span>WhatsApp *</span><input required type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={event => setField("phone", event.target.value)} placeholder="600 000 000" /></label>
@@ -230,6 +256,7 @@ function QuotePageContent() {
           <label className="wide"><span>Nombre del grupo *</span><input required minLength={2} maxLength={90} value={form.groupName} onChange={event => setField("groupName", event.target.value)} placeholder="Ej. Promoción 2026 · IES Las Encinas" /></label>
         </div>
 
+        <p>¿Aún no sabes la prenda o la cantidad? <Link href="/presupuesto">Empezar una consulta sencilla</Link>.</p>
         <div className="form-heading second"><span>02</span><div><h2>Datos del grupo</h2><p>Una aproximación es suficiente para preparar la primera propuesta.</p></div></div>
         <div className="form-grid">
           <label><span>Tipo de grupo</span><select value={form.groupType} onChange={event => setField("groupType", event.target.value)}>{groupTypes.map(type => <option key={type}>{type}</option>)}</select></label>
@@ -239,7 +266,7 @@ function QuotePageContent() {
           </div>
         <details className="quote-optional" open={configuration.designPath === "upload"}><summary>Añadir diseño, referencias o comentarios (opcional)</summary><div className="form-grid">
           <label className="wide"><span>Enlace a referencias</span><input type="url" maxLength={500} value={form.referenceUrl} onChange={event => setField("referenceUrl", event.target.value)} placeholder="Drive, Instagram, Pinterest… También podréis enviarlas por WhatsApp" /></label>
-          <label className="wide quote-file-field"><span>Adjuntar diseño o referencia</span><input type="file" accept=".png,.jpg,.jpeg,.pdf,.ai,image/png,image/jpeg,application/pdf,application/postscript" onChange={event => { const file = event.target.files?.[0] || null; setDesignFile(file); if (file) void trackProductEvent("archivo_uploaded", { product_type: configuration.product.toLowerCase().includes("camiseta") ? "tshirt" : "hoodie" }); }} /><small>{designFile ? `${designFile.name} · ${(designFile.size / 1024 / 1024).toFixed(1).replace(".0", "")} MB` : "PNG, JPG, PDF o AI · máximo 15 MB"}</small></label>
+          {availability.uploadsAvailable && <label className="wide quote-file-field"><span>Adjuntar diseño o referencia</span><input type="file" accept=".png,.jpg,.jpeg,.pdf,.ai,image/png,image/jpeg,application/pdf,application/postscript" onChange={event => { const file = event.target.files?.[0] || null; setDesignFile(file); if (file) void trackProductEvent("archivo_uploaded", { product_type: configuration.product.toLowerCase().includes("camiseta") ? "tshirt" : "hoodie" }); }} /><small>{designFile ? `${designFile.name} · ${(designFile.size / 1024 / 1024).toFixed(1).replace(".0", "")} MB` : "PNG, JPG, PDF o AI · máximo 15 MB"}</small></label>}
           <label className="wide"><span>Contadnos lo que tenéis en mente</span><textarea maxLength={1200} rows={5} value={form.notes} onChange={event => setField("notes", event.target.value)} placeholder="Nombres individuales, fecha del viaje, dudas, una broma del grupo…" /></label>
           <label className="honeypot" aria-hidden="true"><span>Web</span><input tabIndex={-1} autoComplete="off" value={form.website} onChange={event => setField("website", event.target.value)} /></label>
         </div>
@@ -249,7 +276,7 @@ function QuotePageContent() {
         {turnstileSiteKey && <div className="turnstile-field"><div ref={turnstileRef} /></div>}
         <label className="consent-field"><input required type="checkbox" checked={form.privacyAccepted} onChange={event => setField("privacyAccepted", event.target.checked)} /><span>Acepto que utilicéis estos datos únicamente para preparar el presupuesto y contactarme sobre este pedido. <Link href="/privacidad" target="_blank">Más información sobre privacidad</Link>.</span></label>
         {error && <p ref={errorRef} tabIndex={-1} className="form-error" role="alert">{error}</p>}
-        <button className="quote-submit" type="submit" disabled={sending}><span><small>{sending ? "Guardando la solicitud" : "Sin compromiso"}</small>{sending ? "Un momento…" : "Enviar mi idea"}</span><b>{sending ? "···" : "↗"}</b></button>
+        <button className="quote-submit" type="submit" disabled={sending}><span><small>{sending ? "Guardando la solicitud" : "Revisión de vuestra idea"}</small>{sending ? "Un momento…" : "Enviar mi idea"}</span><b>{sending ? "···" : "↗"}</b></button>
         <p className="form-destination">Al guardarse la solicitud veréis su referencia y podréis consultar el estado. La propuesta final requiere vuestra aprobación.</p>
       </form>
     </section>

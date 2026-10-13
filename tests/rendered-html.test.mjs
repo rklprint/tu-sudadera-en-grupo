@@ -93,3 +93,19 @@ test("publishes sitemap and robots while keeping private flows out of search", a
   assert.equal(privatePage.status, 200);
   assert.match(await privatePage.text(), /<meta(?=[^>]*name=["']robots["'])(?=[^>]*content=["']noindex, nofollow[^"']*["'])/i);
 });
+
+test("missing storage exposes contact fallback and forged receipts never render success", async () => {
+  const readiness = await fetchPath("/api/presupuestos", "application/json");
+  assert.equal(readiness.status, 200);
+  assert.deepEqual(await readiness.json(), { available: false, uploadsAvailable: false });
+  assert.match(readiness.headers.get("cache-control"), /no-store/);
+  const direct = await (await fetchPath("/presupuesto")).text();
+  assert.match(direct, /Continuar en WhatsApp/);
+  assert.match(direct, /Por decidir/);
+  const forged = await (await fetchPath("/presupuesto/recibido?ref=FAKE&mail=sent")).text();
+  assert.doesNotMatch(forged, /Solicitud registrada|confirmación por correo/);
+  assert.match(forged, /No podemos confirmar la recepción/);
+  const instagram = await (await fetchPath("/instagram")).text();
+  assert.match(instagram, /Diseños de referencia/);
+  assert.match(instagram, /solo se envía cuando pulses Enviar/);
+});

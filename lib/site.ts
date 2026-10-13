@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const SITE_NAME = "Tu Sudadera en Grupo";
 export const SITE_URL = "https://tusudaderaengrupo.es";
 export const SITE_DESCRIPTION =
-  "Sudaderas personalizadas para colegios, fin de curso y grupos desde 22 €. Precio con IVA, diseño, nombres, DTF delante y detrás y envío a Península incluidos.";
+  "Sudaderas y camisetas personalizadas para colegios, promociones, peñas y equipos. Nombre individual incluido. Explora prendas y precios o cuéntanos la idea de vuestro grupo.";
 export const SOCIAL_IMAGE = "/og-image.png";
 
 const socialImage = {

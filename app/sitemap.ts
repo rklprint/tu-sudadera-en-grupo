@@ -3,9 +3,15 @@ import { audiencePageList } from "@/app/_content/audiences";
 import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date("2026-08-20T00:00:00+02:00");
+  const lastModified = new Date("2026-10-13T00:00:00+02:00");
 
   return [
+    {
+      url: `${SITE_URL}/instagram`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
     {
       url: SITE_URL,
       lastModified,

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/contact";
 import { WhatsAppLink } from "@/app/_components/whatsapp-link";
 
@@ -36,6 +37,7 @@ export function FlowFooter() {
     <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
     <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>
     <WhatsAppLink source="flow_footer" />
+    <a href={BRAND.instagram} target="_blank" rel="noopener noreferrer">{BRAND.handle}</a>
     <span><Link href="/privacidad">Privacidad</Link> · <Link href="/cookies">Cookies</Link> · Hecho para pertenecer ✦</span>
   </footer>;
 }

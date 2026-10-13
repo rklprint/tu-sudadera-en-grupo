@@ -15,6 +15,7 @@ import "./premium.css";
 import "./customizer-mobile.css";
 import "./legibility.css";
 import "./customizer-simple.css";
+import "./brand.css";
 
 const geistSans = localFont({
   src: "../.vinext/fonts/geist-8ac0455e797f/geist-98bbbccb.woff2",

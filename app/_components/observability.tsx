@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { trackProductEvent } from "@/lib/analytics";
+import { acquisitionSource } from "@/lib/acquisition";
 
 let initialized = false;
 
@@ -33,7 +34,9 @@ export function Observability() {
         },
       });
       initialized = true;
-      if (window.location.pathname === "/") void trackProductEvent("homepage_viewed", { source: "direct_or_referral" });
+      const source = acquisitionSource(window.location.search, document.referrer);
+      if (source === "instagram") void trackProductEvent("instagram_visit", { source });
+      if (window.location.pathname === "/") void trackProductEvent("homepage_viewed", { source });
       }).catch(() => undefined);
     return () => { cancelled = true; };
   }, []);
