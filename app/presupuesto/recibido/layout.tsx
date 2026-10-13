@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { createPageMetadata } from "@/lib/site";
 
 export const metadata = createPageMetadata({
-  title: "Solicitud de presupuesto recibida",
+  title: "Estado de la solicitud de presupuesto",
   description:
     "Confirmación privada de una solicitud de presupuesto de Tu Sudadera en Grupo.",
   path: "/presupuesto/recibido",

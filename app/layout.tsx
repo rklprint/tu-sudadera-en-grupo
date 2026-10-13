@@ -54,14 +54,14 @@ export const metadata: Metadata = {
     images: [
       {
         url: SOCIAL_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: "Sudaderas personalizadas para grupos — Tu Sudadera en Grupo",
+        width: 1139,
+        height: 1381,
+        alt: "Sudadera azul cielo para personalizar — Tu Sudadera en Grupo",
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: `Sudaderas personalizadas para colegios y grupos | Precios claros`,
     description: SITE_DESCRIPTION,
     images: [SOCIAL_IMAGE],
