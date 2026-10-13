@@ -12,5 +12,5 @@
 @media(max-width:850px){.garment-cards{grid-template-columns:1fr}.brand-contact,.inquiry-layout{grid-template-columns:1fr;gap:20px}.instagram-intro{grid-template-columns:1fr .6fr;gap:20px}.instagram-intro h1{font-size:44px}}
 @media(max-width:600px){.garment-directory,.brand-about,.brand-contact{padding:56px 20px}.garment-cards article{grid-template-columns:40% 1fr}.garment-cards article>div{padding:22px 16px 22px 4px}.garment-cards h3{font-size:23px}.brand-about>div{grid-template-columns:1fr;gap:12px}.instagram-intro{display:flex;flex-direction:column;align-items:stretch;padding:32px 20px}.instagram-intro h1{font-size:42px}.instagram-intro img{max-height:270px}.instagram-shortcuts{grid-template-columns:1fr}.quick-inquiry .form-grid{grid-template-columns:1fr}.inquiry-layout{padding:0 16px 48px}.quick-inquiry{padding:24px 18px}.hero-consult{font-size:14px}.brand-final-link{font-size:14px;gap:16px}.flow-footer{overflow-wrap:anywhere}}
 
-.hero-inquiry { font-size: .9rem; line-height: 1.6; margin: -1rem 0 1.5rem; }
+.hero-inquiry { font-size: .9rem; line-height: 1.6; margin: 1rem 0 1.5rem; }
 .hero-inquiry a { text-decoration: underline; text-underline-offset: .2em; }
