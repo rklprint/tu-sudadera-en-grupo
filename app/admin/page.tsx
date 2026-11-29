@@ -7,10 +7,13 @@ import { chatGPTSignOutPath } from "@/app/chatgpt-auth";
 import { requireAdminPage } from "@/lib/admin-auth";
 import { AdminDashboard } from "@/app/admin/admin-dashboard";
 import { readCatalog } from "@/lib/catalog-store";
+import { redirect } from 'next/navigation';
+import { groupOrdersEnabled } from '@/lib/launch';
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  if (!groupOrdersEnabled()) redirect('/admin/consultas');
   const user = await requireAdminPage();
   if (!user) return <main className="admin-denied"><div><span>⌁</span><p>Acceso restringido</p><h1>Esta cuenta no tiene permiso.</h1><p>El panel solo admite el correo definido como administrador. La política es de denegación por defecto.</p><Link href="/">Volver a la web</Link></div></main>;
 

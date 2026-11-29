@@ -1,3 +1,4 @@
+import { groupOrdersEnabled, groupOrdersUnavailable } from '@/lib/launch';
 import { ensureQuoteSchema } from "@/db";
 import { trackServerProductEvent } from "@/lib/analytics";
 import { sendPaymentReceiptEmail } from "@/lib/order-emails";
@@ -8,6 +9,7 @@ import { reportServerError } from "@/lib/observability";
 import { getAppUrl } from "@/lib/app-origin";
 
 export async function POST(request: Request) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   const sizeError = rejectOversizedRequest(request, 64 * 1024);
   if (sizeError) return sizeError;
   const limited = takeRateLimit(request, "redsys_notification", { limit: 300, windowMs: 10 * 60_000 });

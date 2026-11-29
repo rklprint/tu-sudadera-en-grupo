@@ -1,3 +1,4 @@
+import { groupOrdersEnabled, groupOrdersUnavailable } from '@/lib/launch';
 import { ensureQuoteSchema } from "@/db";
 import { getRedsysConfig, verifyPaymentCancellationToken } from "@/lib/payments/redsys";
 import { getSiteRuntimeEnv } from "@/lib/runtime-env";
@@ -12,6 +13,7 @@ import {
 type RouteContext = { params: Promise<{ reference: string }> };
 
 export async function POST(request: Request, context: RouteContext) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   const rejected = rejectCrossOriginMutation(request) || rejectOversizedRequest(request, 8 * 1024);
   if (rejected) return rejected;
   const limited = takeRateLimit(request, "payment_cancel", { limit: 30, windowMs: 10 * 60_000 });

@@ -4,14 +4,14 @@ export const SITE_NAME = "Tu Sudadera en Grupo";
 export const SITE_URL = "https://tusudaderaengrupo.es";
 export const SITE_DESCRIPTION =
   "Sudaderas y camisetas personalizadas para colegios, promociones, peñas y equipos. Nombre individual incluido. Explora prendas y precios o cuéntanos la idea de vuestro grupo.";
-// Use an owner-supplied product photo until the original brand artwork arrives.
-export const SOCIAL_IMAGE = "/products/gildan-18500/definitive/sudadera-frontal-lazo-azul-cielo.webp";
+// Branded horizontal card for link previews; no customer imagery.
+export const SOCIAL_IMAGE = "/brand/tsg-social.png";
 
 const socialImage = {
   url: SOCIAL_IMAGE,
-  width: 1139,
-  height: 1381,
-  alt: "Sudadera azul cielo para personalizar — Tu Sudadera en Grupo",
+  width: 1200,
+  height: 630,
+  alt: "Una prenda. Todo lo que os une. Tu Sudadera en Grupo",
 };
 
 type PageMetadataOptions = {
@@ -43,7 +43,7 @@ export function createPageMetadata({
       images: [socialImage],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: fullTitle,
       description,
       images: [SOCIAL_IMAGE],

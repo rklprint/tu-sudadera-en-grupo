@@ -1,3 +1,4 @@
+import { groupOrdersEnabled, groupOrdersUnavailable } from '@/lib/launch';
 import { eq } from "drizzle-orm";
 import { ensureQuoteSchema, getDb } from "@/db";
 import { quoteRequests } from "@/db/schema";
@@ -8,6 +9,7 @@ import { getSiteRuntimeEnv } from "@/lib/runtime-env";
 type RouteContext = { params: Promise<{ code: string }> };
 
 export async function GET(_request: Request, context: RouteContext) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   if (!await getAdminApiUser()) return Response.json({ error: "Acceso no autorizado." }, { status: 403 });
   const code = normalizeCode((await context.params).code);
 

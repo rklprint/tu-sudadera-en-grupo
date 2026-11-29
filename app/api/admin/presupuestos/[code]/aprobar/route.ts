@@ -1,3 +1,4 @@
+import { groupOrdersEnabled, groupOrdersUnavailable } from '@/lib/launch';
 import { and, eq } from "drizzle-orm";
 import { ensureQuoteSchema, getDb } from "@/db";
 import { groupOrders, quoteRequests } from "@/db/schema";
@@ -16,6 +17,7 @@ import { getAppUrl } from "@/lib/app-origin";
 type RouteContext = { params: Promise<{ code: string }> };
 
 export async function POST(request: Request, context: RouteContext) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   const originError = rejectCrossOriginMutation(request);
   if (originError) return originError;
   const sizeError = rejectOversizedRequest(request, 32 * 1024);

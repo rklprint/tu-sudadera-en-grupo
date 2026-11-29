@@ -1,3 +1,4 @@
+import { groupOrdersEnabled, groupOrdersUnavailable } from '@/lib/launch';
 import { eq } from "drizzle-orm";
 import { ensureQuoteSchema, getDb } from "@/db";
 import { groupOrders, participants, payments } from "@/db/schema";
@@ -11,6 +12,7 @@ import { getAppUrl } from "@/lib/app-origin";
 type RouteContext = { params: Promise<{ reference: string }> };
 
 export async function PATCH(_request: Request, context: RouteContext) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   const originError = rejectCrossOriginMutation(_request);
   if (originError) return originError;
   const admin = await getAdminApiUser();

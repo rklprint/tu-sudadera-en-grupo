@@ -1,3 +1,5 @@
+> Actualización 30/11/2026: el alcance vigente es consulta + WhatsApp. Véanse [implementación](LAUNCH-IMPLEMENTATION.md) y [checklist](LAUNCH-CHECKLIST.md). Las secciones anteriores sobre registro/pagos describen una fase futura, desactivada por defecto.
+
 # Despliegue y operación
 
 ## Entornos

@@ -1,3 +1,4 @@
+import { groupOrdersEnabled, groupOrdersUnavailable } from '@/lib/launch';
 import { eq, sql } from "drizzle-orm";
 import { ensureQuoteSchema, getDb } from "@/db";
 import { groupOrders, orderItems, participants } from "@/db/schema";
@@ -16,6 +17,7 @@ import {
 type RouteContext = { params: Promise<{ code: string }> };
 
 export async function PATCH(request: Request, context: RouteContext) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   const originError = rejectCrossOriginMutation(request);
   if (originError) return originError;
   const sizeError = rejectOversizedRequest(request, 32 * 1024);

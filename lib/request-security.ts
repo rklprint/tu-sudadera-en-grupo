@@ -140,8 +140,8 @@ export async function verifyTurnstile(
       hostname?: string;
     };
     const requestHost = new URL(request.url).hostname;
-    const actionMatches = !result.action || result.action === expectedAction;
-    const hostMatches = !result.hostname || result.hostname === requestHost;
+    const actionMatches = result.action === expectedAction;
+    const hostMatches = result.hostname === requestHost;
     return { ok: result.success === true && actionMatches && hostMatches, configured: true };
   } catch {
     return { ok: false, configured: true };

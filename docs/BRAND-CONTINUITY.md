@@ -1,3 +1,5 @@
+> Actualización 30/11/2026: el alcance vigente es consulta + WhatsApp. Véanse [implementación](LAUNCH-IMPLEMENTATION.md) y [checklist](LAUNCH-CHECKLIST.md). Las secciones anteriores sobre registro/pagos describen una fase futura, desactivada por defecto.
+
 # Base común de marca y continuidad
 
 Actualización: 13 de octubre de 2026. Documento interno del proyecto. Las condiciones pendientes no deben convertirse en promesas públicas. Esta fase trabaja la web y prepara la continuidad de Instagram; no incluye publicaciones, reels ni calendario.

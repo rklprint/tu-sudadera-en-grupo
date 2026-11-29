@@ -1,0 +1,50 @@
+:root {
+  --navy: #0b1830;
+  --navy2: #122445;
+  --blue: #9ed8f4;
+  --cream: #f4f0e7;
+  --ink: #0b1830;
+  --line: #dbe3ea;
+  --font-geist-sans: Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #0b1830;
+  background: #fff;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: inherit;
+}
+::selection {
+  background: #9ed8f4;
+  color: #0b1830;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+img {
+  max-width: 100%;
+}

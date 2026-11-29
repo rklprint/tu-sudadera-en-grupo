@@ -1,57 +1,47 @@
-# Checklist de lanzamiento
+# Lanzamiento · consultas y WhatsApp
 
-## Bloqueantes externos
+Actualizado el 30/11/2026. Objetivo acordado: 22/12, condicionado a las comprobaciones pendientes. Este documento sustituye el alcance anterior de registro y pagos individuales para el primer lanzamiento.
 
-- [ ] Repositorio GitHub independiente conectado y rama subida mediante PR.
-- [ ] Proyecto/preview de Vercel y estrategia de datos de staging decidida.
-- [ ] Dominio definitivo, DNS y correo del dominio verificados.
-- [x] Contacto comercial confirmado: WhatsApp/teléfono +34 641 228 861, info@tusudaderaengrupo.es y dominio tusudaderaengrupo.es. Enlaces de contacto integrados; DNS y entrega de correo siguen pendientes de verificación.
-- [ ] Enlaces de Instagram/TikTok definitivos.
-- [x] Camiseta Gildan 2000 Ultra Cotton (ficha Falk&Ross): tarifa del titular con IVA, misma base que sudadera, diseños compartidos y guía en cm para S–3XL.
-- [ ] Coste de compra y disponibilidad de colores/tallas del proveedor antes de producción.
-- [ ] Fotografías/vídeos reales optimizados y permisos de reseñas/imágenes.
-- [ ] Datos fiscales, aviso legal, contratación, devoluciones y privacidad revisados.
-- [ ] Descriptor/TPV Redsys de la marca, test de banco y Bizum confirmado.
-- [ ] IBAN y titular de transferencia configurados como secretos.
+## Implementado
 
-## Ingeniería
+- [x] Portada y páginas de públicos con el mismo sistema visual y proceso comercial.
+- [x] Personalizador independiente, cinco pasos y dos prendas; nueve parejas de color por prenda conservadas.
+- [x] Composiciones X, 10 y 27 con nombres/año; ilustraciones originales de referencia.
+- [x] Texto y logo frontal pequeño; banderas y suplementos; tarifas aprobadas y overrides del catálogo.
+- [x] Borrador local 30 días y copia compartida de solo lectura 7 días, con revocación.
+- [x] Consulta mínima, cantidad opcional, recepción persistente e idempotencia.
+- [x] Bandeja privada, logo privado, estado comercial, snapshot de prenda y tarifas.
+- [x] Notificaciones con reintentos, exclusión mutua y clave estable; límite antes de 24 h para evitar reenvíos tras perder la deduplicación del proveedor.
+- [x] JWT de Cloudflare Access validado con firma, issuer, audience y expiración; denegación por defecto.
+- [x] Pagos y registro individual desactivados por defecto. Históricos conservados y cubiertos por tests explícitos.
+- [x] Metadatos, páginas SSR, sitemap, noindex privado y tarjeta social horizontal.
 
-- [ ] Autenticación admin con MFA/RBAC y recuperación segura.
-- [ ] Migraciones ejecutadas en pipeline, sin DDL en petición.
-- [ ] Outbox/cola de email con reintentos y alertas.
-- [ ] Editor de participante migrado a extras compatibles totalmente administrables.
-- [ ] Rate limit distribuido, WAF y Turnstile comprobados.
-- [ ] Escaneo o cuarentena de archivos PDF/AI.
-- [ ] Backup/restore de DB y retención/borrado de datos probados.
-- [ ] Sentry, PostHog y alertas verificadas en preview.
-- [ ] Redsys E2E completo e idempotencia verificada.
-- [ ] Exportación Excel contrastada contra totales del panel.
+## Antes de activar el formulario
 
-## Contenido y UX
+- [ ] Recibir titular fiscal, NIF y domicilio; revisar los textos legales definitivos. El titular ha decidido facilitarlos más adelante (30/11); la recepción sigue desactivada.
+- [ ] Autorizar Cloudflare (Wrangler no tiene sesión; el enlace OAuth inicial caducó sin completar).
+- [ ] Crear/identificar D1 y R2 de staging; aplicar migraciones y probar lectura/escritura persistente real.
+- [ ] Configurar Cloudflare Access para /admin* y /api/admin/*, MFA/identidad autorizada, comprobar denegación con usuario ajeno.
+- [ ] Configurar Turnstile para el dominio exacto y verificar el challenge real.
+- [ ] Verificar dominio remitente y envío de Resend; activar cron de cinco minutos y comprobar reintento real.
+- [ ] Probar copia/recuperación de D1 y retención/borrado operativo, incluidos archivos huérfanos de escrituras ambiguas.
+- [ ] Activar ENABLE_CONSULTATIONS y ENABLE_DESIGN_SHARING únicamente en el Worker validado.
 
-- [x] Guía de tallas Gildan 18500 en cm contrastada con catálogo europeo del fabricante; personalizador y registro/edición de prendas. Véase `SIZE-GUIDE.md`.
-- [x] Nueve parejas de frontal/espalda de camisetas aportadas por el titular, optimizadas y comprobadas en el selector. Modelo Gildan 2000 y tarifas confirmados; «Consultar» desde 100 unidades.
-- [ ] Estado vacío, carga y error comprobados en catálogo/admin/grupo.
-- [ ] Navegación teclado y lector de pantalla en flujos clave.
-- [ ] 320, 375, 390, 430, tablet, laptop, desktop y ultrawide sin overflow.
-- [ ] Safari iOS, Chrome Android, Chrome/Edge/Firefox desktop.
-- [ ] Formularios con errores reales, red lenta y reintentos.
-- [ ] Copy final de camisetas, WhatsApp, redes y prueba social.
+## Antes de publicar el dominio
 
-## SEO y rendimiento
+- [ ] Habilitar el navegador de Work y revisar móvil/escritorio: 320, 375, 390, 430, 768, 1280 y 1440 px.
+- [ ] Revisar teclado, foco, contraste, VoiceOver/TalkBack y safari iOS/Chrome Android.
+- [ ] Probar visualmente los 18 colores/vistas por prenda, diseños largos, logo transparente y front/back.
+- [ ] Medir Lighthouse y Core Web Vitals; no hay puntuaciones medidas en esta entrega.
+- [ ] Confirmar DNS/SSL, dominio canónico y rutas de contacto. El dominio no se ha transferido ni modificado.
+- [ ] Activar y verificar Search Console; enviar sitemap después de publicar.
+- [ ] CI verde y Preview revisada por el titular. No promover automáticamente a producción.
 
-- [ ] Dominio y canonical definitivos en preview de producción.
-- [ ] Search Console verificada y sitemap enviado.
-- [ ] `noindex` en staging, admin, grupos, participantes, checkout y pagos.
-- [ ] Imágenes AVIF/WebP con dimensiones, `srcset`, lazy load y alt.
-- [ ] Lighthouse móvil y WebPageTest con imágenes reales.
-- [ ] Objetivo: LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1 en p75.
-- [ ] 404, redirects, sitemap, robots y schemas validados.
+## Calendario operativo
 
-## Go/no-go
+1. Semana 1: revisión visual de esta Preview y conexión del staging con datos sintéticos.
+2. Semana 2: pruebas de contacto, correo, seguridad administrativa, recuperación y dispositivos reales.
+3. Semana 3: revisión comercial/legal, DNS, SEO y validación final de la maqueta.
+4. 22/12: decisión de publicar solo con todos los bloqueantes cerrados. Si no, mantener Preview y contacto manual.
 
-- [ ] CI y pruebas E2E verdes.
-- [ ] Auditoría de autorización/IDOR sin hallazgos altos.
-- [ ] Ningún secreto en Git ni sourcemaps públicos.
-- [ ] Operación de compra de prueba reconciliada de extremo a extremo.
-- [ ] Responsable de soporte y procedimiento de incidencia definidos.
+Fuera del primer lanzamiento: cobros Redsys/Bizum, participantes, exportación de producción, CRM nuevo y publicaciones en Instagram. El código histórico permanece detrás de ENABLE_GROUP_ORDERS=false.

@@ -6,16 +6,9 @@ import {
   SITE_URL,
   SOCIAL_IMAGE,
 } from "@/lib/site";
-import { SiteMotion } from "@/app/_components/site-motion";
+import "./base.css";
 import { Observability } from "@/app/_components/observability";
 import { AppToaster } from "@/app/_components/app-toaster";
-import "./globals.css";
-import "./motion.css";
-import "./premium.css";
-import "./customizer-mobile.css";
-import "./legibility.css";
-import "./customizer-simple.css";
-import "./brand.css";
 
 const geistSans = localFont({
   src: "../.vinext/fonts/geist-8ac0455e797f/geist-98bbbccb.woff2",
@@ -54,14 +47,14 @@ export const metadata: Metadata = {
     images: [
       {
         url: SOCIAL_IMAGE,
-        width: 1139,
-        height: 1381,
-        alt: "Sudadera azul cielo para personalizar — Tu Sudadera en Grupo",
+        width: 1200,
+        height: 630,
+        alt: "Una prenda. Todo lo que os une. Tu Sudadera en Grupo",
       },
     ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: `Sudaderas personalizadas para colegios y grupos | Precios claros`,
     description: SITE_DESCRIPTION,
     images: [SOCIAL_IMAGE],
@@ -104,7 +97,6 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <Observability />
-        <SiteMotion />
         {children}
         <AppToaster />
       </body>

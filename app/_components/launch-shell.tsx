@@ -1,0 +1,75 @@
+import Link from "next/link";
+import { BRAND } from "@/lib/brand";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_HREF,
+  whatsappUrl,
+} from "@/lib/contact";
+import s from "./launch.module.css";
+export function LaunchHeader() {
+  const links = (
+    <>
+      <Link href="/#prendas">Prendas</Link>
+      <Link href="/disenos">Diseños</Link>
+      <Link href="/#como-funciona">Cómo funciona</Link>
+      <Link href="/presupuesto">Presupuesto</Link>
+      <Link className={s.button} href="/personalizador">
+        Personalizar ↗
+      </Link>
+    </>
+  );
+  return (
+    <>
+      <a className={s.skip} href="#contenido">
+        Saltar al contenido
+      </a>
+      <header className={`${s.header} ${s.wrap}`}>
+        <Link
+          className={s.brand}
+          href="/"
+          aria-label="Tu Sudadera en Grupo, inicio"
+        >
+          <span className={s.mark} aria-hidden="true">
+            <i>T</i>
+            <b>S</b>
+            <em>G</em>
+          </span>
+          <span>
+            Tu sudadera<small>en grupo</small>
+          </span>
+        </Link>
+        <nav className={s.nav} aria-label="Principal">
+          {links}
+        </nav>
+        <details className={s.menu}>
+          <summary>Menú ☰</summary>
+          <nav aria-label="Principal móvil">{links}</nav>
+        </details>
+      </header>
+    </>
+  );
+}
+export function LaunchFooter() {
+  return (
+    <footer className={`${s.footer} ${s.wrap}`}>
+      <div>
+        <strong>{BRAND.name}</strong>
+        <p>Vuestra historia, para llevarla puesta.</p>
+      </div>
+      <nav aria-label="Contacto y condiciones">
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>
+        <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
+          WhatsApp ↗
+        </a>
+        <a href={BRAND.instagram} target="_blank" rel="noopener noreferrer">
+          Instagram ↗
+        </a>
+        <Link href="/condiciones">Condiciones y aviso legal</Link>
+        <Link href="/privacidad">Privacidad</Link>
+        <Link href="/cookies">Cookies</Link>
+      </nav>
+    </footer>
+  );
+}

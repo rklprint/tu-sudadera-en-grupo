@@ -43,10 +43,11 @@ const nextConfig: NextConfig = {
         headers: [...securityHeaders, ...nonProductionHeaders],
       },
       {
-        source: "/(api|admin|pedido|participante|pago)/:path*",
+        source: "/(api|admin|pedido|participante|pago|d)/:path*",
         headers: [
           { key: "Cache-Control", value: "private, no-store, max-age=0" },
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" },
+          { key: "Referrer-Policy", value: "no-referrer" },
         ],
       },
     ];

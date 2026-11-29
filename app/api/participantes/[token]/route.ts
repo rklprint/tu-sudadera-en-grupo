@@ -1,3 +1,4 @@
+import { groupOrdersEnabled, groupOrdersUnavailable } from '@/lib/launch';
 import { eq, or, sql } from "drizzle-orm";
 import { ensureQuoteSchema, getDb } from "@/db";
 import { groupOrders, orderItems, participants } from "@/db/schema";
@@ -25,6 +26,7 @@ const demo = {
 };
 
 export async function GET(_request: Request, context: RouteContext) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   const rateLimitError = takeRateLimit(_request, "participant-view", { limit: 120, windowMs: 10 * 60_000 });
   if (rateLimitError) return rateLimitError;
   const token = normalizeToken((await context.params).token);
@@ -79,6 +81,7 @@ export async function GET(_request: Request, context: RouteContext) {
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   const originError = rejectCrossOriginMutation(request);
   if (originError) return originError;
   const sizeError = rejectOversizedRequest(request, 128 * 1024);

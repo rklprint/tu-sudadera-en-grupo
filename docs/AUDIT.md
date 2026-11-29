@@ -1,3 +1,5 @@
+> Actualización 30/11/2026: el alcance vigente es consulta + WhatsApp. Véanse [implementación](LAUNCH-IMPLEMENTATION.md) y [checklist](LAUNCH-CHECKLIST.md). Las secciones anteriores sobre registro/pagos describen una fase futura, desactivada por defecto.
+
 # Auditoría técnica y de producto
 
 Fecha de corte: 26 de agosto de 2026. Rama: `audit/production-foundation`.

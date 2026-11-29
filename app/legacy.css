@@ -1,0 +1,8 @@
+/* Styles retained for historical operations screens; the commercial site is scoped. */
+@import "./globals.css";
+@import "./motion.css";
+@import "./premium.css";
+@import "./customizer-mobile.css";
+@import "./legibility.css";
+@import "./customizer-simple.css";
+@import "./brand.css";

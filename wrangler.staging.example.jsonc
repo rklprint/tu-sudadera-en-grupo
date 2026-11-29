@@ -1,18 +1,50 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "tu-sudadera-en-grupo-staging",
-  "main": "worker/index.ts",
-  "compatibility_date": "2026-08-20",
-  "compatibility_flags": ["nodejs_compat"],
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-11-30",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "no_bundle": true,
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": [
+        "**/*.js",
+        "**/*.mjs"
+      ]
+    }
+  ],
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS"
+  },
   "workers_dev": true,
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  },
+  "observability": {
+    "enabled": false
+  },
   "vars": {
     "APP_ENV": "staging",
     "APP_ORIGIN": "https://REPLACE_WITH_ASSIGNED_WORKERS_DEV_ORIGIN",
-    "APP_ALLOWED_ORIGINS": "",
-    "REDSYS_ENVIRONMENT": "test",
-    "REDSYS_BIZUM_ENABLED": "false",
+    "ENABLE_GROUP_ORDERS": "false",
+    "ENABLE_CONSULTATIONS": "false",
+    "ENABLE_DESIGN_SHARING": "false",
     "ENABLE_DEMO_ROUTES": "false",
-    "TRUST_OPENAI_IDENTITY_HEADERS": "false"
+    "TRUST_OPENAI_IDENTITY_HEADERS": "false",
+    "ADMIN_EMAIL": "REPLACE_WITH_ADMIN_EMAIL",
+    "CF_ACCESS_TEAM_DOMAIN": "REPLACE_WITH_TEAM.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "REPLACE_WITH_ACCESS_AUDIENCE",
+    "TURNSTILE_SITE_KEY": "",
+    "LEGAL_OWNER": "",
+    "LEGAL_TAX_ID": "",
+    "LEGAL_ADDRESS": "",
+    "QUOTE_FROM_EMAIL": "Tu Sudadera en Grupo <web@tusudaderaengrupo.es>",
+    "QUOTE_TO_EMAIL": "info@tusudaderaengrupo.es"
   },
   "d1_databases": [
     {

@@ -1,3 +1,4 @@
+import { maintainLaunchData } from '../lib/consultation-outbox';
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
@@ -29,6 +30,7 @@ interface ExecutionContext {
 // const imageConfig: ImageConfig = { dangerouslyAllowSVG: true };
 
 const worker = {
+  async scheduled(_event: unknown, env: Env, ctx: ExecutionContext) { ctx.waitUntil(maintainLaunchData(env)); },
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     setSiteRuntimeEnv(env);
     const url = new URL(request.url);
@@ -50,14 +52,14 @@ const worker = {
   },
 };
 
-const PRIVATE_PATH_PREFIXES = ["/api/", "/admin", "/pedido", "/participante", "/pago"];
+const PRIVATE_PATH_PREFIXES = ["/api/", "/admin", "/d/", "/pedido", "/participante", "/pago"];
 
 function withSecurityHeaders(response: Response, url: URL, appEnv?: string): Response {
   const secured = new Response(response.body, response);
   const headers = secured.headers;
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("X-Frame-Options", "DENY");
-  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Referrer-Policy", PRIVATE_PATH_PREFIXES.some(prefix=>url.pathname.startsWith(prefix)) ? "no-referrer" : "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), browsing-topics=()");
   headers.set(
     "Content-Security-Policy",

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text, uniqueIndex, index, check } from "drizzle-orm/sqlite-core";
 
 export const products = sqliteTable("products", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -217,3 +217,20 @@ export const auditLogs = sqliteTable("audit_logs", {
   metadataJson: text("metadata_json").notNull().default("{}"),
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
+
+// Launch consultation tables. SQL migration 0012 is applied explicitly at deployment.
+export const consultations = sqliteTable('consultations', {
+  id:text('id').primaryKey(),requestKey:text('request_key').notNull().unique(),requestHash:text('request_hash').notNull(),
+  name:text('name').notNull(),email:text('email').notNull().default(''),phone:text('phone').notNull().default(''),
+  groupName:text('group_name').notNull().default(''),desiredDate:text('desired_date').notNull().default(''),destination:text('destination').notNull().default(''),notes:text('notes').notNull().default(''),
+  quantity:integer('quantity'),configurationJson:text('configuration_json'),commercialJson:text('commercial_json'),productJson:text('product_json'),logoKey:text('logo_key'),
+  status:text('status').notNull().default('new'),privacyVersion:text('privacy_version').notNull(),createdAt:integer('created_at').notNull(),updatedAt:integer('updated_at').notNull(),
+}, t=>[index('consultations_status_created').on(t.status,t.createdAt),check('consultation_status',sql`${t.status} IN ('new','contacted','proposal','closed')`)]);
+export const notificationOutbox = sqliteTable('notification_outbox', {
+  id:text('id').primaryKey(),consultationId:text('consultation_id').notNull().unique().references(()=>consultations.id),
+  status:text('status').notNull().default('pending'),attempts:integer('attempts').notNull().default(0),firstAttemptAt:integer('first_attempt_at'),nextAttemptAt:integer('next_attempt_at').notNull(),leaseUntil:integer('lease_until').notNull().default(0),leaseToken:text('lease_token'),lastError:text('last_error'),sentAt:integer('sent_at'),
+},t=>[check('outbox_status',sql`${t.status} IN ('pending','sending','sent','failed')`)]);
+export const sharedDesigns = sqliteTable('shared_designs', {
+  token:text('token').primaryKey(),revokeHash:text('revoke_hash').notNull(),configurationJson:text('configuration_json').notNull(),productJson:text('product_json').notNull(),createdAt:integer('created_at').notNull(),expiresAt:integer('expires_at').notNull(),revokedAt:integer('revoked_at'),
+},t=>[index('shared_designs_expiry').on(t.expiresAt)]);
+export const launchRateLimits=sqliteTable('launch_rate_limits',{key:text('key').primaryKey(),count:integer('count').notNull().default(1),expiresAt:integer('expires_at').notNull()});

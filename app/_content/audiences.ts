@@ -46,9 +46,9 @@ export const audiencePages: Record<string, AudiencePageData> = {
     shortLabel: "Sudaderas personalizadas",
     title: "Sudaderas personalizadas",
     titleAccent: "para grupos de verdad.",
-    metaDescription: "Sudaderas personalizadas para grupos con precios públicos, IVA incluido, diseño revisado, nombres individuales y un pedido privado para organizar tallas y pagos.",
+    metaDescription: "Sudaderas personalizadas para grupos con nueve colores, nombre individual, precios con IVA y maqueta revisada. Prueba tu idea y solicita una propuesta.",
     eyebrow: "Sudaderas · Diseño · Pedido colectivo",
-    lead: "Una sudadera común, cientos de decisiones individuales y un proceso que las mantiene ordenadas. Diseñáis la idea, aprobáis la maqueta y cada persona registra su talla, nombre y extras antes del pago.",
+    lead: "Una prenda común con el nombre de cada persona. Probad la combinación de colores y diseño y os ayudamos a concretar las tallas, los acabados y la cantidad.",
     groupType: "Otro",
     quoteDesign: "Sudadera personalizada para grupo",
     hoodieTop: "VUESTRO",
@@ -59,13 +59,13 @@ export const audiencePages: Record<string, AudiencePageData> = {
     introTitle: "Precios visibles y un proceso pensado para pedidos colectivos.",
     intro: [
       "El precio base publicado incluye la sudadera Gildan 18500, impresión DTF a todo color en pecho hasta A5 y espalda hasta A3, nombre individual, IVA y un único envío del pedido completo a Península. Los extras con precio cerrado se suman por prenda; los bordados de logotipo se revisan según complejidad.",
-      "Primero se registra el grupo y después se abre el pago. Así el tramo se recalcula con las unidades reales y nadie paga antes de que el diseño, las tallas y el precio definitivo estén aprobados.",
+      "Primero revisamos vuestra idea. El presupuesto final se calcula con la cantidad y los acabados confirmados; antes de producir aprobáis la maqueta, las tallas y el precio.",
     ],
     benefits: [
       { title: "Precio desde el principio", text: "Publicamos los tramos reales y explicamos exactamente qué incluye cada importe, con IVA incluido." },
       { title: "Cada prenda es independiente", text: "Talla, nombre, colocación y extras pueden cambiar para cada persona sin romper el pedido común." },
       { title: "Diseño acompañado", text: "Partid de una plantilla, subid un archivo o contadnos una idea; revisamos y ajustamos la maqueta hasta aprobarla." },
-      { title: "Pago flexible", text: "Pueden convivir pagos individuales, transferencia y un pago final del organizador sobre el saldo pendiente." },
+      { title: "Propuesta revisada", text: "Os explicamos el precio y las condiciones de pago al confirmar la propuesta. La consulta inicial no abre ningún cobro." },
     ],
     ideasTitle: "Una base común, una identidad propia",
     ideasIntro: "El diseño puede ser sencillo y reconocible o convertirse en una ilustración exclusiva. Lo importante es que represente al grupo y siga funcionando sobre la prenda.",
@@ -79,7 +79,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
       { question: "¿Qué incluye exactamente el precio base?", answer: "La Gildan 18500, DTF a todo color en pecho hasta A5 y espalda hasta A3, nombre individual, diseño y revisión, IVA y un envío conjunto a Península." },
       { question: "¿Se puede pedir desde una unidad?", answer: "Sí. La tabla de grupos se muestra desde 5 unidades; para 1 a 4 prendas se solicita precio directamente por WhatsApp." },
       { question: "¿Podemos mezclar tallas?", answer: "Sí, de la S a la 3XL al mismo precio dentro del modelo publicado." },
-      { question: "¿Cuándo se paga?", answer: "Después de aprobar diseño, cerrar el registro con el organizador y recalcular el tramo con las unidades realmente registradas." },
+      { question: "¿Cuándo se paga?", answer: "Primero se confirma la propuesta con el organizador. Los métodos y condiciones de pago se indican al aprobar el pedido." },
       { question: "¿Cuánto tarda el pedido?", answer: "El plazo habitual es de 10 a 15 días laborables desde que diseño, tallas y pago quedan completamente aprobados." },
     ],
   },
@@ -89,9 +89,9 @@ export const audiencePages: Record<string, AudiencePageData> = {
     shortLabel: "Viajes de estudios",
     title: "Sudaderas para",
     titleAccent: "viajes de estudios.",
-    metaDescription: "Sudaderas personalizadas para viajes de estudios: destino, promoción, nombres y tallas individuales, diseño incluido y pago por persona o conjunto.",
+    metaDescription: "Sudaderas para viajes de estudios con el destino, el año y los nombres de la promoción. Prueba el diseño y consulta el plazo para la fecha de vuestro viaje.",
     eyebrow: "Viajes · Destinos · Promociones",
-    lead: "El viaje empieza mucho antes de subir al autobús. Reunimos destino, fecha, promoción y nombres en una sudadera que identifica al grupo y simplificamos la recogida de tallas y pagos.",
+    lead: "El viaje empieza mucho antes de subir al autobús. Reunimos destino, fecha, promoción y nombres en una sudadera que identifica al grupo y revisamos contigo las tallas y la fecha que necesitáis.",
     groupType: "Viaje o evento",
     quoteDesign: "Diseño para viaje de estudios",
     hoodieTop: "ROMA",
@@ -100,11 +100,11 @@ export const audiencePages: Record<string, AudiencePageData> = {
     garment: "#753247",
     print: "#f7f3e9",
     introTitle: "Todo el recuerdo del viaje, sin una hoja de cálculo imposible.",
-    intro: ["El organizador comparte un enlace privado y cada persona completa sus prendas. El sistema reúne nombres, tallas y extras y muestra los totales generales del grupo.", "El diseño puede partir del destino, una ruta, un monumento, coordenadas o una broma de la promoción. Antes de cobrar, comprobamos la maqueta y la fecha de entrega."],
+    intro: ["Empezamos por el destino, la fecha y la cantidad aproximada. No hace falta recopilar todos los nombres en el primer contacto; confirmaremos el listado y las tallas al revisar la propuesta.", "El diseño puede partir del destino, una ruta, un monumento, coordenadas o una broma de la promoción. Antes de cobrar, comprobamos la maqueta y la fecha de entrega."],
     benefits: [
       { title: "Destino convertido en diseño", text: "Mapas, ciudades, rutas y símbolos se adaptan para imprimir con buena legibilidad." },
-      { title: "Nombres y tallas individuales", text: "Cada viajero configura su prenda desde el enlace privado." },
-      { title: "Fecha revisada", text: "Confirmamos la viabilidad antes de abrir pagos y recomendamos organizar el pedido con margen." },
+      { title: "Nombres y tallas individuales", text: "Podéis combinar tallas y añadir el nombre individual de cada viajero." },
+      { title: "Fecha revisada", text: "Comprobamos la fecha que necesitáis antes de confirmar la propuesta. Conviene organizarlo con margen." },
       { title: "Un único envío", text: "El pedido completo se entrega a la dirección del organizador; Península está incluida." },
     ],
     ideasTitle: "El destino es el principio, no toda la historia",
@@ -118,7 +118,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
     faq: [
       { question: "¿Podemos incluir todos los nombres?", answer: "Sí. Ajustamos la composición al número de participantes para conservar la legibilidad." },
       { question: "¿Qué fecha debemos indicar?", answer: "La fecha real en la que necesitáis tener las prendas, no la fecha de salida del pedido." },
-      { question: "¿Puede pagar cada familia por separado?", answer: "Sí, después de cerrar el registro y aprobar el precio definitivo." },
+      { question: "¿Qué necesitamos para empezar?", answer: "El destino, la fecha del viaje y una cantidad aproximada. Si aún falta algún dato, podéis consultar igualmente." },
       { question: "¿Se pueden añadir banderas?", answer: "Sí. La bandera estampada en manga suma 1 € y la bordada 2 € por prenda." },
       { question: "¿Cuál es el plazo habitual?", answer: "De 10 a 15 días laborables después de aprobar diseño, tallas y pago completo." },
     ],
@@ -129,7 +129,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
     shortLabel: "Camisetas personalizadas",
     title: "Camisetas personalizadas",
     titleAccent: "para grupos.",
-    metaDescription: "Camisetas personalizadas para grupos, peñas, colegios y eventos. Configura color, tallas y diseño y solicita una propuesta revisada sin compromiso.",
+    metaDescription: "Camisetas Gildan 2000 para grupos, peñas y eventos. Nueve colores, tallas S–3XL y DTF en pecho y espalda. Prueba el diseño y consulta el presupuesto.",
     eyebrow: "Camisetas · Grupos · Eventos",
     lead: "Gildan 2000 Ultra Cotton para vuestro grupo, desde 8 € por unidad para 76–99 prendas. IVA, DTF en pecho y espalda, nombre y envío conjunto a Península incluidos.",
     groupType: "Otro",
@@ -144,7 +144,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
     intro: ["Elegid los mismos seis diseños disponibles para sudaderas, cambiad el color del estampado y añadid vuestro nombre al número o la X. Revisaremos juntos la maqueta antes de producir.", "Camiseta Gildan 2000 Ultra Cotton en nueve colores y tallas S–3XL. El personalizador calcula el precio según la cantidad; desde 100 unidades preparamos presupuesto."],
     benefits: [
       { title: "Diseño a todo color", text: "El DTF permite reproducir ilustraciones, fotografías, escudos y degradados." },
-      { title: "Tallas por persona", text: "Cada participante registra de forma independiente las prendas que necesita." },
+      { title: "Tallas por persona", text: "Podéis mezclar tallas de la S a la 3XL. Consultad la guía en centímetros para elegirlas." },
       { title: "Para peñas y eventos", text: "Una opción ligera para fiestas, viajes, asociaciones, equipos y despedidas." },
       { title: "Presupuesto honesto", text: "Precios con IVA desde 15 € para 5–10 unidades hasta 8 € para 76–99. Desde 100, consultar." },
     ],
@@ -161,7 +161,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
       { question: "¿Puedo solicitarla ya?", answer: "Sí, podéis enviar la idea y la cantidad; confirmaremos disponibilidad y precio final antes de cualquier pago." },
       { question: "¿Se pueden mezclar tallas?", answer: "Sí, cada persona elige su talla entre las disponibles del modelo Gildan 2000." },
       { question: "¿Aceptáis diseños propios?", answer: "Sí. Podéis subir PNG, JPG, PDF o AI y revisaremos que sea adecuado para producir." },
-      { question: "¿Funcionan los pagos individuales?", answer: "Sí. El flujo privado es común a sudaderas y camisetas una vez aprobado el presupuesto." },
+      { question: "¿Puedo consultar sin saber la cantidad?", answer: "Sí. Indica una cifra aproximada o déjala por confirmar; concretaremos cantidad y precio antes de aprobar el pedido." },
     ],
   },
   schools: {
@@ -171,10 +171,10 @@ export const audiencePages: Record<string, AudiencePageData> = {
     title: "Sudaderas personalizadas",
     titleAccent: "para colegios e institutos.",
     metaDescription:
-      "Sudaderas personalizadas para colegios, institutos, clases y viajes de estudios. Diseño incluido, nombres y tallas individuales, y pago por persona o en grupo.",
+      "Sudaderas para colegios e institutos con nombres y colores de vuestra clase. Explora la X de promoción, prueba el diseño y consulta tallas y presupuesto.",
     eyebrow: "Colegios · Institutos · Clases",
     lead:
-      "Convertid vuestro curso, promoción o viaje de estudios en una sudadera que todos quieran seguir usando. Os ayudamos con el diseño, organizamos tallas y nombres y, cuando todo esté aprobado, cada persona puede pagar la suya.",
+      "Convertid vuestro curso, promoción o viaje de estudios en una sudadera que todos quieran seguir usando. Os ayudamos con el diseño, organizamos tallas y nombres y revisamos la maqueta con la persona que organiza el pedido.",
     groupType: "Colegio o instituto",
     quoteDesign: "Diseño para colegio o instituto",
     hoodieTop: "PROMO 26",
@@ -184,7 +184,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
     print: "#9ed8f4",
     introTitle: "Organizar a toda la clase sin convertirlo en otro examen.",
     intro: [
-      "Una sudadera de clase tiene muchas decisiones pequeñas: el diseño común, los nombres, las tallas, la fecha y quién ha pagado. Por eso el proceso empieza con una única persona organizadora y termina en un pedido privado donde todo queda reunido.",
+      "Una sudadera de clase reúne muchas decisiones: diseño, nombres, tallas y fecha. Empezamos con la persona organizadora y dejamos esos detalles confirmados en una propuesta antes de producir.",
       "Podéis partir de una plantilla, subir vuestro boceto o contarnos la idea por WhatsApp. Preparamos una propuesta y no producimos hasta que el diseño, las cantidades y el precio estén confirmados.",
     ],
     benefits: [
@@ -197,8 +197,8 @@ export const audiencePages: Record<string, AudiencePageData> = {
         text: "Comprobamos composición, contraste y colocaciones y os enseñamos cómo quedará la prenda.",
       },
       {
-        title: "Pago individual o conjunto",
-        text: "Tras aprobar el presupuesto, podéis compartir el enlace privado o realizar un único pago del grupo.",
+        title: "Condiciones claras",
+        text: "La cantidad, el precio, los acabados y la forma de pago se confirman con el organizador al aprobar la propuesta.",
       },
       {
         title: "Envío conjunto a toda España",
@@ -238,9 +238,9 @@ export const audiencePages: Record<string, AudiencePageData> = {
           "Sí. Cada persona puede escoger su talla dentro de las disponibles para el modelo elegido.",
       },
       {
-        question: "¿Cada alumno puede pagar su sudadera?",
+        question: "¿Tenemos que enviar ya los datos de todos los alumnos?",
         answer:
-          "Sí. Una vez aprobados diseño y presupuesto, abrimos el pedido privado para pagos individuales o para un único pago del organizador.",
+          "No. Para la primera consulta basta con el contacto de quien organiza y una idea del pedido. El listado de nombres y tallas se revisará más adelante.",
       },
       {
         question: "¿Podéis ayudarnos si no sabemos diseñar?",
@@ -261,7 +261,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
     title: "Sudaderas personalizadas",
     titleAccent: "para peñas y fiestas.",
     metaDescription:
-      "Sudaderas personalizadas para peñas, fiestas y grupos de amigos. Diseño a medida, nombres individuales, bordado o estampación y pago por persona o conjunto.",
+      "Sudaderas para peñas y fiestas con vuestro nombre, emblema o ilustración. Colores, estampación y opciones de bordado para preparar una propuesta de grupo.",
     eyebrow: "Peñas · Fiestas · Grupos de amigos",
     lead:
       "Una peña necesita algo más que un logo pegado en una sudadera. Creamos una identidad que represente al grupo, pueda volver cada año y funcione igual de bien en una fiesta que durante todo el invierno.",
@@ -292,7 +292,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
       },
       {
         title: "Pedido organizado",
-        text: "El organizador controla quién ha completado sus datos y cómo se abonará el pedido aprobado.",
+        text: "El organizador reúne las cantidades y tallas y revisa con el equipo cómo se abonará el pedido aprobado.",
       },
     ],
     ideasTitle: "De vuestro nombre a una identidad completa",
@@ -333,9 +333,9 @@ export const audiencePages: Record<string, AudiencePageData> = {
           "Sí. Los nombres, motes, dorsales o cargos pueden personalizarse individualmente.",
       },
       {
-        question: "¿Podemos pagar por separado?",
+        question: "¿Cómo confirmamos el pedido de la peña?",
         answer:
-          "Sí. El pago individual se abre dentro del pedido privado después de aprobar diseño, cantidad y precio.",
+          "Revisamos la idea con quien organiza y confirmamos diseño, cantidad, tallas, precio y condiciones de pago antes de producir.",
       },
       {
         question: "¿Qué hacemos si tenemos una fecha de fiestas?",
@@ -351,7 +351,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
     title: "Sudaderas de fin de curso",
     titleAccent: "para vuestra promoción.",
     metaDescription:
-      "Sudaderas personalizadas de fin de curso para ESO, Bachillerato, universidad y promociones. Diseño, nombres y tallas individuales con presupuesto sin compromiso.",
+      "Sudaderas de fin de curso para ESO, Bachillerato y universidad. X o número de promoción con nombres y año, nueve colores y maqueta antes de producir.",
     eyebrow: "Fin de curso · Promociones · Universidad",
     lead:
       "El curso termina, pero la sudadera se queda. Diseñamos una prenda para vuestra promoción con nombres, año y detalles personales, y os ayudamos a organizar el pedido sin que una sola persona tenga que perseguir al resto.",
@@ -365,7 +365,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
     introTitle: "Un recuerdo de promoción que apetezca llevar después de graduarse.",
     intro: [
       "Las sudaderas de fin de curso funcionan mejor cuando el año es visible, pero no lo ocupa todo. Podemos integrar los nombres de la clase, una frase, la especialidad, la ciudad o algún detalle del viaje para conseguir un diseño con significado y que siga siendo ponible.",
-      "El organizador nos cuenta la idea y recibe una propuesta. Después de aprobar el diseño y el precio, el grupo entra en su enlace privado para completar tallas, personalizaciones y pagos.",
+      "El organizador nos cuenta la idea y recibe una propuesta. Revisamos los nombres, el año y el reparto de tallas antes de aprobar la maqueta y el precio del pedido.",
     ],
     benefits: [
       {
@@ -381,8 +381,8 @@ export const audiencePages: Record<string, AudiencePageData> = {
         text: "El grupo ve el aspecto final y puede revisar los detalles antes de que se abra el pedido.",
       },
       {
-        title: "Cada persona paga lo suyo",
-        text: "El enlace privado evita que el organizador tenga que adelantar o recaudar todo el dinero.",
+        title: "Una persona de contacto",
+        text: "Mantenemos la propuesta y sus cambios coordinados con quien organiza el pedido.",
       },
     ],
     ideasTitle: "El año importa. Vuestra historia, todavía más.",
@@ -423,9 +423,9 @@ export const audiencePages: Record<string, AudiencePageData> = {
           "Cuanto antes tengáis una fecha, mejor. Indicadla en el presupuesto y confirmaremos la viabilidad antes de abrir el pedido.",
       },
       {
-        question: "¿Se puede pagar individualmente?",
+        question: "¿Cuándo hay que cerrar los nombres?",
         answer:
-          "Sí. Tras aprobar la propuesta, cada persona puede completar y pagar su prenda desde el pedido privado.",
+          "No hacen falta para la consulta inicial. Antes de producir tendréis que revisar y aprobar el listado completo junto a la maqueta.",
       },
       {
         question: "¿Hacéis envíos a toda España?",
@@ -441,7 +441,7 @@ export const audiencePages: Record<string, AudiencePageData> = {
     title: "Sudaderas personalizadas",
     titleAccent: "para equipos y clubes.",
     metaDescription:
-      "Sudaderas personalizadas para equipos, clubes y asociaciones. Logo, nombres, dorsales, bordado o estampación y gestión individual de tallas y pagos.",
+      "Sudaderas para equipos y clubes con escudo, nombres y dorsales. Prueba colores y logo en el personalizador y consulta estampación, bordado y precio de grupo.",
     eyebrow: "Equipos · Clubes · Asociaciones",
     lead:
       "Llevad la identidad del equipo fuera del terreno de juego. Creamos sudaderas para jugadores, cuerpo técnico y afición con el mismo diseño común y las personalizaciones que necesita cada persona.",
@@ -471,8 +471,8 @@ export const audiencePages: Record<string, AudiencePageData> = {
         text: "Elegimos el acabado adecuado para el escudo, el pecho, la espalda, las mangas o los patrocinadores.",
       },
       {
-        title: "Tallas y pagos controlados",
-        text: "El pedido privado centraliza la información individual y evita hojas y transferencias dispersas.",
+        title: "Tallas revisadas",
+        text: "La guía en centímetros ayuda a comparar las tallas. Confirmamos el reparto completo con quien organiza antes de producir.",
       },
     ],
     ideasTitle: "Del escudo a una prenda que une al equipo",
@@ -518,9 +518,9 @@ export const audiencePages: Record<string, AudiencePageData> = {
           "Depende de su tamaño, detalle y colores. Os mostraremos la opción más adecuada antes de confirmar el pedido.",
       },
       {
-        question: "¿Puede pagar cada familia o jugador por separado?",
+        question: "¿Podemos llevar nombres o dorsales distintos?",
         answer:
-          "Sí. El pago individual se habilita dentro del pedido privado una vez aprobados diseño y presupuesto.",
+          "El nombre individual está incluido. Contadnos cómo queréis combinar nombres, dorsales y escudo para revisar la composición y los acabados.",
       },
     ],
   },

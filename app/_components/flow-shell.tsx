@@ -1,3 +1,4 @@
+import { LegacyStyles } from './legacy-styles';
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/contact";
@@ -5,7 +6,7 @@ import { WhatsAppLink } from "@/app/_components/whatsapp-link";
 
 
 export function FlowBrand() {
-  return <span className="flow-brand-mark"><i>T</i><b>S</b><em>G</em></span>;
+  return <><LegacyStyles/><span className="flow-brand-mark"><i>T</i><b>S</b><em>G</em></span></>;
 }
 
 export function FlowHeader({ current }: { current?: "quote" | "order" }) {
@@ -16,7 +17,7 @@ export function FlowHeader({ current }: { current?: "quote" | "order" }) {
     </Link>
     <nav aria-label="Navegación del proceso">
       <Link className={current === "quote" ? "active" : ""} href="/presupuesto">Pedir presupuesto</Link>
-      <Link className={current === "order" ? "active" : ""} href="/pedido">Ya tengo un pedido</Link>
+      <Link href="/personalizador">Personalizar una prenda</Link>
     </nav>
     <Link className="flow-back" href="/">Volver a la web <span>↗</span></Link>
   </header>;

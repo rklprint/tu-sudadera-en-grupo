@@ -2,6 +2,8 @@ export const PRODUCT_EVENTS = [
   "instagram_visit",
   "homepage_viewed",
   "personalizador_started",
+  "personalizador_step",
+  "design_shared",
   "producto_selected",
   "producto_viewed",
   "color_selected",

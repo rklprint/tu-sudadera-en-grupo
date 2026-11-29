@@ -1,22 +1,95 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FlowHeader, FlowFooter } from "@/app/_components/flow-shell";
-import { QuickInquiry } from "@/app/_components/quick-inquiry";
-import { BRAND } from "@/lib/brand";
+import { LaunchHeader, LaunchFooter } from "../_components/launch-shell";
 import { CORE_COLORS } from "@/lib/catalog";
+import { BRAND } from "@/lib/brand";
+import { whatsappUrl } from "@/lib/contact";
 import { createPageMetadata } from "@/lib/site";
-
-export const metadata = createPageMetadata({ title: "Vuestra historia, para llevarla puesta", description: "Sudaderas y camisetas para vuestro grupo. Explora las prendas, elige un diseño o empieza una consulta aunque aún no sepáis cuántos sois.", path: "/instagram" });
-
+import s from "../_components/launch.module.css";
+export const metadata = createPageMetadata({
+  title: "Vuestra historia, para llevarla puesta",
+  description:
+    "Sudaderas y camisetas para vuestro grupo. Explora las prendas, prueba un diseño o consulta aunque aún no sepáis cuántos sois.",
+  path: "/instagram",
+});
 export default function InstagramLanding() {
-  return <main className="flow-page instagram-page">
-    <FlowHeader />
-    <section className="instagram-intro"><div><p className="flow-eyebrow">{BRAND.handle}</p><h1>Vuestra historia,<br /><em>para llevarla puesta.</em></h1><p>Sudaderas y camisetas para promociones, peñas, colegios, equipos y amigos. Con un diseño compartido y el nombre de cada persona.</p><Link className="primary-flow-action" href="#consulta">Consultar para mi grupo <span aria-hidden="true">↗</span></Link></div><Image unoptimized src={CORE_COLORS[1].frontImage!} width={570} height={691} alt="Sudadera azul cielo, base para personalizar" priority /></section>
-    <nav className="instagram-shortcuts" aria-label="Encuentra lo que has visto en Instagram">
-      <Link href="/#prendas">Prendas y precios <span>01 ↗</span></Link><Link href="/#inspiracion">Diseños de referencia <span>02 ↗</span></Link><Link href="/#como-funciona">Cómo pedir <span>03 ↗</span></Link><Link href="/#preguntas">Resolver dudas <span>04 ↗</span></Link>
-    </nav>
-    <p className="instagram-terms">{BRAND.inclusions} {BRAND.delivery}</p>
-    <div id="consulta"><QuickInquiry /></div>
-    <FlowFooter />
-  </main>;
+  return (
+    <div className={s.site}>
+      <LaunchHeader />
+      <main id="contenido" className={s.wrap}>
+        <section className={s.hero}>
+          <div className={s.heroCopy}>
+            <span className={s.eyebrow}>{BRAND.handle}</span>
+            <h1>
+              Vuestra historia,
+              <br />
+              <em>para llevarla puesta.</em>
+            </h1>
+            <p>
+              Sudaderas y camisetas para promociones, peñas, colegios y equipos.
+              Con vuestro diseño y el nombre de cada persona.
+            </p>
+            <div className={s.actions}>
+              <Link
+                className={s.button}
+                href="/personalizador?utm_source=instagram"
+              >
+                Probar el personalizador ↗
+              </Link>
+              <Link
+                className={s.secondary}
+                href="/presupuesto?utm_source=instagram"
+              >
+                Consultar para mi grupo
+              </Link>
+            </div>
+          </div>
+          <Image
+            unoptimized
+            priority
+            src={CORE_COLORS[1].frontImage!}
+            width={570}
+            height={691}
+            alt="Sudadera azul cielo, base para personalizar"
+            style={{ width: "100%", height: "auto" }}
+          />
+        </section>
+        <nav
+          className={s.productGrid}
+          aria-label="Encuentra lo que has visto en Instagram"
+        >
+          <Link className={s.aside} href="/#prendas">
+            Prendas y precios ↗
+          </Link>
+          <Link className={s.aside} href="/disenos">
+            Diseños de referencia ↗
+          </Link>
+          <Link className={s.aside} href="/#como-funciona">
+            Cómo pedir ↗
+          </Link>
+          <Link className={s.aside} href="/#preguntas">
+            Resolver dudas ↗
+          </Link>
+        </nav>
+        <section className={s.section}>
+          <h2>Con una idea basta para hablar.</h2>
+          <p>
+            {BRAND.inclusions} {BRAND.delivery}
+          </p>
+          <a
+            className={s.button}
+            href={whatsappUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Preparar mensaje en WhatsApp ↗
+          </a>
+          <p className={s.muted}>
+            Tu consulta solo se envía cuando pulses Enviar en WhatsApp.
+          </p>
+        </section>
+      </main>
+      <LaunchFooter />
+    </div>
+  );
 }

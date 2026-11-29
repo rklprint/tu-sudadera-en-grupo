@@ -43,6 +43,15 @@ export type SiteRuntimeEnv = {
   /** Optional comma-separated aliases accepted for incoming same-site requests. */
   APP_ALLOWED_ORIGINS?: string;
   APP_ENV?: string;
+  ENABLE_GROUP_ORDERS?: string;
+  ENABLE_CONSULTATIONS?: string;
+  ENABLE_DESIGN_SHARING?: string;
+  TURNSTILE_SITE_KEY?: string;
+  LEGAL_OWNER?: string;
+  LEGAL_TAX_ID?: string;
+  LEGAL_ADDRESS?: string;
+  CF_ACCESS_TEAM_DOMAIN?: string;
+  CF_ACCESS_AUD?: string;
 };
 
 type RuntimeGlobal = typeof globalThis & {

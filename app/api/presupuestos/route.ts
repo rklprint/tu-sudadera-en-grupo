@@ -1,3 +1,4 @@
+import { groupOrdersEnabled, groupOrdersUnavailable } from '@/lib/launch';
 import { eq } from "drizzle-orm";
 import { ensureQuoteSchema, getDb } from "@/db";
 import { quoteRequests } from "@/db/schema";
@@ -110,6 +111,7 @@ async function readPayload(request: Request): Promise<{ payload: QuoteInput; des
 }
 
 export async function POST(request: Request) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   const originError = rejectCrossOriginMutation(request);
   if (originError) return originError;
   const sizeError = rejectOversizedRequest(request, MAX_QUOTE_REQUEST_BYTES);

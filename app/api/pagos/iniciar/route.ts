@@ -1,3 +1,4 @@
+import { groupOrdersEnabled, groupOrdersUnavailable } from '@/lib/launch';
 import { ensureQuoteSchema } from "@/db";
 import { trackServerProductEvent } from "@/lib/analytics";
 import { createMerchantOrder, createPaymentCancellationToken, createRedsysProvider, getRedsysConfig } from "@/lib/payments/redsys";
@@ -13,6 +14,7 @@ type Actor = { groupId: number; participantId: number | null; amountCents: numbe
 type Database = NonNullable<ReturnType<typeof getSiteRuntimeEnv>["DB"]>;
 
 export async function POST(request: Request) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   const rejected = rejectCrossOriginMutation(request) || rejectOversizedRequest(request, 32 * 1024);
   if (rejected) return rejected;
   const limited = takeRateLimit(request, "payment_start", { limit: 15, windowMs: 10 * 60_000 });

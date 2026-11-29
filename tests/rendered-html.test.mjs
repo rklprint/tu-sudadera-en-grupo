@@ -63,16 +63,14 @@ test("renders every public SEO landing without thin or broken pages", async () =
   }
 });
 
-test("renders quantity and price with the design, without wizard navigation", async () => {
-  const html = await (await fetchPath("/")).text();
-  assert.equal((html.match(/id="quantity-input"/g) || []).length, 1);
-  assert.doesNotMatch(html, /class="customizer-progress"/);
-  assert.equal((html.match(/type="range"/g) || []).length, 1);
-  assert.match(html, /<details class="extras-details">/);
-  assert.match(html, /<details class="price-summary">/);
-  assert.match(html, /Precio base/);
-  assert.match(html, /Vuestra configuración/);
-  assert.match(html, /Pedir mi presupuesto/);
+test("public content is server-rendered and the guided editor has a dedicated route", async () => {
+  const home=await (await fetchPath('/')).text();
+  assert.match(home,/Crea la vuestra/);assert.match(home,/Lo organizamos contigo/);
+  assert.doesNotMatch(home,/id="quantity-input"/);
+  const editor=await (await fetchPath('/personalizador')).text();
+  assert.match(editor,/Pasos del personalizador/);assert.match(editor,/Paso .*?1.*? de 5/);
+  assert.match(editor,/Prenda y color/);assert.match(editor,/Delantera y extras/);
+  const gallery=await (await fetchPath('/disenos')).text();assert.match(gallery,/Vuestro diseño empieza aquí/);
 });
 
 test("publishes sitemap and robots while keeping private flows out of search", async () => {
@@ -95,13 +93,13 @@ test("publishes sitemap and robots while keeping private flows out of search", a
 });
 
 test("missing storage exposes contact fallback and forged receipts never render success", async () => {
-  const readiness = await fetchPath("/api/presupuestos", "application/json");
+  const readiness = await fetchPath("/api/consultas", "application/json");
   assert.equal(readiness.status, 200);
-  assert.deepEqual(await readiness.json(), { available: false, uploadsAvailable: false });
+  assert.deepEqual(await readiness.json(), { available: false, uploadsAvailable: false, siteKey:null });
   assert.match(readiness.headers.get("cache-control"), /no-store/);
   const direct = await (await fetchPath("/presupuesto")).text();
-  assert.match(direct, /Continuar en WhatsApp/);
-  assert.match(direct, /Por decidir/);
+  assert.match(direct, /Preparar mensaje en WhatsApp/);
+  assert.match(direct, /Por confirmar/);
   const forged = await (await fetchPath("/presupuesto/recibido?ref=FAKE&mail=sent")).text();
   assert.doesNotMatch(forged, /Solicitud registrada|confirmación por correo/);
   assert.match(forged, /No podemos confirmar la recepción/);

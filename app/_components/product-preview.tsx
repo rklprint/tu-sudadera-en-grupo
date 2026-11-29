@@ -1,8 +1,11 @@
 "use client";
+import "./product-preview.css";
 
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
 import { useState } from 'react';
+import { LiveArtwork } from './live-artwork';
+import { supportsLiveDesign } from '@/lib/name-layout';
 import type { CatalogColor, CatalogProduct } from '@/lib/catalog';
 import type { CatalogDesign } from '@/lib/customization-catalog';
 import { canPreviewDesign } from '@/lib/customization-catalog';
@@ -16,6 +19,8 @@ type ProductPreviewOverlay = {
   backLines: string[];
   printColor: string;
   backName?: string;
+  frontLogo?: string;
+  live?: { year: string; names: string };
 };
 
 export function ProductPreview({ product, color, side, design, summary, overlay, sleeve, onLoad, onAssetError }: {
@@ -33,15 +38,17 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
   const placement = sleevePlacement(product.slug, src, side);
   const showFlag = flag && placement && src && failed !== src && failedFlag !== flag.file;
   const visibleDesign = design?.active && Boolean(design.file) && canPreviewDesign(design) && design.view === side && design.products.includes(product.slug) && design.file !== failedDesign;
+  const live = Boolean(overlay.live && design && supportsLiveDesign(design.id, design.file));
   const backName = (overlay.backName?.trim() || 'NOMBRE').slice(0, 18).toUpperCase();
   const printStyle = { '--preview-print': overlay.printColor } as CSSProperties;
   return <div className="product-preview-frame" data-calibrated={Boolean(placement)} data-hoodie-mockup={definitiveHoodie || undefined} style={printStyle}>
     {src && failed !== src ? <>
       <Image key={src} unoptimized src={src} alt={`${product.model} · ${color.name} · ${side === 'front' ? 'Delante' : 'Espalda'}`} width={definitiveHoodie ? 1139 : 2000} height={definitiveHoodie ? 1381 : 2000} loading="eager" sizes="(max-width: 700px) 94vw, 620px" onLoad={onLoad} onError={() => { setFailed(src); onAssetError(src); onLoad(); }} />
       {visibleDesign && <div className="product-preview-artwork" style={{ position: 'absolute', left: `${design.position.x}%`, top: `${design.position.y}%`, width: `${design.size.width}%`, height: `${design.size.height}%` }}>
-        {design.preview?.nameField && <svg className="product-preview-back-name" viewBox="0 0 180 42" role="img" aria-label={`Nombre sobre el diseño: ${backName}`}><text x="90" y="32" textAnchor="middle" fontSize="33" fontWeight="800" fill={overlay.printColor} textLength={backName.length > 11 ? 176 : undefined} lengthAdjust="spacingAndGlyphs">{backName}</text></svg>}
-        <DesignArtwork src={design.file} label={`${design.name} · diseño de referencia`} color={design.preview?.recolorable ? overlay.printColor : undefined} onError={() => { setFailedDesign(design.file); onAssetError(design.file); }} />
+        {!live && design.preview?.nameField && <svg className="product-preview-back-name" viewBox="0 0 180 42" role="img" aria-label={`Nombre sobre el diseño: ${backName}`}><text x="90" y="32" textAnchor="middle" fontSize="33" fontWeight="800" fill={overlay.printColor} textLength={backName.length > 11 ? 176 : undefined} lengthAdjust="spacingAndGlyphs">{backName}</text></svg>}
+        {live && overlay.live ? <LiveArtwork style={design.id} name={overlay.backName || ''} year={overlay.live.year} names={overlay.live.names} color={overlay.printColor} /> : <DesignArtwork src={design.file} label={`${design.name} · diseño de referencia`} color={design.preview?.recolorable ? overlay.printColor : undefined} onError={() => { setFailedDesign(design.file); onAssetError(design.file); }} />}
       </div>}
+      {side === 'front' && overlay.frontType === 'logo' && overlay.frontLogo && <div className="product-preview-front-logo"><Image unoptimized src={overlay.frontLogo} alt="Tu logo en el pecho · vista orientativa" width={200} height={200} style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>}
       {side === 'front' && !visibleDesign && overlay.frontType !== 'logo' && overlay.frontText && <div className={`product-preview-print-mark front ${overlay.frontType}`} aria-hidden="true">{overlay.frontText}</div>}
       {showFlag && <span className={`product-preview-sleeve ${sleeve?.technique}`} style={{ left: `${placement.x}%`, top: `${placement.y}%`, width: `${placement.width}%`, transform: `translate(-50%, -50%) rotate(${placement.rotation}deg)` }}>
         <Image unoptimized src={flag.file} alt={`Bandera de ${flag.name} en manga · ${sleeve?.technique === 'embroidery' ? 'bordada' : 'estampada'} · posición orientativa`} width={90} height={60} onError={() => { setFailedFlag(flag.file); onAssetError(flag.file); }} />

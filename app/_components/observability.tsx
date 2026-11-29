@@ -26,10 +26,7 @@ export function Observability() {
         opt_out_capturing_by_default: false,
         respect_dnt: true,
         sanitize_properties(properties) {
-          delete properties.$current_url;
-          delete properties.$pathname;
-          delete properties.$referrer;
-          delete properties.$referring_domain;
+          for(const key of Object.keys(properties))if(/url|pathname|referr|search|query|href/i.test(key))delete properties[key];
           return properties;
         },
       });

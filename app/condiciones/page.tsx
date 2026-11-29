@@ -1,14 +1,63 @@
 import type { Metadata } from "next";
-import { LegalPage } from "@/app/_components/legal-page";
-
-export const metadata: Metadata = { title: "Condiciones de contratación | Tu Sudadera en Grupo", robots: { index: false, follow: false } };
-
+import { LegalPage } from "../_components/legal-page";
+import { legalIdentity } from "@/lib/launch";
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Condiciones y aviso legal | Tu Sudadera en Grupo",
+  robots: { index: false, follow: false },
+};
 export default function TermsPage() {
-  return <LegalPage eyebrow="Contratación" title="Condiciones del servicio" notice="Faltan la identidad fiscal, dirección, datos registrales y el procedimiento definitivo de reclamaciones. No debe activarse el cobro real hasta completarlos y validarlos legalmente." sections={[
-    { title: "Presupuesto y aprobación", paragraphs: ["El personalizador es orientativo. El contrato se basa en el presupuesto aceptado y en la maqueta, cantidades, tallas, acabados, precio y fecha aprobados. El grupo registra primero sus prendas; después se cierra la cantidad y se abre el pago."] },
-    { title: "Precios y pagos", paragraphs: ["Los precios publicados indican IVA incluido. Los pagos por tarjeta o Bizum se procesan mediante Redsys y solo se consideran confirmados tras validar su notificación firmada. Las transferencias quedan pendientes hasta validación manual. Pueden combinarse pagos individuales y un pago final del organizador."] },
-    { title: "Producción y cambios", paragraphs: ["La producción comienza cuando el pedido está completamente pagado. Después del pago, los cambios no son automáticos y deben revisarse según el estado del trabajo. El plazo habitual es de 10 a 15 días laborables desde la aprobación completa, salvo fecha distinta acordada por escrito."] },
-    { title: "Envío", paragraphs: ["El envío gratuito a Península corresponde a una única entrega del pedido completo en la dirección del organizador. Canarias, Baleares, destinos internacionales y entregas múltiples se cotizan aparte. El seguimiento se facilita al organizador."] },
-    { title: "Productos personalizados", paragraphs: ["La normativa de consumo contempla una excepción al derecho de desistimiento para bienes confeccionados según las especificaciones del consumidor o claramente personalizados. Esto no limita los derechos legales cuando exista falta de conformidad, defecto o error imputable al vendedor."] },
-  ]} />;
+  const legal = legalIdentity();
+  return (
+    <LegalPage
+      eyebrow="Servicio y titularidad"
+      title="Condiciones y aviso legal"
+      notice={
+        !legal
+          ? "Documento previo al lanzamiento. Faltan los datos fiscales del titular y la revisión final de contratación y reclamaciones."
+          : undefined
+      }
+      sections={[
+        {
+          title: "Titular y contacto",
+          paragraphs: [
+            legal
+              ? `Titular: ${legal.owner}. NIF: ${legal.taxId}. Domicilio: ${legal.address}.`
+              : "La identidad fiscal del titular está pendiente de incorporación.",
+            "Marca: Tu Sudadera en Grupo. Email: info@tusudaderaengrupo.es. Teléfono: +34 641 228 861. Utiliza estos canales para cualquier consulta o reclamación.",
+          ],
+        },
+        {
+          title: "Consulta y aprobación",
+          paragraphs: [
+            "El personalizador muestra una vista orientativa. Enviar una consulta no confirma un pedido ni inicia un pago. Concretaremos contigo el presupuesto, cantidades, tallas, acabados, destino y fecha. Antes de producir debes aprobar la maqueta y el presupuesto final.",
+          ],
+        },
+        {
+          title: "Precios y pago",
+          paragraphs: [
+            "Las tarifas publicadas incluyen IVA. Los extras seleccionados se detallan por separado; los acabados a consultar se valoran en la propuesta. El pago y sus condiciones se concretan con el equipo en el presupuesto aceptado. Esta versión de la web no procesa pagos online ni registros individuales de participantes.",
+          ],
+        },
+        {
+          title: "Producción y cambios",
+          paragraphs: [
+            "El plazo habitual es de 10 a 15 días laborables desde la aprobación del diseño y el pago completo, salvo acuerdo escrito distinto. Los cambios se revisan con el equipo según el estado del trabajo.",
+          ],
+        },
+        {
+          title: "Envío",
+          paragraphs: [
+            "El precio incluye un envío conjunto del pedido a una dirección en Península. Baleares, Canarias, destinos internacionales y entregas múltiples se cotizan aparte. Confirmaremos contigo el destino y la fecha antes de aceptar el pedido.",
+          ],
+        },
+        {
+          title: "Archivos y conformidad",
+          paragraphs: [
+            "Aporta únicamente diseños, logotipos y nombres que tengas autorización para utilizar. La maqueta permite comprobar textos, colores y colocación antes de producir. Si existe un defecto o una diferencia respecto a lo aprobado, contacta con el equipo para revisar la incidencia. Las condiciones definitivas del pedido deben respetar los derechos que correspondan conforme a la normativa de consumo.",
+          ],
+        },
+      ]}
+    />
+  );
 }

@@ -1,3 +1,4 @@
+import { groupOrdersEnabled, groupOrdersUnavailable } from '@/lib/launch';
 import { ensureQuoteSchema } from "@/db";
 import { getSiteRuntimeEnv } from "@/lib/runtime-env";
 import { secureJson, takeRateLimit } from "@/lib/request-security";
@@ -5,6 +6,7 @@ import { secureJson, takeRateLimit } from "@/lib/request-security";
 type RouteContext = { params: Promise<{ reference: string }> };
 
 export async function GET(request: Request, context: RouteContext) {
+  if (!groupOrdersEnabled()) return groupOrdersUnavailable();
   const limited = takeRateLimit(request, "payment_status", { limit: 60, windowMs: 10 * 60_000 });
   if (limited) return limited;
   const reference = decodeURIComponent((await context.params).reference).trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 40);

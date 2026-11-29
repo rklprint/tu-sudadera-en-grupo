@@ -11,6 +11,7 @@ const workerUrl = new URL("../dist/server/index.js", import.meta.url);
 workerUrl.searchParams.set("business-flow", `${process.pid}-${Date.now()}`);
 const workerPromise = import(workerUrl.href).then((module) => module.default);
 const runtime = {
+  ENABLE_GROUP_ORDERS: "true",
   DB: db,
   BUCKET: bucket,
   TRUST_OPENAI_IDENTITY_HEADERS: "true",

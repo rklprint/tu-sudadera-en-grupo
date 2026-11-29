@@ -1,178 +1,62 @@
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import test from "node:test";
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { DEFAULT_DRAFT, DRAFT_LIFETIME, draftFromQuery, readDraft, storedDraft, productForDraft, selectionForDraft } from '../lib/design-draft';
+import { DEFAULT_CATALOG } from '../lib/catalog';
+import { pricingForSelection } from '../lib/commercial';
+import { layoutNames } from '../lib/name-layout';
+import { parseConsultation } from '../lib/consultations';
 
-const read = (path: string) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
-
-test("la calculadora original está integrada y conserva total, slider y cantidad manual", async () => {
-  const page = await read("app/page.tsx");
-  assert.match(page, /Cantidad y precio/);
-  assert.match(page, /configuredUnitPrice \* quantity/);
-  assert.doesNotMatch(page, /Ver calculadora y precio|Diseño listo\.|Calculadora transparente/);
-  assert.match(page, /<details className="design-personalization" open>/);
-  assert.equal(page.match(/className="price-card"/g)?.length, 1);
+test('saved designs expire at 30 days and cannot restore malformed or future data',()=>{
+  const now=1800000000000,serialize=(savedAt:number,design:unknown=DEFAULT_DRAFT)=>JSON.stringify({savedAt,design});
+  assert.deepEqual(storedDraft(serialize(now-100),now),DEFAULT_DRAFT);
+  assert.equal(storedDraft(serialize(now-DRAFT_LIFETIME),now),null);
+  assert.equal(storedDraft(serialize(now+1),now),null);
+  assert.equal(storedDraft('{broken',now),null);
+  assert.equal(storedDraft(serialize(now,{version:1}),now),null);
 });
-
-test("la preview no inventa un logo ni una composición trasera sin archivo", async () => {
-  const preview = await read("app/_components/product-preview.tsx");
-  const page = await read("app/page.tsx");
-  assert.doesNotMatch(preview, /\? 'LOGO'|className="product-preview-print-mark back"/);
-  assert.match(preview, /side === 'front' && !visibleDesign && overlay.frontType !== 'logo'/);
-  assert.match(page, /no representado sobre la prenda/);
+test('old campaign links keep product, name, front text, quantity and fixed reference artwork',()=>{
+  const d=draftFromQuery(new URLSearchParams({productSlug:'camiseta-personalizada',productCategory:'tshirt',designStyle:'number27',designFields:JSON.stringify({name:'LAURA'}),quantity:'25',frontText:'CLASE A',frontType:'name'}));
+  assert.equal(d.productSlug,'camiseta-personalizada');assert.equal(d.name,'LAURA');assert.equal(d.frontText,'CLASE A');assert.equal(d.quantity,25);assert.equal(d.rendering,'reference');
+  assert.equal(draftFromQuery(new URLSearchParams()).productSlug,DEFAULT_DRAFT.productSlug);
 });
-
-test("el flujo continuo no exige pasos ni duplica color o cantidad", async () => {
-  const page = await read("app/page.tsx");
-  assert.doesNotMatch(page, /openStep|NextButton|desktop-product-color|preview-summary/);
-  assert.equal(page.match(/garmentColors\.map/g)?.length, 1);
-  assert.equal(page.match(/id="quantity-input"/g)?.length, 1);
-  assert.ok(page.indexOf('id="presupuesto"') < page.indexOf('className="inspiration-section"'));
-  assert.equal(page.match(/type="range"/g)?.length, 1);
-  assert.match(page, /min="5" max="101" value=\{Math\.min\(quantity, 101\)\}/);
-  assert.match(page, /onChange=\{e=>updateQuantity\(Number\(e\.target\.value\)\)\}/);
-  assert.match(page, /className="price-section price-section-linked"/);
-  assert.match(page, /Pedir mi presupuesto/);
-  assert.match(page, /Number\.isInteger\(number\) && number >= 5 && number <= 500/);
+test('changing a product preserves the draft and uses the matching color pair only',()=>{
+  const original={...DEFAULT_DRAFT,color:'Verde oliva',name:'ANA',names:'Ana\nLuis',frontLogo:'',quantity:40};
+  const shirt={...original,productSlug:'camiseta-personalizada'};
+  const product=productForDraft(shirt)!;
+  assert.equal(shirt.name,'ANA');assert.equal(shirt.names,original.names);assert.equal(shirt.quantity,40);
+  const color=product.colors.find(c=>c.name===shirt.color)!;
+  assert.match(color.frontImage!,/camiseta\/verde-oliva\/front/);assert.match(color.backImage!,/camiseta\/verde-oliva\/back/);
+  assert.equal(productForDraft({...original,productSlug:'missing'}),undefined);
 });
-
-test("diseños, delantero y extras conservan selección con divulgación progresiva", async () => {
-  const page = await read("app/page.tsx");
-  const css = await read("app/customizer-simple.css");
-  assert.match(page, /aria-expanded=\{showAllDesigns\}/);
-  assert.match(page, /item\.id === style\.id/);
-  assert.match(page, /<details className="extras-details">/);
-  assert.match(page, /<details className="price-summary">/);
-  assert.match(page, /setFrontText\(frontTexts\[item\.id\]\)/);
-  assert.match(css, /object-fit: contain/);
-  assert.match(css, /position: sticky/);
-  assert.match(css, /min-height: 44px/);
-});
-
-test("la capa visual no duplica animación, zoom, lightbox ni shadcn", async () => {
-  const packageJson = JSON.parse(await read("package.json")) as { dependencies: Record<string, string> };
-
-  assert.equal(packageJson.dependencies["lucide-react"], "^1.34.0");
-  assert.equal(packageJson.dependencies.sonner, "^2.0.8");
-  assert.equal(packageJson.dependencies["embla-carousel-react"], "^8.6.0");
-  assert.equal(packageJson.dependencies.vaul, "^1.1.2");
-  assert.equal(packageJson.dependencies.motion, undefined);
-  assert.equal(packageJson.dependencies["react-zoom-pan-pinch"], undefined);
-  assert.equal(packageJson.dependencies["yet-another-react-lightbox"], undefined);
-  assert.equal(packageJson.dependencies.shadcn, undefined);
-});
-
-test("el personalizador conserva el estado al cambiar color o vista", async () => {
-  const source = await read("app/page.tsx");
-  const selectColor = source.match(/const selectColor = \(nextColor:[\s\S]*?\n  };/)?.[0] ?? "";
-
-  assert.match(selectColor, /setGarment\(nextColor\)/);
-  assert.doesNotMatch(selectColor, /setQuantity|setStyle|setSleeveFlag|setFrontText/);
-  assert.match(source, /aria-pressed=\{side==="front"\}/);
-  assert.match(source, /const previewKey = `\$\{productType\}-\$\{garment\.name\}-\$\{side\}`/);
-  assert.match(source, /<CustomizerDrawer/);
-});
-
-test("carrusel y drawer mantienen contratos táctiles, accesibles y reduced-motion", async () => {
-  const carousel = await read("app/_components/design-carousel.tsx");
-  const drawer = await read("app/_components/customizer-drawer.tsx");
-  const css = await read("app/enhancements.css");
-
-  assert.match(carousel, /aria-roledescription="carrusel"/);
-  assert.match(carousel, /aria-label="Ver diseño anterior"/);
-  assert.doesNotMatch(carousel, /autoplay/i);
-  assert.match(drawer, /Drawer\.Title/);
-  assert.match(drawer, /Drawer\.Description/);
-  assert.match(css, /touch-action: pan-y pinch-zoom/);
-  assert.match(css, /min-width: 44px/);
-  assert.match(css, /@media \(max-width: 580px\)/);
-  assert.match(css, /@media \(max-width: 360px\)/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
-});
-
-test("grupo, checkout y admin comparten estados legibles y accesibles", async () => {
-  const status = await read("app/_components/status-badge.tsx");
-  const group = await read("app/pedido/[code]/page.tsx");
-  const checkout = await read("app/_components/payment-checkout.tsx");
-  const admin = await read("app/admin/admin-dashboard.tsx");
-  const premium = await read("app/premium.css");
-
-  assert.match(status, /Pagado/);
-  assert.match(status, /En producción/);
-  assert.match(group, /role="progressbar"/);
-  assert.match(group, /Siguiente acción/);
-  assert.match(checkout, /ShieldCheck/);
-  assert.match(admin, /<StatusBadge/);
-  assert.match(admin, /aria-current=/);
-  assert.match(premium, /status-badge-success/);
-});
-
-test("la capa premium cubre los anchos móviles críticos sin tocar precios", async () => {
-  const premium = await read("app/premium.css");
-  const commercial = await read("lib/commercial.ts");
-
-  for (const width of [320, 375, 390, 430]) {
-    assert.match(premium, new RegExp(`max-width: ${width}px`));
+test('all group price boundaries are preserved, unknown and 1–4 / 100+ remain a consultation',()=>{
+  for(const p of DEFAULT_CATALOG)for(const quantity of [1,4,5,10,11,20,21,30,31,40,41,50,51,75,76,99,100,250]){
+    const d={...DEFAULT_DRAFT,productSlug:p.slug,quantity};
+    const tier=p.priceTiers.find(t=>quantity>=t.min && (t.max===null||quantity<=t.max));
+    assert.equal(pricingForSelection(p,quantity,selectionForDraft(d,p)).quotedUnitPriceCents,tier?.unitPriceCents??null,`${p.slug}/${quantity}`);
   }
-  assert.match(premium, /prefers-reduced-motion: reduce/);
-  assert.match(commercial, /pricingForSelection/);
+  assert.equal(readDraft({...DEFAULT_DRAFT,quantity:null})?.quantity,null);
+  assert.equal(readDraft({...DEFAULT_DRAFT,quantity:2.5}),null);
 });
-
-test("el personalizador móvil une preview, vista y color sin desbordar la página", async () => {
-  const page = await read("app/page.tsx");
-  const mobile = await read("app/customizer-mobile.css");
-
-  assert.match(page, /mobile-preview-controls/);
-  assert.match(page, /mobile-color-rail/);
-  assert.match(page, /aria-label="Color de la prenda"/);
-  assert.match(mobile, /\.customizer-layout,[\s\S]*min-width: 0/);
-  assert.match(mobile, /\.preview-stage[\s\S]*aspect-ratio: 1 \/ 1/);
-  assert.match(mobile, /\.mobile-color-rail[\s\S]*overflow-x: auto/);
-  assert.match(mobile, /\.preview-summary,[\s\S]*\.desktop-product-color[\s\S]*display: none/);
-  assert.doesNotMatch(mobile, /width:\s*100vw/);
-});
-
-test("el producto se elige antes de la preview sin duplicar el selector", async () => {
-  const page = await read("app/page.tsx");
-
-  const selectorIndex = page.indexOf('className="product-selector-top"');
-  const previewIndex = page.indexOf('className="customizer-layout"');
-  assert.ok(selectorIndex > 0 && selectorIndex < previewIndex);
-  assert.equal(page.match(/aria-label="Tipo de prenda"/g)?.length, 1);
-  assert.doesNotMatch(page, /className="product-type-options"/);
-  assert.doesNotMatch(page, /Modelo y tarifa por confirmar/);
-});
-
-test("la calculadora usa un resumen textual fiable y elimina la mini preview", async () => {
-  const page = await read("app/page.tsx");
-
-  assert.match(page, /configuration-text-summary/);
-  for (const label of ["Producto", "Color", "Cantidad", "Personalización", "Extras", "Precio"]) {
-    assert.match(page, new RegExp(`<dt>${label}</dt>`));
+test('names are preserved without cutting the list when space runs out',()=>{
+  for(const style of ['x','number27','number10'])for(const count of [3,30,80,200]){
+    const names=Array.from({length:count},(_,i)=>`PERSONA${i}`),layout=layoutNames(style,names.join('\n'));
+    assert.deepEqual(layout.names,names);
+    if(layout.lines.length){assert.deepEqual(layout.lines.flatMap(line=>line.text.split(' · ')),names);for(const line of layout.lines)assert.ok([...line.text].length*layout.fontSize*.63<=line.width);}
+    else assert.equal(layout.needsProof,true);
   }
-  assert.doesNotMatch(page, /price-mini-hoodies/);
-  assert.doesNotMatch(page, /price-mini-item/);
+  const long=layoutNames('x','Un nombre extraordinariamente largo que no debe perderse');assert.equal(long.names.length,1);
 });
-
-test("la vista frontal móvil reduce su caja sin desplazar la espalda", async () => {
-  const page = await read("app/page.tsx");
-  const mobile = await read("app/customizer-mobile.css");
-  const legibility = await read("app/legibility.css");
-
-  assert.match(page, /hoodie-view-\$\{side\}/);
-  assert.match(
-    legibility,
-    /\.hoodie-real\.hoodie-view-front\s*\{[\s\S]*?width:\s*100%[\s\S]*?translateY\(-2\.25%\)/,
-  );
-  assert.doesNotMatch(mobile, /\.hoodie-real\.hoodie-view-back\s*\{[\s\S]*?translateY/);
-  assert.doesNotMatch(legibility, /\.hoodie-real\.hoodie-view-back\s*\{[\s\S]*?translateY/);
+test('a consultation needs one valid contact but neither a design nor quantity',()=>{
+  const base={name:'Ana',email:'ana@example.invalid',privacyAccepted:true,requestKey:crypto.randomUUID(),quantity:null};
+  const c=parseConsultation(base);assert.equal(c.design,null);assert.equal(c.quantity,null);assert.equal(c.phone,'');
+  assert.equal(parseConsultation({...base,email:'',phone:'+34 600 000 000'}).email,'');
+  assert.throws(()=>parseConsultation({...base,email:''}),/email o un teléfono/);
+  assert.throws(()=>parseConsultation({...base,email:'mal'}),/email/);
+  assert.throws(()=>parseConsultation({...base,privacyAccepted:false}),/tratamiento/);
+  assert.throws(()=>parseConsultation({...base,desiredDate:'2027-02-31'}),/fecha/);
 });
-
-test("el indicador rojo se elimina y los overlays quedan sobre la prenda", async () => {
-  const page = await read("app/page.tsx");
-  const legibility = await read("app/legibility.css");
-
-  assert.doesNotMatch(page, /<i>Live<\/i>/);
-  assert.match(page, /Vista previa en directo<\/span>/);
-  assert.match(legibility, /\.preview-stage \.preview-model,[\s\S]*\.preview-stage \.zoom-hint[\s\S]*z-index: 5/);
-  assert.match(page, /preview-guidance/);
+test('untrusted SVG and oversized images cannot enter a versioned draft',()=>{
+  assert.equal(readDraft({...DEFAULT_DRAFT,frontLogo:'data:image/svg+xml;base64,PHN2Zz4='}),null);
+  assert.equal(readDraft({...DEFAULT_DRAFT,frontLogo:'https://example.com/logo.png'}),null);
+  assert.equal(readDraft({...DEFAULT_DRAFT,names:'X'.repeat(6001)}),null);
 });
