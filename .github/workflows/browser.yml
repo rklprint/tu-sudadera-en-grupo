@@ -27,6 +27,8 @@ jobs:
         run: |
           mkdir -p outputs/qa
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" -addext "subjectAltName=IP:127.0.0.1" -keyout "$RUNNER_TEMP/qa/key.pem" -out "$RUNNER_TEMP/qa/cert.pem" 2>/dev/null
+          sudo install -m 0644 "$RUNNER_TEMP/qa/cert.pem" /usr/local/share/ca-certificates/tsg-loopback.crt
+          sudo update-ca-certificates
           node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4173 > "$RUNNER_TEMP/tsg-next.log" 2>&1 &
           for attempt in {1..45}; do
             if curl -fsS -o /dev/null http://127.0.0.1:4173/; then break; fi

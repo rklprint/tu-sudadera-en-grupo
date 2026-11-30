@@ -15,7 +15,10 @@ const tls = createServer({
 }, (incoming, outgoing) => {
   const upstream = request({
     hostname: '127.0.0.1', port: 4173, path: incoming.url,
-    method: incoming.method, headers: incoming.headers,
+    method: incoming.method, headers: {
+      ...incoming.headers, 'x-forwarded-proto': 'https',
+      'x-forwarded-host': incoming.headers.host, 'x-forwarded-port': '4174',
+    },
   }, (response) => {
     outgoing.writeHead(response.statusCode, response.headers);
     response.pipe(outgoing);
@@ -45,6 +48,8 @@ async function responsivePages(page, engine) {
       await heading.waitFor();
       assert.equal(await heading.count(), 1, path);
       await page.evaluate(() => document.fonts.ready);
+      // Let viewport-triggered Next link prefetches finish before the next hard navigation.
+      await page.waitForLoadState('networkidle');
       const bounds = await page.evaluate(() => ({
         actual: document.documentElement.scrollWidth,
         available: document.documentElement.clientWidth,
@@ -167,9 +172,15 @@ for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
   try {
     const page = await browser.newPage({ locale: 'es-ES', ignoreHTTPSErrors: true });
     const errors = [];
+    const dataResponses = [];
+    page.on('response', response => {
+      const url = new URL(response.url());
+      if (url.origin === origin && url.searchParams.has('_rsc')) dataResponses.push(response.status());
+    });
     page.on('pageerror', error => errors.push(error.message));
     await responsivePages(page, engine);
     await checkConfigurator(page, engine);
+    assert.ok(dataResponses.some(status => status === 200), engine + ' must load same-origin Next page data');
     assert.deepEqual(errors, [], engine);
     console.log(engine + ': 42 combinaciones de página y ancho, 36 fotos, 3 diseños, zoom, logo y consulta.');
   } finally {
