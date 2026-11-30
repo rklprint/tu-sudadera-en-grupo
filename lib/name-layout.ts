@@ -1,5 +1,7 @@
 type Point = [number, number];
 export type NameLine = { text: string; x: number; y: number; width: number };
+type PrintSlot = Omit<NameLine, "text">;
+const shapeHeight = 320;
 const shapes: Record<string, Point[][]> = {
   x: [
     [
@@ -83,7 +85,7 @@ function spansAt(polygons: Point[][], y: number) {
 }
 
 function printableSlots(polygons: Point[][], fontSize: number) {
-  const slots: Omit<NameLine, "text">[] = [];
+  const slots: PrintSlot[] = [];
   for (let y = fontSize + 4; y < 316; y += fontSize * 1.5) {
     const top = spansAt(polygons, y - fontSize);
     const bottom = spansAt(polygons, y + 2);
@@ -98,7 +100,7 @@ function printableSlots(polygons: Point[][], fontSize: number) {
   return slots;
 }
 
-function evenlySpacedNames(names: string[], slots: Omit<NameLine, "text">[], fontSize: number) {
+function evenlySpacedNames(names: string[], slots: PrintSlot[], fontSize: number) {
   if (names.length > slots.length) return;
   const lines: NameLine[] = [];
   let first = 0;
@@ -113,6 +115,40 @@ function evenlySpacedNames(names: string[], slots: Omit<NameLine, "text">[], fon
     if (best < 0) return;
     lines.push({ text: name, ...slots[best] });
     first = best + 1;
+  }
+  return lines;
+}
+
+/** Alternate digits or arms while reading from top to bottom. A slot across the
+ * middle of the X can serve either arm. Each slot and each name is used once. */
+function balancedNames(names: string[], slots: PrintSlot[], fontSize: number, divider: number) {
+  if (names.length > slots.length) return;
+  const take = names.map(() => new Uint8Array(slots.length));
+  let next = new Float64Array(slots.length + 1);
+  for (let i = names.length - 1; i >= 0; i--) {
+    const targetY = (i + 0.5) * shapeHeight / names.length;
+    const targetBand = Math.floor(targetY * 3 / shapeHeight);
+    const nameWidth = [...names[i]].length * fontSize * 0.63;
+    const cost = new Float64Array(slots.length + 1).fill(Infinity);
+    for (let j = slots.length - 1; j >= 0; j--) {
+      const slot = slots[j];
+      cost[j] = cost[j + 1];
+      const reachesSide = i % 2 === 0 ? slot.x - slot.width / 2 < divider : slot.x + slot.width / 2 > divider;
+      if (!reachesSide || nameWidth > slot.width || Math.floor(slot.y * 3 / shapeHeight) !== targetBand) continue;
+      // Prefer alternate strokes for two slots at the same height, e.g. inside the zero.
+      const strokeBias = (i % 4 < 2 ? slot.x : 360 - slot.x) / 360;
+      const placed = (slot.y - targetY) ** 2 + strokeBias + next[j + 1];
+      if (placed < cost[j]) {
+        cost[j] = placed;
+        take[i][j] = 1;
+      }
+    }
+    next = cost;
+  }
+  if (!Number.isFinite(next[0])) return;
+  const lines: NameLine[] = [];
+  for (let j = 0; j < slots.length && lines.length < names.length; j++) {
+    if (take[lines.length][j]) lines.push({ ...slots[j], text: names[lines.length] });
   }
   return lines;
 }
@@ -133,6 +169,17 @@ export function layoutNames(
   const polygons = shapes[style];
   if (!polygons || !names.length)
     return { lines: [], fontSize: 12, needsProof: false, names };
+  // Try one whole name per slot for small groups before packing densely. Keep the
+  // division between the two actual digits; the narrow 1 ends well left of centre.
+  const fullSizeSlots = printableSlots(polygons, 16);
+  if (names.length > 1 && names.length <= fullSizeSlots.length) {
+    const divider = style === "number10" ? 125 : 180;
+    for (let fontSize = 16; fontSize >= 8; fontSize--) {
+      const slots = fontSize === 16 ? fullSizeSlots : printableSlots(polygons, fontSize);
+      const lines = balancedNames(names, slots, fontSize, divider);
+      if (lines) return { lines, fontSize, needsProof: false, names };
+    }
+  }
   // Keep each name intact and fully within the shape at both its top and bottom edge.
   for (let fontSize = 16; fontSize >= 5; fontSize--) {
     const slots = printableSlots(polygons, fontSize);

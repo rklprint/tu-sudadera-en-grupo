@@ -40,7 +40,7 @@ async function responsivePages(page, engine) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
     for (const path of routes) {
       const response = await page.goto(origin + path);
-      assert.equal(response.status(), 200, path);
+      assert.ok([200, 304].includes(response.status()), path + ' HTTP ' + response.status());
       const heading = page.getByRole('heading', { level: 1 });
       await heading.waitFor();
       assert.equal(await heading.count(), 1, path);
@@ -87,6 +87,9 @@ async function checkConfigurator(page, engine) {
         if (model === '18500') {
           const prefix = side === 'Delante' ? 'frontal-lazo' : 'espalda';
           assert.ok(path.endsWith('sudadera-' + prefix + '-' + file + '.webp'), path);
+        } else {
+          const folder = file === 'gris-oscuro' ? 'gris' : file;
+          assert.equal(path, '/products/camiseta/storefront/' + folder + '/' + (side === 'Delante' ? 'front' : 'back') + '.webp');
         }
         imagePaths.add(path);
       }
@@ -113,6 +116,8 @@ async function checkConfigurator(page, engine) {
     });
     assert.ok(inside, engine + ' ' + style);
   }
+  await page.getByLabel('Nombre sobre el diseño').fill('PROMOCIÓN');
+  await page.locator('textarea').fill('Ana\nMarcos\nMarta\nLeo\nAlba\nHugo\nLucía\nBruno\nInés\nPablo\nNora\nDani');
   await view.getByRole('button', { name: /Ampliar/ }).click();
   const zoom = page.getByRole('dialog');
   await zoom.waitFor();
@@ -125,6 +130,7 @@ async function checkConfigurator(page, engine) {
   await zoom.getByRole('button', { name: 'Prenda entera' }).click();
   const full = await zoom.locator('.product-preview-frame').boundingBox();
   assert.ok(bounds.width > full.width * 1.5, 'El detalle amplía el estampado');
+  await zoom.screenshot({ path: output + engine + '-sudadera-completa.png' });
   await page.keyboard.press('Escape');
   await zoom.waitFor({ state: 'hidden' });
   assert.equal(await view.getByRole('button', { name: /Ampliar/ }).evaluate(el => el === document.activeElement), true);
@@ -152,7 +158,7 @@ async function checkConfigurator(page, engine) {
   const message = new URL(await whatsapp.getAttribute('href')).searchParams.get('text');
   assert.match(message, /Azul marino/);
   assert.match(message, /Número 27/);
-  assert.doesNotMatch(message, /ÁLVAREZ|María José|data:image/);
+  assert.doesNotMatch(message, /PROMOCIÓN|Marcos|Bruno|data:image/i);
   assert.equal(await page.getByRole('button', { name: 'Enviar consulta' }).count(), 0);
 }
 

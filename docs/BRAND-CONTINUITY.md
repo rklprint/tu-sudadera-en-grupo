@@ -1,59 +1,28 @@
-> Actualización 30/11/2026: el alcance vigente es consulta + WhatsApp. Véanse [implementación](LAUNCH-IMPLEMENTATION.md) y [checklist](LAUNCH-CHECKLIST.md). Las secciones anteriores sobre registro/pagos describen una fase futura, desactivada por defecto.
+# Tu Sudadera en Grupo · continuidad de marca
 
-# Base común de marca y continuidad
+Revisión del 30 de noviembre de 2026. Referencia interna para preparar textos de web e Instagram y responder consultas con las mismas condiciones. El primer lanzamiento permite diseñar una prenda y consultar al equipo por WhatsApp o correo. El estado de publicación y de los servicios externos se actualiza en la [lista de lanzamiento](LAUNCH-CHECKLIST.md).
 
-Actualización: 13 de octubre de 2026. Documento interno del proyecto. Las condiciones pendientes no deben convertirse en promesas públicas. Esta fase trabaja la web y prepara la continuidad de Instagram; no incluye publicaciones, reels ni calendario.
+## Qué ve hoy quien visita la web de prueba
 
-## Proyecto que se continúa
+| Destino | Texto y función |
+| --- | --- |
+| Portada | «Sudaderas y camisetas para vuestro grupo.» Se introduce el producto con una X de nombres, el escudo de un equipo y un dibujo de fiestas. «Crea la vuestra» abre el personalizador. «Consultar presupuesto» abre la consulta. «Comparar prendas y precios por cantidad» baja a las fichas. |
+| `/#prendas` | «Elegid vuestra prenda.» Las fichas permiten comparar precio por cantidad, medidas y colores, y probar una combinación en el editor. |
+| `/#inspiracion` y `/disenos` | «Diseños con espacio para vosotros.» La portada muestra una selección. La galería completa recoge seis diseños de referencia. La X, el 10 y el 27 se pueden personalizar. |
+| `/#como-funciona`, `/#preguntas` y `/#contacto` | «Lo organizamos contigo.», «Las dudas del grupo.» y «Cuéntanos qué tenéis en mente.» El organizador puede consultar aunque todavía falten el diseño o la cantidad. |
+| `/personalizador` | Cinco pasos para elegir prenda y color, preparar la espalda, definir el frontal y los extras, indicar la cantidad y revisar el resumen. El diseño delantero se representa a la mitad de la escala anterior. Se puede ampliar la imagen para ver el detalle. |
+| `/presupuesto` | «Presupuesto para vuestro grupo». Con la recepción del formulario desactivada se muestra «Habla con el equipo», con «Preparar mensaje en WhatsApp» y «Escribir por email». Si se llega desde el editor, el mensaje incorpora la prenda, el color y los acabados. El visitante revisa y envía el mensaje y puede adjuntar el logo en la conversación. |
+| `/instagram` | «Vuestra historia, para llevarla puesta.» Sigue siendo el titular de esta entrada y el cierre de marca de la web. «Probar el personalizador» y «Consultar para mi grupo» conservan el origen Instagram. También hay accesos a `/#prendas`, `/disenos`, `/#como-funciona`, `/#preguntas` y al WhatsApp comercial. |
 
-Repositorio `rklprint/tu-sudadera-en-grupo`, rama `audit/production-foundation`, base de esta revisión `173828b7ff7b36ff005411c236280450c56d6a47`. Es la versión que contiene las fotografías WebP aportadas, los nueve colores, los seis diseños aprobados, las camisetas Gildan 2000, la guía de tallas y la calibración de los montajes.
+El editor conserva un borrador en ese navegador durante 30 días. La copia compartida de solo lectura, revocable y con caducidad de siete días, requiere almacenamiento y activación en el servidor. La recepción de solicitudes por formulario queda pendiente de los datos fiscales que el titular facilitará más adelante y de las comprobaciones de infraestructura. La primera consulta se hace sin registro individual ni pago. [Implementación del lanzamiento](LAUNCH-IMPLEMENTATION.md)
 
-La referencia incompleta `tu-sudadera-en-grupo-5xct3` corresponde a [esta Preview](https://tu-sudadera-en-grupo-5xct3nryj-rklprint22-5995s-projects.vercel.app). El sitio de Sites [Tu sudadera en grupo — Primer modelo](https://tu-sudadera-en-grupo.rklprint22.chatgpt.site) tiene el mismo ID que `.openai/hosting.json`, versión 19, commit `45ce62e6de47e99eda299e5576821613ee98fa2d`, actualizado el 15 de agosto. Su página solicita iniciar sesión. Son versiones distintas: la identidad del proyecto se verifica mediante el ID y la configuración, no solo por el nombre. No se ha probado igualdad de sus historiales Git ni se ha sobrescrito Sites. Se conserva la tecnología existente y el circuito de Preview; no se crea un segundo proyecto ni se cambia el dominio.
+## Condiciones para textos, fichas y consultas
 
-## Fuentes y reglas de verificación
+Los modelos aprobados son la **sudadera Gildan 18500 Heavy Blend** y la **camiseta Gildan 2000 Ultra Cotton**. Ambas tienen vistas delantera y trasera en granate, azul cielo, rosa, azul petróleo, azul marino, gris, verde oliva, verde botella y negro. La interfaz llama «Gris» al color cuyo archivo de sudadera se llama `gris-oscuro`. El catálogo y la propuesta del equipo determinan la oferta y disponibilidad por talla y color. [Catálogo](../lib/catalog.ts) · [Fotografías de sudadera](HOODIE-MOCKUPS.md) · [Camiseta Gildan 2000](GILDAN-2000.md)
 
-| Fuente | Fecha | Alcance |
-| --- | --- | --- |
-| Confirmaciones del titular documentadas en `GILDAN-2000.md`, `CONTACT-AND-TSHIRTS.md`, `HOODIE-MOCKUPS.md` y catálogo | 16/09/2026 | Modelos, contacto, imágenes, tallas, tramos, inclusiones y suplementos |
-| Respuesta del titular «sí» a la vigencia de tarifas, inclusiones y plazo de 10–15 días | 13/10/2026 | Reconfirmación comercial actual |
-| [Perfil público de Instagram](https://www.instagram.com/tusudaderaengrupo/) | Observado 13/10/2026 | Nombre, segmento, nombre individual incluido, WhatsApp, avatar y cuadrícula visible |
-| [Publicación del 10 de octubre](https://www.instagram.com/tusudaderaengrupo/p/DeVCmN1DaWQ/) | Observada 13/10/2026 | Vista parcial del carrusel; no se obtuvo un pie completo y fiable |
-| Código, catálogo, documentación y Preview de Vercel | Revisados 13/10/2026 | Comportamiento y contenido implementados; no demuestra recepción de mensajes ni cobros reales |
-
-Orden de autoridad: confirmación actual del titular, documentación de decisiones previas, contenido público observado. Una imagen promocional o una publicación antigua no confirma por sí sola precios actuales, disponibilidad ni condiciones permanentes.
-
-## Información comercial maestra
-
-| Dato | Valor que se puede utilizar | Estado, fuente y fecha |
-| --- | --- | --- |
-| Nombre | Tu Sudadera en Grupo; abreviatura TSG | Confirmado por titular y perfil, 13/10 |
-| Oferta | Sudaderas y camisetas personalizadas para grupos | Confirmado: catálogo y biografía, 13/10 |
-| Públicos | Promociones, peñas, colegios y equipos; viajes y amigos en la web previa | Observado en bio/web, 13/10; no asumir ventas realizadas a cada segmento |
-| Propuesta | Vuestra historia, para llevarla puesta | Dirección editorial aplicada en web, 13/10; no es un eslogan histórico atribuido a Instagram |
-| Sudadera | Gildan 18500 Heavy Blend, unisex | Confirmado en proyecto; reconfirmación comercial 13/10 |
-| Camiseta | Gildan 2000 Ultra Cotton, referencia de proveedor 2000 | Titular y documento GILDAN-2000; reconfirmación 13/10 |
-| Materiales y gramajes | No añadir cifras todavía a esta revisión | Pendiente contrastar ficha exacta por color/modelo; no inferir composición de una foto |
-| Colores | Granate, azul cielo, rosa, azul petróleo, azul marino, gris oscuro, verde oliva, verde botella y negro | Archivos del titular y emparejamiento verificado en proyecto; disponibilidad real por talla pendiente de pedido |
-| Tallas | S, M, L, XL, 2XL y 3XL; guía propia de cada modelo en centímetros | Confirmado y documentado en SIZE-GUIDE/GILDAN-2000; no prometer stock permanente |
-| Base incluida | Prenda, IVA, DTF pecho hasta A5, espalda hasta A3, nombre individual, envío conjunto a una dirección en Península | Confirmado septiembre y reconfirmado 13/10 |
-| Nombre | Distinto para cada participante; incluido | Coincide entre titular, web y bio, 13/10 |
-| Diseño | Plantilla, diseño del grupo o propuesta a medida; maqueta antes de producir | Flujo aprobado. No anunciar revisiones ilimitadas ni cualquier creación gratuita |
-| Precio | Tabla siguiente; desde 100 unidades consultar | Confirmado septiembre y reconfirmado 13/10 |
-| Mínimo | Tarifa para grupos desde 5; de 1 a 4 consultar | Decisión comercial previa mantenida; no anunciar «sin pedido mínimo» |
-| Extras | Manga DTF +1 €, bandera bordada manga +2 €, coordenadas bordadas pecho +1 €; logos bordados a consultar | Catálogo y decisiones previas, reconfirmación 13/10 |
-| Plazo | 10–15 días laborables después de diseño aprobado y pago completo | Confirmado expresamente por titular, 13/10; consultar fecha del evento, sin garantía automática |
-| Envío | Una dirección en Península incluida; islas, extranjero o varios destinos cotizados aparte | Confirmado 13/10. «Toda España gratis» sería contradictorio |
-| Pago | Se concretan condiciones y métodos al aprobar propuesta; nunca se cobra en la primera consulta | Flujo existente. TPV/Bizum real no verificado: no anunciar disponibilidad incondicional |
-| Contacto | +34 641 228 861; info@tusudaderaengrupo.es | Titular 16/09; WhatsApp coincide con bio 13/10. No se ha enviado mensaje o correo de prueba real |
-| Web canónica | tusudaderaengrupo.es | Titular 16/09. No se modifica DNS ni se afirma lanzamiento en ese dominio |
-| Instagram | @tusudaderaengrupo | Titular y perfil observado 13/10 |
-| Incidencias | Contactar con referencia y descripción para revisión | Texto de atención propuesto/aplicado; plazo de respuesta, devoluciones y garantías definitivas pendientes |
-| Identidad fiscal | No completada en las fuentes disponibles | Pendiente del titular antes de lanzamiento/venta; conservar bloqueo interno |
-
-### Tarifas por unidad con IVA
-
-| Cantidad | Sudadera | Camiseta |
+| Unidades | Sudadera por unidad, IVA incluido | Camiseta por unidad, IVA incluido |
 | --- | ---: | ---: |
+| 1–4 | Consultar | Consultar |
 | 5–10 | 30 € | 15 € |
 | 11–20 | 28 € | 13 € |
 | 21–30 | 26 € | 11 € |
@@ -63,78 +32,42 @@ Orden de autoridad: confirmación actual del titular, documentación de decision
 | 76–99 | 22 € | 8 € |
 | 100 o más | Consultar | Consultar |
 
-La fuente ejecutable sigue siendo `lib/catalog.ts` y el catálogo administrado cuando existe; no actualizar solo el texto de una tarjeta. Los presupuestos y pedidos conservan sus condiciones guardadas. Los «desde» deben mostrar siempre el tramo 76–99.
+Tarifas aprobadas en septiembre y reconfirmadas por el titular el 13/10. Al publicar un «desde», indicar la cantidad correspondiente al precio del catálogo vigente. Las modificaciones del catálogo administrado tienen prioridad sobre la tarifa de referencia y el equipo confirma el precio en la propuesta. [Catálogo](../lib/catalog.ts)
 
-## Dirección de marca y sistema visual
+- **Incluido.** Prenda, IVA, estampación DTF en pecho hasta A5 y espalda hasta A3, nombre individual distinto para cada persona y envío conjunto a una dirección de la Península.
+- **Extras por prenda.** DTF en manga +1 €, bandera bordada en manga +2 €, coordenadas bordadas en pecho +1 €. Los logos bordados se presupuestan aparte.
+- **Diseño.** El grupo puede partir de una plantilla, aportar su diseño o consultar una propuesta a medida. Antes de producir se aprueban maqueta, tallas y precio. El frontal del editor admite un logo en PNG, JPG o WebP de hasta 5 MB.
+- **Entrega.** El plazo de referencia es de **10–15 días laborables tras aprobar el diseño y completar el pago**. Se contrasta la fecha del evento y el stock al hacer la propuesta. Islas, extranjero o varios destinos requieren presupuesto.
+- **Atención.** WhatsApp +34 641 228 861 y correo info@tusudaderaengrupo.es. Para una incidencia, pedir la referencia y una descripción. La confirmación de plazos especiales, métodos de pago o condiciones concretas corresponde al equipo. [Preguntas frecuentes](../lib/brand.ts)
 
-Posicionamiento: una marca cercana de prendas para grupos que convierte su identidad y recuerdos compartidos en un diseño, y acompaña a quien coordina el pedido. No inventar antigüedad, taller propio, número de clientes, fabricación local o garantías.
+### Medidas que se muestran en la web
 
-Al organizador se le habla de tú: «Cuéntanos vuestra idea», «Preparar mi consulta». Al conjunto se le habla de vosotros: «Vuestro diseño», «Revisáis la maqueta». Evitar mezclar los dos destinatarios dentro de la misma acción. Voz natural, clara y tranquila; explicar qué ocurre después sin urgencia ni promesas absolutas.
+Las fichas y el personalizador utilizan las medidas de la prenda extendida en centímetros. La primera cifra es el ancho de axila a axila y la segunda el largo del hombro al bajo. En la sudadera se excluye la capucha. Para escoger talla, comparar con una prenda que quede bien, medida de la misma manera. [Tablas del proyecto](../lib/size-guides.ts) · [Procedencia de las medidas](SIZE-GUIDE.md)
 
-| Elemento | Decisión |
-| --- | --- |
-| Azul cielo `#9ED8F4` | Acento y superficies compartidas; aproxima la web al azul del perfil, sin afirmar que es el HEX exacto del archivo original |
-| Azul muy oscuro `#0B1830` | Texto principal, botones, navegación; aporta contraste sobre fondos claros |
-| Azul pálido `#CCEEFF` | Secciones secundarias y accesos de Instagram |
-| Crema `#F4F0E7`, blanco cálido `#FFFEFA` | Fondos existentes conservados para continuidad |
-| Azul texto `#2876A1` | Énfasis de títulos grandes, no texto pequeño sobre fondo azul |
-| Tipografía | Geist Sans local para texto, títulos y controles; Georgia cursiva solo en títulos breves. En futuras piezas usar las mismas familias si están disponibles; no es una identificación de las tipografías actuales de Instagram |
-| Tamaños | Cuerpo 16–17 px, ayudas 14 px, títulos adaptables; controles al menos 44–48 px de alto |
-| Espacio | Escala 8/12/16/24/32/48/64; tarjetas de esquinas 12–18 px; pocas sombras |
-| Botones | Una acción primaria por bloque, verbo concreto, contraste alto; enlaces secundarios subrayados o flecha discreta |
-| Iconos | Lucide existente; decorativos ocultos a lectores de pantalla; ninguna señal depende solo del color |
-| Imágenes | Prendas originales y montajes etiquetados como referencia. Mantener tonos reales y proporciones; no simular trabajos entregados |
-| Logo | Instagram muestra un oso de espaldas con sudadera TSG sobre círculo azul. El titular indica que enviará los originales. No redibujarlo ni usar captura de baja calidad como definitivo; sustituir el monograma cuando lleguen |
+| Modelo | S | M | L | XL | 2XL | 3XL |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sudadera Gildan 18500 | 51 × 69 | 56 × 71 | 61 × 74 | 66 × 76 | 71 × 79 | 76 × 81 |
+| Camiseta Gildan 2000 | 46 × 71 | 51 × 74 | 56 × 76 | 61 × 79 | 66 × 81 | 71 × 84 |
 
-Prioridad futura de fotografías: grupos reales con autorización, detalle del estampado, prenda terminada y proceso. Pedir originales y permiso de reutilización; especial cuidado con menores. No deducir consentimiento porque una foto esté publicada.
+## Voz, imágenes y acceso desde Instagram
 
-## Relación de Instagram con la web
+Hablar de tú a quien coordina el pedido y de vosotros al grupo. Mostrar primero qué pueden hacer con su diseño, cuánto cuesta por cantidad y cómo se aprueba la maqueta. Para explicar el producto sirven ejemplos concretos como los nombres de clase, el escudo del equipo o un dibujo de las fiestas.
 
-| Fuente observada | Información útil | Destino web | Adaptación | Verificación |
-| --- | --- | --- | --- | --- |
-| Biografía visible | «Sudaderas y camisetas para grupos»; promos, peñas, colegios, equipos | Hero, prendas, entrada `/instagram` | Oferta completa, con acceso directo a ambas prendas | Observado 13/10; última línea de bio truncada por barrera de registro |
-| Biografía | Nombre individual incluido | Mensaje inicial, FAQ, inclusiones | Explicar diseño común y nombre de cada persona | Coincide con confirmación del titular |
-| Enlace del perfil | `wa.me/34641228861` | Contacto y consultas | Mismo teléfono con mensaje editable | Destino verificado visualmente; no se envió mensaje |
-| Avatar del perfil | Oso TSG, fondo azul cielo | Cabecera y entrada Instagram | Integrar archivo original sin cambiar la marca | Observado; archivo pendiente del titular |
-| Primera fila visible: [23/09](https://www.instagram.com/tusudaderaengrupo/p/DdoiZi3jdNi/), [23/09](https://www.instagram.com/tusudaderaengrupo/p/Ddoh0gujVwG/), [21/09](https://www.instagram.com/tusudaderaengrupo/p/DdjWT1aDec2/) | Cuadrículas de colores y diseños, números y nombres | Personalizador y galería de referencia | Reutilizar los archivos ya aportados, no capturas ni presentarlos como clientes | Primera fila anterior a piezas más recientes: posible fijación; icono de fijado no verificado |
-| [10/10/2026](https://www.instagram.com/tusudaderaengrupo/p/DeVCmN1DaWQ/) | Portada parcialmente visible: «Lo que ves, lo que recibes», montaje de sudadera | Mensaje de maqueta y aprobación | Explicar que la vista previa es orientativa y la maqueta se revisa | Vista parcial; no se atribuye una garantía ni un pie no leído |
-| Publicaciones 26–28/09 visibles como enlaces | Existe contenido anterior relevante | Posibles futuras fichas de diseños/proceso | Revisar originales y pies completos antes de extraer condiciones | Pendiente; login limita la lectura completa |
-| Destacadas, casos reales y opiniones | Sin evidencia suficiente en la vista pública | Futura sección de trabajos reales | Solo al disponer de originales y autorización | No se crean páginas vacías ni reseñas inventadas |
+La web usa azul cielo `#9ED8F4`, marino `#0B1830` y crema `#F4F0E7`, con Geist Sans y acentos en Georgia cursiva. Las fotografías aportadas identifican modelo, color y cara de la prenda. Los montajes de la galería son ejemplos de diseño. La web utiliza el monograma TSG a la espera del archivo original del oso. La tarjeta que se comparte en redes es la composición horizontal de marca de 1200 × 630, «Una prenda. Todo lo que os une.» [Tarjeta social](../public/brand/tsg-social.png) · [Metadatos](../lib/site.ts)
 
-## Arquitectura aplicada
+Para enlazar desde la bio cuando el dominio definitivo abra esta web, el destino preparado es `https://tusudaderaengrupo.es/instagram?utm_source=instagram&utm_medium=social&utm_campaign=perfil&utm_content=bio`. Los destinos son `/disenos` para una publicación sobre diseños, `/#prendas` para una comparativa y `/presupuesto` para consultas. Colocar los parámetros de campaña antes del fragmento y usar identificadores de campaña sin datos personales. El equipo no ha cambiado la bio en esta entrega.
 
-Inicio → prendas y modelos → personalizador existente → grupos → diseños de referencia → sobre la marca → proceso y pedido privado → preguntas → contacto. Se elimina una sección repetida de promesas y se corrige el enlace «Diseños», que antes llevaba al mismo punto que «Diseñadla».
+La medición distingue entrada a la web, pasos del editor, apertura de presupuesto y clic de contacto. El WhatsApp comercial y el botón para compartir con amigos tienen eventos distintos. Abrir un mensaje cuenta como clic. La bandeja del formulario refleja las solicitudes efectivamente registradas cuando se habilita ese canal. PostHog requiere la configuración de entorno y privacidad descrita en el documento de medición. [Eventos e interpretación del panel](ANALYTICS.md)
 
-`/instagram` funciona como entrada breve, con cuatro accesos: prendas/precios, diseños, cómo pedir y dudas, más consulta opcional. `/presupuesto` permite empezar con prenda y cantidad sin decidir. Una configuración completa conserva el formulario persistente cuando el servidor está disponible. Si falta el receptor, ofrece el mensaje de WhatsApp con la configuración; no muestra un formulario que aparenta recibir datos. Abrir WhatsApp no equivale a enviar, recibir ni vender.
+## Procedencia y límites de las fuentes
 
-Se preservan las páginas de públicos, el personalizador, tallas, colores, diseños, precios, archivos de producto, pedido privado y componentes de pago existentes. No se incorporan CRM, cobros nuevos, automatizaciones ni un configurador nuevo.
+- **Agosto.** Sites «Tu sudadera en grupo — Primer modelo», versión 19, corresponde al identificador de `.openai/hosting.json` y al commit `45ce62e6de47e99eda299e5576821613ee98fa2d` del 15/08. Se conserva como antecedente del proyecto. [Primer modelo](https://tu-sudadera-en-grupo.rklprint22.chatgpt.site)
+- **Septiembre y octubre.** El titular documentó modelos, contacto, fotografías, tarifas e inclusiones el 16/09 y reconfirmó tarifas, inclusiones y plazo el 13/10. La revisión de octubre partió del commit `173828b7ff7b36ff005411c236280450c56d6a47`. La dirección abreviada `5xct3` identificaba aquella Preview. «Una idea basta para hablar» y «La prenda cambia. Lo vuestro se queda» pertenecen a aquella redacción. [Preview de octubre](https://tu-sudadera-en-grupo-5xct3nryj-rklprint22-5995s-projects.vercel.app)
+- **Instagram, observado el 13/10.** La biografía visible describía sudaderas y camisetas para grupos, nombre individual incluido y enlace a `wa.me/34641228861`. El avatar mostraba un oso con sudadera TSG sobre azul. La cuadrícula visible contenía colores, números y nombres. Algunas vistas exigían iniciar sesión. Estas observaciones tienen fecha y no acreditan el estado actual de la bio, las destacadas o los permisos de reutilización. [Perfil](https://www.instagram.com/tusudaderaengrupo/) · [Diseño del 23/09](https://www.instagram.com/tusudaderaengrupo/p/DdoiZi3jdNi/) · [Segunda pieza del 23/09](https://www.instagram.com/tusudaderaengrupo/p/Ddoh0gujVwG/) · [Pieza del 21/09](https://www.instagram.com/tusudaderaengrupo/p/DdjWT1aDec2/) · [Carrusel del 10/10, observado parcialmente](https://www.instagram.com/tusudaderaengrupo/p/DeVCmN1DaWQ/)
+- **Noviembre.** La entrega procede de la rama `audit/production-foundation` del repositorio `rklprint/tu-sudadera-en-grupo`. Next.js sirve la Preview de Vercel. El despliegue de staging con Vinext en Cloudflare Workers, D1 y R2 está preparado en el repositorio y su activación remota sigue pendiente. El dominio previsto es `tusudaderaengrupo.es`. Consultar el registro de lanzamiento para comprobar cuándo pasa a servir esta versión. [Lista de lanzamiento](LAUNCH-CHECKLIST.md)
 
-## Textos finales principales incorporados
+Quedan pendientes el original del logo, fotografías de pedidos con autorización para publicarlas, datos fiscales y condiciones definitivas de incidencias y devoluciones. Cualquier cifra de composición o gramaje que se quiera anunciar debe contrastarse para el modelo y color concretos. Los textos de trabajos reales y testimonios requieren materiales y permisos del titular.
 
-- Hero: «Vuestra historia, para llevarla puesta. Sudaderas y camisetas con un diseño compartido y el nombre de cada persona. Tú nos cuentas la idea; juntos concretamos el pedido».
-- Prendas: «La prenda cambia. Lo vuestro se queda».
-- Sobre la marca: «Para quienes comparten algo más que una prenda». «El último curso, las fiestas de siempre, un viaje que recordar. Hacemos sudaderas y camisetas personalizadas para que cada grupo lleve lo que le une».
-- Contacto: «¿Te ha tocado organizarlo? Empieza con una idea, una cantidad aproximada y vuestra fecha. No necesitas recoger todos los datos del grupo para consultarnos».
-- Consulta: «Una idea basta para hablar». «Continuar en WhatsApp». «Se abrirá un mensaje editable. Tu consulta solo se envía cuando pulses Enviar en WhatsApp».
-- Confirmación verificada: «Tu solicitud está registrada. Revisaremos la idea y contactaremos contigo para confirmar la propuesta. Guarda la referencia para consultarnos; esta confirmación no abre ningún pago».
-- Confirmación no verificada: «No podemos confirmar la recepción. Conserva tu referencia si ya la tienes y consulta con nosotros antes de volver a enviarla».
+## Resumen reutilizable
 
-Las diez preguntas y respuestas finales están centralizadas en `lib/brand.ts`: consulta sin idea cerrada, inclusiones, plazo, mínimo, nombres, tallas/colores, suplementos, pago, envío e incidencias. Los textos SEO y sociales describen ambas prendas y evitan un «desde» sin cantidad. No se añaden reseñas, stock ni precios ficticios a los datos estructurados.
-
-## Medición y enlaces
-
-Enlace propuesto para la bio una vez elegida la publicación definitiva de la web: `https://tusudaderaengrupo.es/instagram?utm_source=instagram&utm_medium=social&utm_campaign=perfil&utm_content=bio`. No se cambia el perfil durante esta fase ni se recomienda enviar tráfico a un dominio sin comprobar antes su despliegue.
-
-Para una pieza concreta, usar el destino relevante (`/#prendas`, `/#inspiracion`, `/#preguntas` o `/presupuesto`) y `utm_campaign=prendas` / `disenos` / `consulta`, `utm_content` como identificador breve sin nombres de personas. Las UTM se sitúan antes de `#`.
-
-Eventos distintos: `instagram_visit` (origen conocido), `producto_viewed` (catálogo del personalizador mostrado, no impresión confirmada en pantalla), `producto_selected`, `contact_whatsapp_clicked`, `contact_email_clicked`, `presupuesto_started` (visita a consulta), `presupuesto_submitted` (registro confirmado por servidor), `payment_completed` (confirmación bancaria). Nunca sumar aperturas de WhatsApp como solicitudes recibidas o ventas. PostHog requiere configuración de entorno para recoger datos; los eventos preparados no demuestran tráfico registrado. No se transmite la URL bruta, nombres, emails, teléfonos, textos de diseño ni referencias privadas.
-
-## Pendientes y continuidad para Instagram
-
-Pendientes: originales del logo; fotos de pedidos reales y permiso; pies completos y destacadas no accesibles; datos fiscales; materiales/gramajes exactos; política final de incidencias/devoluciones; verificación de correo, almacenamiento y TPV en el despliegue elegido. El contenido legal y los requisitos técnicos se revisan antes de publicar para venta, sin rellenarlos con datos inventados.
-
-Resumen para copiar en otro chat:
-
-> Continuamos Tu Sudadera en Grupo, @tusudaderaengrupo. La web más avanzada está en la rama audit/production-foundation del repositorio rklprint/tu-sudadera-en-grupo; Sites versión 19 es anterior. Dirección editorial aplicada: «Vuestra historia, para llevarla puesta», pertenencia y recuerdos con una consulta fácil para el organizador. Tono: tú para quien organiza, vosotros para el grupo. Azul cielo #9ED8F4, marino #0B1830, crema #F4F0E7; Geist Sans y Georgia de acento. No reinventar el logo del oso: integrar los originales del titular. Productos: Gildan 18500 y Gildan 2000, nueve colores, S–3XL. Tarifas e inclusiones reconfirmadas el 13/10/2026; consultar tabla de este documento. IVA, DTF pecho A5/espalda A3, nombre individual y envío conjunto a Península incluidos. Plazo 10–15 días laborables tras diseño aprobado y pago completo. Grupos desde 5; 1–4 y 100+ a consultar. Contacto +34 641 228 861 y info@tusudaderaengrupo.es. No prometer stock, revisiones ilimitadas, entrega urgente, Bizum/TPV activo o envío gratuito fuera de Península. Los mockups son ejemplos, no trabajos entregados. `/instagram` lleva a prendas, referencias, proceso, FAQ y consulta; WhatsApp se abre con un mensaje que el usuario aún debe enviar. Falta completar logo, fotos autorizadas y lectura de algunas piezas/destacadas. No se han creado ni publicado posts, reels o calendario. La siguiente fase de Instagram puede trabajar producto, pertenencia, nombres, cómo organizar tallas, revisión de maqueta, precios por cantidad y preguntas frecuentes usando solo datos confirmados.
-
-La tarjeta social utiliza provisionalmente la fotografía original de la sudadera azul cielo. Deja de anunciar la imagen antigua con condiciones genéricas. La composición social definitiva y el favicon se revisarán con el logo original; no se ha comprobado la caché de cada red social.
+> Tu Sudadera en Grupo (@tusudaderaengrupo) ofrece sudaderas Gildan 18500 y camisetas Gildan 2000 para promociones, peñas, colegios y equipos. La portada dice «Sudaderas y camisetas para vuestro grupo.» y enlaza al personalizador o a presupuesto. En Instagram se mantiene «Vuestra historia, para llevarla puesta.» como titular de la entrada web. El grupo puede probar nueve colores y revisar las medidas S–3XL de cada modelo. Las tarifas por tramos incluyen IVA, DTF de pecho hasta A5 y espalda hasta A3, nombre individual y envío conjunto a una dirección de la Península. De 1 a 4 y desde 100 unidades se consulta el precio. El plazo de referencia es de 10–15 días laborables tras aprobar el diseño y completar el pago. La primera consulta puede hacerse por WhatsApp (+34 641 228 861) o correo (info@tusudaderaengrupo.es), incluso sin cantidad cerrada. WhatsApp abre un borrador que la persona revisa y envía. Para compartir la galería usar `/disenos`. Publicar fotos de entregas cuando se disponga de los originales y del permiso de uso.

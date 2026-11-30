@@ -31,8 +31,8 @@ Actualizado el 30/11/2026. Objetivo acordado: 22/12, condicionado a las comproba
 ## Antes de publicar el dominio
 
 - [x] Poner en CI la revisión de 320, 375, 390, 430, 768, 1280 y 1440 px en Chromium y WebKit. La ejecución «Revisión de lanzamiento» de cada revisión conserva capturas, anchos y mediciones.
-- [ ] Revisar teclado, foco, contraste, VoiceOver/TalkBack y safari iOS/Chrome Android.
-- [ ] Probar visualmente los 18 colores/vistas por prenda, diseños largos, logo transparente y front/back.
+- [x] Probar en Chromium las 36 combinaciones de prenda, color y cara, la carga de originales al ampliar, el logo transparente, el cierre por teclado y la vuelta del foco. Revisar en navegador una configuración de grupo hasta el precio y el contacto.
+- [ ] Completar la revisión en dispositivos físicos con VoiceOver/Safari en iPhone y TalkBack/Chrome en Android.
 - [x] Medir la portada y el editor con Lighthouse móvil en CI. Contrastar las mediciones de laboratorio con tráfico real tras publicar.
 - [ ] Decidir el cambio de dominio. El 30/11 el dominio canónico respondió por HTTPS con HTTP 200 desde Hostinger Horizons. Validar rutas y certificados en el destino antes del cambio.
 - [ ] Activar y verificar Search Console; enviar sitemap después de publicar.

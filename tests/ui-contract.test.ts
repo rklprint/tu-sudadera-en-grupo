@@ -56,6 +56,28 @@ test('a small group is distributed across the height of each live design', () =>
     assert.ok(lines[2].y > 210);
   }
 });
+
+test('the twelve-name promotion fills both digits at every height and all four arms of the X', () => {
+  const names = ['ANA','MARCOS','MARTA','LEO','ALBA','HUGO','LUCÍA','BRUNO','INÉS','PABLO','NORA','DANI'];
+  for (const style of ['number27', 'number10', 'x']) {
+    const { lines, fontSize, needsProof } = layoutNames(style, names.join('\n'));
+    assert.deepEqual(lines.map(line => line.text), names);
+    assert.equal(new Set(lines.map(line => line.x + '/' + line.y)).size, names.length);
+    assert.ok(fontSize >= 14 && !needsProof);
+    assert.ok(lines.every(line => [...line.text].length * fontSize * .63 <= line.width));
+    const divider = style === 'number10' ? 125 : 180;
+    for (const band of [0, 1, 2]) {
+      const rowGroup = lines.filter(line => Math.floor(line.y * 3 / 320) === band);
+      assert.equal(rowGroup.length, 4);
+      if (style === 'x' && band === 1) {
+        assert.ok(rowGroup.some(line => line.x === divider));
+      } else {
+        assert.equal(rowGroup.filter(line => line.x < divider).length, 2);
+        assert.equal(rowGroup.filter(line => line.x > divider).length, 2);
+      }
+    }
+  }
+});
 test('a consultation needs one valid contact but neither a design nor quantity',()=>{
   const base={name:'Ana',email:'ana@example.invalid',privacyAccepted:true,requestKey:crypto.randomUUID(),quantity:null};
   const c=parseConsultation(base);assert.equal(c.design,null);assert.equal(c.quantity,null);assert.equal(c.phone,'');
