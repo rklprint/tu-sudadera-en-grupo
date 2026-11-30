@@ -1,9 +1,30 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { request } from 'node:http';
+import { createServer } from 'node:https';
+import { join } from 'node:path';
 
 const { chromium, webkit } = createRequire(import.meta.url)('playwright');
-const origin = 'http://127.0.0.1:4173';
+// Exercise the production HTTPS policy, including WebKit's insecure-request upgrades.
+const origin = 'https://127.0.0.1:4174';
+const certDirectory = process.env.QA_TLS_DIR;
+const tls = createServer({
+  key: await readFile(join(certDirectory, 'key.pem')),
+  cert: await readFile(join(certDirectory, 'cert.pem')),
+}, (incoming, outgoing) => {
+  const upstream = request({
+    hostname: '127.0.0.1', port: 4173, path: incoming.url,
+    method: incoming.method, headers: incoming.headers,
+  }, (response) => {
+    outgoing.writeHead(response.statusCode, response.headers);
+    response.pipe(outgoing);
+  });
+  upstream.on('error', () => { outgoing.writeHead(502); outgoing.end(); });
+  incoming.pipe(upstream);
+});
+await new Promise((resolve, reject) => tls.once('error', reject).listen(4174, '127.0.0.1', resolve));
+tls.unref();
 const output = 'outputs/qa/';
 const colors = {
   'Granate': 'granate', 'Azul cielo': 'azul-cielo', 'Rosa': 'rosa',
@@ -28,7 +49,12 @@ async function responsivePages(page, engine) {
         actual: document.documentElement.scrollWidth,
         available: document.documentElement.clientWidth,
       }));
-      assert.ok(bounds.actual <= bounds.available + 1, [engine, path, width, JSON.stringify(bounds)].join(' '));
+      if (bounds.actual > bounds.available + 1) {
+        const overflow = await page.locator('body *').evaluateAll(elements => elements
+          .filter(el => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+          .slice(0, 12).map(el => [el.tagName, el.className, Math.round(el.getBoundingClientRect().right)]));
+        assert.fail(JSON.stringify({engine, path, width, bounds, overflow}));
+      }
       if ([390, 1440].includes(width) && ['/','/personalizador'].includes(path)) {
         await page.screenshot({ path: output + [engine, width, path.slice(1) || 'portada'].join('-') + '.png' });
       }
@@ -56,8 +82,9 @@ async function checkConfigurator(page, engine) {
         const garment = view.getByRole('img', { name: new RegExp(model + ' · ' + color + ' · ' + side) });
         await garment.waitFor();
         await garment.evaluate(img => img.decode());
-        const path = new URL(await garment.getAttribute('src'), origin).pathname;
+        const path = await garment.evaluate(img => new URL(img.currentSrc).pathname);
         if (model === '18500') {
+          assert.ok(path.includes('/storefront/'), path);
           const prefix = side === 'Delante' ? 'frontal-lazo' : 'espalda';
           assert.ok(path.endsWith('sudadera-' + prefix + '-' + file + '.webp'), path);
         }
@@ -89,11 +116,18 @@ async function checkConfigurator(page, engine) {
   await view.getByRole('button', { name: /Ampliar/ }).click();
   const zoom = page.getByRole('dialog');
   await zoom.waitFor();
+  const detailedPhoto = zoom.getByRole('img', { name: 'Gildan 18500 · Azul marino · Espalda' });
+  await detailedPhoto.evaluate(img => img.decode());
+  assert.ok((await detailedPhoto.evaluate(img => new URL(img.currentSrc).pathname)).includes('/definitive/'));
   const bounds = await zoom.locator('.product-preview-frame').boundingBox();
   assert.ok(Math.abs(bounds.width - bounds.height) < 2, JSON.stringify(bounds));
   await zoom.screenshot({ path: output + engine + '-espalda-27.png' });
+  await zoom.getByRole('button', { name: 'Prenda entera' }).click();
+  const full = await zoom.locator('.product-preview-frame').boundingBox();
+  assert.ok(bounds.width > full.width * 1.5, 'El detalle amplía el estampado');
   await page.keyboard.press('Escape');
   await zoom.waitFor({ state: 'hidden' });
+  assert.equal(await view.getByRole('button', { name: /Ampliar/ }).evaluate(el => el === document.activeElement), true);
   await steps.nth(2).click();
   await page.getByRole('button', { name: 'Mi logo', exact: true }).click();
   const logo = await page.evaluate(() => {
@@ -125,7 +159,7 @@ async function checkConfigurator(page, engine) {
 for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
   const browser = await browserType.launch();
   try {
-    const page = await browser.newPage({ locale: 'es-ES' });
+    const page = await browser.newPage({ locale: 'es-ES', ignoreHTTPSErrors: true });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await responsivePages(page, engine);

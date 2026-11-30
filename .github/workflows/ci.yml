@@ -22,4 +22,6 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test
+      - name: Comprobar la recuperación local de D1 y R2
+        run: node tests/storage-recovery.mjs
       - run: npm audit --omit=dev --audit-level=high

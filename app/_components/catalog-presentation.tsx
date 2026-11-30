@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog";
 import { BRAND } from "@/lib/brand";
 import { DEFAULT_EXTRAS, type CatalogDesign } from "@/lib/customization-catalog";
-import { hoodieMockupSwatch } from "@/lib/hoodie-mockups";
+import { hoodieMockupSwatch, storefrontPhoto } from "@/lib/hoodie-mockups";
 import { fromPrice } from "@/lib/public-catalog";
 import { SizeGuide } from "./size-guide";
 import s from "./launch.module.css";
@@ -34,7 +34,7 @@ export function GarmentCard({ product }: { product: CatalogProduct }) {
     <article className={s.productCard}>
       {color?.frontImage && (
         <Link className={s.productPhoto} href={garmentLink(product, color.name)}>
-          <Image unoptimized src={color.frontImage} alt={`${product.name} en ${color.name.toLowerCase()}`}
+          <Image unoptimized src={storefrontPhoto(color.frontImage, "front")} alt={`${product.name} en ${color.name.toLowerCase()}`}
             width={hoodie ? 1139 : 2000} height={hoodie ? 1381 : 2000} sizes="(max-width:640px) 92vw, 540px" />
         </Link>
       )}

@@ -26,12 +26,13 @@ jobs:
       - name: Probar el recorrido en Chromium y WebKit
         run: |
           mkdir -p outputs/qa
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=localhost" -addext "subjectAltName=IP:127.0.0.1" -keyout "$RUNNER_TEMP/qa/key.pem" -out "$RUNNER_TEMP/qa/cert.pem" 2>/dev/null
           node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4173 > "$RUNNER_TEMP/tsg-next.log" 2>&1 &
           for attempt in {1..45}; do
             if curl -fsS -o /dev/null http://127.0.0.1:4173/; then break; fi
             sleep 1
           done
-          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tests/browser/storefront.mjs
+          QA_TLS_DIR="$RUNNER_TEMP/qa" NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tests/browser/storefront.mjs
       - name: Medir portada y personalizador en móvil
         if: success() || failure()
         run: |

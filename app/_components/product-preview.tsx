@@ -10,7 +10,7 @@ import { supportsLiveDesign } from '@/lib/name-layout';
 import type { CatalogColor, CatalogProduct } from '@/lib/catalog';
 import type { CatalogDesign } from '@/lib/customization-catalog';
 import { canPreviewDesign } from '@/lib/customization-catalog';
-import { isDefinitiveHoodieMockup } from '@/lib/hoodie-mockups';
+import { isDefinitiveHoodieMockup, storefrontPhoto } from '@/lib/hoodie-mockups';
 import { resolveSleeveFlag, sleevePlacement, type SleeveSelection } from '@/lib/sleeve-preview';
 
 /** Only exact product/color/view assets; never substitute a different garment. */
@@ -24,15 +24,17 @@ type ProductPreviewOverlay = {
   live?: { year: string; names: string };
 };
 
-export function ProductPreview({ product, color, side, design, summary, overlay, sleeve, onLoad, onAssetError }: {
+export function ProductPreview({ product, color, side, design, summary, overlay, sleeve, fullResolution = false, onLoad, onAssetError }: {
   product: CatalogProduct; color: CatalogColor; side: 'front' | 'back';
-  design?: CatalogDesign; summary: string; overlay: ProductPreviewOverlay; sleeve?: SleeveSelection; onLoad: () => void;
+  design?: CatalogDesign; summary: string; overlay: ProductPreviewOverlay; sleeve?: SleeveSelection; fullResolution?: boolean; onLoad: () => void;
   onAssetError: (src: string) => void;
 }) {
   const variant = product.colors.find(item => item.name === color.name && item.value === color.value);
   const src = side === 'front' ? variant?.frontImage : variant?.backImage;
   const definitiveHoodie = product.slug === 'sudadera-gildan-18500' && isDefinitiveHoodieMockup(src, side);
   const [failed, setFailed] = useState('');
+  const [failedMobilePhoto, setFailedMobilePhoto] = useState('');
+  const mobilePhoto = definitiveHoodie && src && !fullResolution ? storefrontPhoto(src, side) : undefined;
   const [failedDesign, setFailedDesign] = useState('');
   const [failedFlag, setFailedFlag] = useState('');
   const flag = sleeve && resolveSleeveFlag(sleeve);
@@ -44,7 +46,20 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
   const printStyle = { '--preview-print': overlay.printColor } as CSSProperties;
   return <div className="product-preview-frame" data-calibrated={Boolean(placement)} data-hoodie-mockup={definitiveHoodie || undefined} style={printStyle}>
     {src && failed !== src ? <>
-      <Image key={src} unoptimized src={src} alt={`${product.model} · ${color.name} · ${side === 'front' ? 'Delante' : 'Espalda'}`} width={definitiveHoodie ? 1139 : 2000} height={definitiveHoodie ? 1381 : 2000} loading="eager" sizes="(max-width: 700px) 94vw, 620px" onLoad={onLoad} onError={() => { setFailed(src); onAssetError(src); onLoad(); }} />
+      <picture key={src} className="product-preview-photo">
+        {mobilePhoto && mobilePhoto !== failedMobilePhoto && <source media="(max-width: 900px)" srcSet={mobilePhoto} />}
+        <Image unoptimized src={src} alt={`${product.model} · ${color.name} · ${side === 'front' ? 'Delante' : 'Espalda'}`}
+          width={definitiveHoodie ? 1139 : 2000} height={definitiveHoodie ? 1381 : 2000} loading="eager" onLoad={onLoad}
+          onError={(event) => {
+            if (mobilePhoto && event.currentTarget.currentSrc.endsWith(mobilePhoto)) {
+              setFailedMobilePhoto(mobilePhoto);
+              return;
+            }
+            setFailed(src);
+            onAssetError(src);
+            onLoad();
+          }} />
+      </picture>
       {visibleDesign && <div className="product-preview-artwork" style={{ position: 'absolute', left: `${design.position.x}%`, top: `${design.position.y}%`, width: `${design.size.width}%`, height: `${design.size.height}%` }}>
         {!live && design.preview?.nameField && <svg className="product-preview-back-name" viewBox="0 0 180 42" role="img" aria-label={`Nombre sobre el diseño: ${backName}`}><FittedPrintText text={backName} x={90} y={21} fontSize={33} maxWidth={176} fill={overlay.printColor} /></svg>}
         {live && overlay.live ? <LiveArtwork style={design.id} name={overlay.backName || ''} year={overlay.live.year} names={overlay.live.names} color={overlay.printColor} /> : <DesignArtwork src={design.file} label={`${design.name} · diseño de referencia`} color={design.preview?.recolorable ? overlay.printColor : undefined} onError={() => { setFailedDesign(design.file); onAssetError(design.file); }} />}

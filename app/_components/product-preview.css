@@ -5,7 +5,9 @@
   aspect-ratio: 1;
   background: #fff;
 }
-.product-preview-frame > img {
+.product-preview-photo,
+.product-preview-photo img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;

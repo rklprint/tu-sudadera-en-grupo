@@ -25,6 +25,11 @@ export function isDefinitiveHoodieMockup(src: string | undefined, side: 'front' 
   return HOODIE_MOCKUPS.some(pair => src === hoodieMockupPath(pair.file, side));
 }
 
+/** Lightweight delivery copy with the identical framing. Managed custom photos keep their own URL. */
+export function storefrontPhoto(src: string, side: 'front' | 'back') {
+  return isDefinitiveHoodieMockup(src, side) ? src.replace('/definitive/', '/storefront/') : src;
+}
+
 /** Swatch sampled from the supplied front torso; identity values stay stable. */
 export function hoodieMockupSwatch(src: string | undefined, fallback: string) {
   return HOODIE_MOCKUPS.find(pair => src === hoodieMockupPath(pair.file, 'front'))?.swatch ?? fallback;

@@ -3,6 +3,12 @@ export const CONTACT_PHONE = "+34 641 228 861";
 export const CONTACT_PHONE_HREF = "tel:+34641228861";
 export const BUSINESS_WHATSAPP = "https://wa.me/34641228861";
 
+export function businessContactEvent(link: Pick<URL, "origin" | "pathname" | "protocol">) {
+  if (link.origin + link.pathname === BUSINESS_WHATSAPP) return "contact_whatsapp_clicked";
+  if (link.protocol === "mailto:" && link.pathname === CONTACT_EMAIL) return "contact_email_clicked";
+  return null;
+}
+
 export function inquiryWhatsappUrl({ product, quantity, group, date, configuration }: {
   product: string; quantity: string; group: string; date: string; configuration?: WhatsAppConfiguration;
 }) {

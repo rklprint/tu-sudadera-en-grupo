@@ -28,9 +28,8 @@ export function LaunchHeader() {
         <Link
           className={s.brand}
           href="/"
-          aria-label="Tu Sudadera en Grupo, inicio"
         >
-          <span className={s.mark} aria-hidden="true">
+          <span className={s.mark}>
             <i>T</i>
             <b>S</b>
             <em>G</em>
@@ -38,6 +37,7 @@ export function LaunchHeader() {
           <span>
             Tu sudadera<small>en grupo</small>
           </span>
+          <span className="sr-only">Inicio</span>
         </Link>
         <nav className={s.nav} aria-label="Principal">
           {links}

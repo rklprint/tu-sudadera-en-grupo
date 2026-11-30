@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { coverColor, DesignGallery, GarmentCard, garmentLink } from "./_components/catalog-presentation";
+import { storefrontPhoto } from "@/lib/hoodie-mockups";
 import { publicCatalog } from "@/lib/public-catalog";
 import { BRAND, BRAND_FAQS } from "@/lib/brand";
 import { whatsappUrl } from "@/lib/contact";
@@ -60,11 +61,11 @@ export default async function Home() {
           {featured && cover?.frontImage && (
             <figure className={s.studioPair}>
               <div className={s.studioViews}>
-                <Image unoptimized priority src={cover.frontImage}
+                <Image unoptimized priority src={storefrontPhoto(cover.frontImage, "front")}
                   alt={`${featured.name} en ${cover.name.toLowerCase()}, de frente`}
                   width={featured.category === "hoodie" ? 1139 : 2000} height={featured.category === "hoodie" ? 1381 : 2000}
                   sizes="(max-width:640px) 54vw, 360px" />
-                {cover.backImage && <Image unoptimized src={cover.backImage}
+                {cover.backImage && <Image unoptimized src={storefrontPhoto(cover.backImage, "back")}
                   alt={`${featured.name} en el mismo color, de espalda`}
                   width={featured.category === "hoodie" ? 1139 : 2000} height={featured.category === "hoodie" ? 1381 : 2000}
                   sizes="(max-width:640px) 36vw, 240px" />}

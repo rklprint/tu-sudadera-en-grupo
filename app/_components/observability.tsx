@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { publicPage, recordPublicVisit, trackProductEvent } from "@/lib/analytics";
-import { BUSINESS_WHATSAPP, CONTACT_EMAIL } from "@/lib/contact";
+import { businessContactEvent } from "@/lib/contact";
 
 export function Observability() {
   const pathname = usePathname();
@@ -19,10 +19,7 @@ export function Observability() {
       if (event.defaultPrevented || event.button > 1 || !(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>("a[href]");
       if (!link) return;
-      const destination = link.origin + link.pathname;
-      const contactEvent = destination === BUSINESS_WHATSAPP
-        ? "contact_whatsapp_clicked"
-        : link.protocol === "mailto:" && link.pathname === CONTACT_EMAIL ? "contact_email_clicked" : null;
+      const contactEvent = businessContactEvent(link);
       if (!contactEvent) return;
 
       const page = publicPage(window.location.pathname);

@@ -23,12 +23,85 @@
   cursor: pointer;
 }
 
-/* The artwork and the sleeve are calibrated on a square even in landscape. */
-.zoomDialog[open] .zoomCanvas {
-  width: min(100%, 74dvh);
-  max-height: none;
+.zoomDialog[open] {
+  width: min(760px, calc(100vw - 12px));
+  max-width: calc(100vw - 12px);
+  max-height: calc(100dvh - 12px);
+  padding: 10px;
+  margin: auto;
+  background: #fff;
+  color: var(--ink);
+}
+
+.zoomTools {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.zoomModes {
+  display: flex;
+  gap: 4px;
+}
+
+.zoomModes button {
+  min-height: 44px;
+  padding: 5px 12px;
+  border: 1px solid #c8d3dc;
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+.zoomModes button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: white;
+}
+
+.zoomWindow {
+  width: min(100%, calc(100dvh - 156px));
   aspect-ratio: 1;
   margin: auto;
+  overflow: hidden;
+  border-radius: 10px;
+  background: white;
+}
+
+/* Crop the garment and the overlaid artwork as one calibrated square. */
+.zoomDialog[open] .zoomCanvas {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  transform-origin: top left;
+}
+
+.chestCaption {
+  padding: 8px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 3/2) {
+  .zoomDialog[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 32%);
+    gap: 8px;
+    align-items: start;
+  }
+  .zoomWindow {
+    width: min(100%, calc(100dvh - 48px));
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .zoomTools, .chestCaption {
+    grid-column: 2;
+  }
+  .zoomBar, .zoomModes {
+    flex-wrap: wrap;
+  }
 }
 
 @media (max-width: 900px) {

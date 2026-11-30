@@ -5,6 +5,7 @@ import { audiencePageList, type AudiencePageData } from "../_content/audiences";
 import { connection } from "next/server";
 import { publicCatalog } from "@/lib/public-catalog";
 import { coverColor, GarmentDetails, garmentLink } from "./catalog-presentation";
+import { storefrontPhoto } from "@/lib/hoodie-mockups";
 import { SITE_URL } from "@/lib/site";
 import s from "./launch.module.css";
 export async function AudienceLanding({ data }: { data: AudiencePageData }) {
@@ -81,7 +82,7 @@ export async function AudienceLanding({ data }: { data: AudiencePageData }) {
             <Image
               unoptimized
               priority
-              src={color.frontImage}
+              src={storefrontPhoto(color.frontImage, "front")}
               alt={`${product.name} en ${color.name.toLowerCase()} · ${product.model}`}
               width={product.category === "hoodie" ? 1139 : 2000}
               height={product.category === "hoodie" ? 1381 : 2000}

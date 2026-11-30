@@ -35,8 +35,8 @@ de producción.
 
 - D1 persistente ligado como `DB`, exclusivo del proyecto privado.
 - R2 privado ligado como `BUCKET`, exclusivo del proyecto privado.
-- Migraciones `drizzle/0000`–`drizzle/0008` como única fuente del esquema;
-  ninguna petición crea o altera tablas en runtime.
+- Las migraciones SQL de `drizzle/` definen el esquema. La serie hasta
+  `0012_launch_consultations.sql` incluye la bandeja de consultas y su cola de notificaciones.
 - `APP_ORIGIN` fijado al origen HTTPS anterior, demos desactivadas, Redsys en
   `test` y Bizum desactivado.
 - FUC, terminal, clave Redsys, IBAN, claves de observabilidad y email siguen
@@ -44,6 +44,18 @@ de producción.
 
 No se deben cambiar nameservers ni activar el dominio principal para completar
 este procedimiento.
+
+## Ensayo local de recuperación
+
+Desde la raíz del proyecto, ejecuta `node tests/storage-recovery.mjs` con las dependencias instaladas.
+La prueba crea dos D1 y dos buckets temporales con Wrangler local. Aplica las migraciones,
+añade una consulta ficticia con su notificación y su referencia de archivo, exporta SQL y
+restaura el volcado en la segunda D1. Comprueba recuentos por tabla, claves foráneas y la
+integridad SQLite del volcado. Recupera el objeto de R2, lo restaura en el segundo bucket y
+compara los bytes tras abrir un nuevo proceso. CI ejecuta el mismo ensayo.
+
+Para el ensayo remoto de lanzamiento, usa los recursos exclusivos de staging y comprueba
+también las políticas de acceso, retención y recuperación del proveedor.
 
 ## Variables que ya están preparadas
 

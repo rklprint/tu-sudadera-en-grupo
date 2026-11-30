@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { publicPage, recordPublicVisit, sanitizedProperties, trackProductEvent } from "../lib/analytics";
 import { acquisitionSource } from "../lib/acquisition";
+import { businessContactEvent, whatsappUrl } from "../lib/contact";
 import { audiencePageList } from "../app/_content/audiences";
 
 test("every public audience landing has a safe label, and private links are excluded", () => {
@@ -21,6 +22,14 @@ test("only catalog values and bounded quantities can leave the page", () => {
     quantity: 25, color: "Granate", email: "demo@example.test", product_slug: "a-private-slug",
     page: "/d/secret", group_type: "Un nombre libre", step: 9, constructor: "private",
   }), { quantity: 25, color: "Granate" });
+});
+
+test("a share to a friend cannot be counted as a sales conversation", () => {
+  assert.equal(businessContactEvent(new URL(whatsappUrl())), "contact_whatsapp_clicked");
+  assert.equal(businessContactEvent(new URL("mailto:info@tusudaderaengrupo.es?subject=Private")), "contact_email_clicked");
+  assert.equal(businessContactEvent(new URL("https://wa.me/?text=My-design")), null);
+  assert.equal(businessContactEvent(new URL("https://wa.me/12345")), null);
+  assert.equal(businessContactEvent(new URL("https://wa.me.example.org/34641228861")), null);
 });
 
 test("direct entry records one anonymous visit before editor and contact, without leaking the URL", async t => {

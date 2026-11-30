@@ -19,21 +19,22 @@ Actualizado el 30/11/2026. Objetivo acordado: 22/12, condicionado a las comproba
 ## Antes de activar el formulario
 
 - [ ] Recibir titular fiscal, NIF y domicilio; revisar los textos legales definitivos. El titular ha decidido facilitarlos más adelante (30/11); la recepción sigue desactivada.
-- [ ] Autorizar Cloudflare (Wrangler no tiene sesión; el enlace OAuth inicial caducó sin completar).
+- [ ] Autorizar la cuenta de Cloudflare para staging. El 30/11 Wrangler indicó que no había sesión y expiró la verificación de dispositivo.
 - [ ] Crear/identificar D1 y R2 de staging; aplicar migraciones y probar lectura/escritura persistente real.
 - [ ] Configurar Cloudflare Access para /admin* y /api/admin/*, MFA/identidad autorizada, comprobar denegación con usuario ajeno.
 - [ ] Configurar Turnstile para el dominio exacto y verificar el challenge real.
 - [ ] Verificar dominio remitente y envío de Resend; activar cron de cinco minutos y comprobar reintento real.
-- [ ] Probar copia/recuperación de D1 y retención/borrado operativo, incluidos archivos huérfanos de escrituras ambiguas.
+- [x] Ensayar copia y restauración con Wrangler local. Tras las 13 migraciones se verificaron 20 tablas, la relación consulta-aviso y los bytes del logo de prueba en R2. El empaquetado de staging pasa `wrangler deploy --dry-run`.
+- [ ] Repetir en los recursos remotos la prueba de recuperación y comprobar retención y borrado operativo, incluidos archivos huérfanos de escrituras ambiguas.
 - [ ] Activar ENABLE_CONSULTATIONS y ENABLE_DESIGN_SHARING únicamente en el Worker validado.
 
 ## Antes de publicar el dominio
 
-- [ ] Habilitar el navegador de Work y revisar móvil/escritorio: 320, 375, 390, 430, 768, 1280 y 1440 px.
+- [x] Poner en CI la revisión de 320, 375, 390, 430, 768, 1280 y 1440 px en Chromium y WebKit. La ejecución «Revisión de lanzamiento» de cada revisión conserva capturas, anchos y mediciones.
 - [ ] Revisar teclado, foco, contraste, VoiceOver/TalkBack y safari iOS/Chrome Android.
 - [ ] Probar visualmente los 18 colores/vistas por prenda, diseños largos, logo transparente y front/back.
-- [ ] Medir Lighthouse y Core Web Vitals; no hay puntuaciones medidas en esta entrega.
-- [ ] Confirmar DNS/SSL, dominio canónico y rutas de contacto. El dominio no se ha transferido ni modificado.
+- [x] Medir la portada y el editor con Lighthouse móvil en CI. Contrastar las mediciones de laboratorio con tráfico real tras publicar.
+- [ ] Decidir el cambio de dominio. El 30/11 el dominio canónico respondió por HTTPS con HTTP 200 desde Hostinger Horizons. Validar rutas y certificados en el destino antes del cambio.
 - [ ] Activar y verificar Search Console; enviar sitemap después de publicar.
 - [ ] CI verde y Preview revisada por el titular. No promover automáticamente a producción.
 

@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_CATALOG, type CatalogProduct } from "@/lib/catalog";
 import {
@@ -16,10 +16,10 @@ import {
   type DesignDraft,
 } from "@/lib/design-draft";
 import { pricingForSelection } from "@/lib/commercial";
-import { hoodieMockupSwatch } from "@/lib/hoodie-mockups";
+import { hoodieMockupSwatch, isDefinitiveHoodieMockup } from "@/lib/hoodie-mockups";
 import { layoutNames, supportsLiveDesign } from "@/lib/name-layout";
 import { prepareLogo } from "@/lib/client-logo";
-import { extraPrice, DEFAULT_EXTRAS } from "@/lib/customization-catalog";
+import { canPreviewDesign, extraPrice, DEFAULT_EXTRAS } from "@/lib/customization-catalog";
 import { BRAND } from "@/lib/brand";
 import { trackProductEvent } from "@/lib/analytics";
 import { ProductPreview } from "../_components/product-preview";
@@ -35,6 +35,7 @@ const STEPS = [
   "Resumen",
 ];
 const COMPACT_STEPS = ["Prenda", "Espalda", "Pecho", "Cantidad", "Resumen"];
+const REFERENCE_NOTICE = "Mostramos el catálogo de referencia. Confirmaremos disponibilidad y precio al preparar la propuesta.";
 const INKS = PRINT_INKS;
 const euros = (cents: number) =>
   (cents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
@@ -57,6 +58,7 @@ export function Personalizer() {
   const [step, setStep] = useState(0);
   const [side, setSide] = useState<"front" | "back">("back");
   const [zoomed, setZoomed] = useState(false);
+  const [showDetail, setShowDetail] = useState(true);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [share, setShare] = useState<{
@@ -70,6 +72,7 @@ export function Personalizer() {
   const [consent, setConsent] = useState(false);
   const [catalogNotice, setCatalogNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
+  const zoomOpener = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const logoRequest = useRef(0);
   useEffect(() => {
@@ -117,15 +120,13 @@ export function Personalizer() {
       .then(async (response) => {
         if (!response.ok) throw new Error();
         const data = await response.json();
-        if (Array.isArray(data.products) && data.products.length)
-          setCatalog(data.products);
-        else throw new Error();
+        if (!Array.isArray(data.products)) throw new Error();
+        setCatalog(data.products);
+        setCatalogNotice(data.reference ? REFERENCE_NOTICE : data.products.length ? "" : "Ahora mismo no hay prendas disponibles.");
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setCatalogNotice(
-            "Mostramos el catálogo de referencia. Confirmaremos disponibilidad y precio al preparar la propuesta.",
-          );
+          setCatalogNotice(REFERENCE_NOTICE);
       });
     void trackProductEvent("personalizador_started");
     return () => {
@@ -145,6 +146,15 @@ export function Personalizer() {
       (d) => d.active && d.products.includes(product.slug),
     ) || [];
   const design = designs.find((d) => d.id === draft.designStyle);
+  const suppliedFront = product?.slug === "sudadera-gildan-18500" && isDefinitiveHoodieMockup(color?.frontImage, "front");
+  const artworkOnSide = design?.view === side && canPreviewDesign(design) ? design : undefined;
+  const focusX = artworkOnSide ? artworkOnSide.position.x + artworkOnSide.size.width / 2 : 50;
+  const focusY = artworkOnSide ? artworkOnSide.position.y + artworkOnSide.size.height / 2
+    : side === "back" ? 60 : suppliedFront ? 47 : 43;
+  // Leave a margin round the full artwork, including the name and promotion.
+  const detailScale = artworkOnSide
+    ? Math.max(1, Math.min(6, 86 / Math.max(artworkOnSide.size.width, artworkOnSide.size.height)))
+    : side === "back" ? 2.4 : suppliedFront ? 5.7 : 2.85;
   const live = Boolean(
     design &&
       supportsLiveDesign(design.id, design.file) &&
@@ -192,7 +202,9 @@ export function Personalizer() {
     });
     void trackProductEvent("personalizador_step", { step: index + 1 });
   }
-  function zoom() {
+  function zoom(event: MouseEvent<HTMLButtonElement>) {
+    zoomOpener.current = event.currentTarget;
+    setShowDetail(true);
     setZoomed(true);
     dialog.current?.showModal();
   }
@@ -288,9 +300,10 @@ export function Personalizer() {
       <button aria-pressed={side === "back"} onClick={() => setSide("back")}>Espalda</button>
     </div>
   );
-  const preview =
+  const renderPreview = (fullResolution = false) =>
     product && color ? (
       <ProductPreview
+        fullResolution={fullResolution}
         product={product}
         color={color}
         side={side}
@@ -347,13 +360,12 @@ export function Personalizer() {
           <li key={label}>
             <button
               className={s.step}
-              aria-label={`${i + 1}. ${label}`}
               aria-current={step === i ? "step" : undefined}
               onClick={() => go(i)}
             >
               <b>{i + 1}</b>
               <span className={editor.fullStep}>{label}</span>
-              <span className={editor.compactStep} aria-hidden="true">{COMPACT_STEPS[i]}</span>
+              <span className={editor.compactStep}>{COMPACT_STEPS[i]}</span>
             </button>
           </li>
         ))}
@@ -370,7 +382,7 @@ export function Personalizer() {
               Ampliar ↗
             </button>
           </div>
-          <div className={s.previewImage}>{preview}</div>
+          <div className={s.previewImage}>{renderPreview()}</div>
           <p className={s.previewCaption}>
             {product?.model || "Prenda"} · {draft.color}
             <br />
@@ -1019,10 +1031,14 @@ export function Personalizer() {
       <dialog
         className={`${s.dialog} ${editor.zoomDialog}`}
         ref={dialog}
-        onClose={() => setZoomed(false)}
+        onClose={() => {
+          setZoomed(false);
+          zoomOpener.current?.focus({ preventScroll: true });
+        }}
         aria-label="Vista ampliada de la prenda"
       >
-        <div className={editor.zoomBar}>
+        <div className={editor.zoomTools}>
+          <div className={editor.zoomBar}>
           {sideControls}
           <button
             className={s.secondary}
@@ -1031,8 +1047,24 @@ export function Personalizer() {
           >
             Cerrar ✕
           </button>
+          </div>
+          <div className={editor.zoomModes} role="group" aria-label="Encuadre de la vista">
+            <button aria-pressed={!showDetail} onClick={() => setShowDetail(false)}>Prenda entera</button>
+            <button aria-pressed={showDetail} onClick={() => setShowDetail(true)}>Detalle del estampado</button>
+          </div>
         </div>
-        {zoomed && <div className={`${s.previewImage} ${editor.zoomCanvas}`}>{preview}</div>}
+        {zoomed && (
+          <div className={editor.zoomWindow}>
+            <div className={`${s.previewImage} ${editor.zoomCanvas}`} style={{
+              transform: showDetail && color
+                ? `translate(50%, 50%) scale(${detailScale}) translate(-${focusX}%, -${focusY}%)`
+                : undefined,
+            }}>{renderPreview(true)}</div>
+          </div>
+        )}
+        {zoomed && showDetail && side === "front" && draft.frontType !== "logo" && draft.frontText.length > 28 && (
+          <p className={editor.chestCaption}>Texto del pecho · {draft.frontText}</p>
+        )}
       </dialog>
     </>
   );

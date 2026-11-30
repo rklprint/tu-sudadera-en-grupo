@@ -1,6 +1,6 @@
 # Mockups definitivos de sudadera
 
-Los 18 WebP aportados por el titular se sirven sin retocar ni recomprimir (1139 × 1381). `hoodie-assets-provenance.json` conserva nombres y SHA-256. Cada color tiene frontal con lazo y espalda propios; `gris` mantiene su identificador y corresponde a `gris-oscuro`.
+Los 18 WebP aportados por el titular (1139 × 1381) son la fuente del zoom. `hoodie-assets-provenance.json` conserva nombres y SHA-256. La portada, las fichas y el lienzo normal hasta 900 px utilizan copias WebP ligeras en `storefront` con el mismo encuadre. Al ampliar, el personalizador carga el original de esa vista y color. Cada color tiene frontal con lazo y espalda propios. El identificador `gris` corresponde a `gris-oscuro`.
 
 El catálogo actualiza únicamente las rutas antiguas conocidas de Gildan 18500. Conserva nombres, valores de identidad, tarifas y configuraciones guardadas. Las muestras visuales del selector se obtienen del color medio del torso frontal (rectángulo x450/y630, 240 × 180); no cambian los valores usados para identificar la variante. Las fotografías administradas personalizadas y las camisetas mantienen su comportamiento.
 
