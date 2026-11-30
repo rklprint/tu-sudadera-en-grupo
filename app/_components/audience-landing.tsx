@@ -5,7 +5,7 @@ import { audiencePageList, type AudiencePageData } from "../_content/audiences";
 import { connection } from "next/server";
 import { publicCatalog } from "@/lib/public-catalog";
 import { coverColor, GarmentDetails, garmentLink } from "./catalog-presentation";
-import { storefrontPhoto } from "@/lib/hoodie-mockups";
+import { storefrontPhoto } from "@/lib/storefront-photo";
 import { SITE_URL } from "@/lib/site";
 import s from "./launch.module.css";
 export async function AudienceLanding({ data }: { data: AudiencePageData }) {

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { coverColor, DesignGallery, GarmentCard, garmentLink } from "./_components/catalog-presentation";
-import { storefrontPhoto } from "@/lib/hoodie-mockups";
+import { storefrontPhoto } from "@/lib/storefront-photo";
 import { publicCatalog } from "@/lib/public-catalog";
 import { BRAND, BRAND_FAQS } from "@/lib/brand";
 import { whatsappUrl } from "@/lib/contact";

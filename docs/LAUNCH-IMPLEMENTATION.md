@@ -57,8 +57,8 @@ Los estilos históricos se cargan únicamente al abrir las pantallas antiguas. E
 
 La instalación local de node_modules es un enlace a otro proyecto y no se ha modificado; las versiones nuevas se comprobaron con una instalación independiente. En un checkout nuevo, usar npm ci con el lock del repositorio. No ejecutar una limpieza recursiva sobre el enlace compartido.
 
-No se ha realizado revisión visual interactiva: el navegador está deshabilitado en Work. Los datos fiscales se han pospuesto por decisión del titular, por lo que los indicadores de activación de consultas y compartición permanecen desactivados.
+El 30/11 se revisó en navegador el recorrido móvil de un grupo de 25 personas, desde el color y la lista de nombres hasta el resumen de 26 € por sudadera. La ampliación permite examinar la impresión y volver a la prenda completa. GitHub Actions conserva las capturas y los informes Lighthouse de cada revisión. Los datos fiscales siguen pendientes por decisión del titular. Mientras tanto, el presupuesto ofrece contacto directo por WhatsApp o correo.
 
 ## Referencia competitiva
 
-Se consultó el contenido público de [Sudaderas para Colegios](https://sudaderasparacolegios.com/crea-tu-sudadera): selección guiada de prenda/diseño/tinta/manga/cantidad y confirmación final. La propuesta propia conserva el lenguaje y recursos de TSG y añade borrador, copia revocable y consulta sin cantidad. No se afirma una prueba interactiva completa del competidor: el navegador está deshabilitado en Work.
+Se consultó la selección guiada de prenda, diseño, tinta, manga y cantidad de Sudaderas para Colegios. La escala de la espalda toma como referencia la proporción visible entre la impresión y el torso. Las fotografías, tarifas y plantillas del personalizador corresponden a TSG. [Personalizador de referencia](https://sudaderasparacolegios.com/crea-tu-sudadera)

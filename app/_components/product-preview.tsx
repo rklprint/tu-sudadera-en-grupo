@@ -10,7 +10,8 @@ import { supportsLiveDesign } from '@/lib/name-layout';
 import type { CatalogColor, CatalogProduct } from '@/lib/catalog';
 import type { CatalogDesign } from '@/lib/customization-catalog';
 import { canPreviewDesign } from '@/lib/customization-catalog';
-import { isDefinitiveHoodieMockup, storefrontPhoto } from '@/lib/hoodie-mockups';
+import { isDefinitiveHoodieMockup } from '@/lib/hoodie-mockups';
+import { storefrontPhoto } from '@/lib/storefront-photo';
 import { resolveSleeveFlag, sleevePlacement, type SleeveSelection } from '@/lib/sleeve-preview';
 
 /** Only exact product/color/view assets; never substitute a different garment. */
@@ -34,7 +35,7 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
   const definitiveHoodie = product.slug === 'sudadera-gildan-18500' && isDefinitiveHoodieMockup(src, side);
   const [failed, setFailed] = useState('');
   const [failedMobilePhoto, setFailedMobilePhoto] = useState('');
-  const mobilePhoto = definitiveHoodie && src && !fullResolution ? storefrontPhoto(src, side) : undefined;
+  const mobilePhoto = src && !fullResolution ? storefrontPhoto(src, side) : undefined;
   const [failedDesign, setFailedDesign] = useState('');
   const [failedFlag, setFailedFlag] = useState('');
   const flag = sleeve && resolveSleeveFlag(sleeve);
@@ -47,11 +48,11 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
   return <div className="product-preview-frame" data-calibrated={Boolean(placement)} data-hoodie-mockup={definitiveHoodie || undefined} style={printStyle}>
     {src && failed !== src ? <>
       <picture key={src} className="product-preview-photo">
-        {mobilePhoto && mobilePhoto !== failedMobilePhoto && <source media="(max-width: 900px)" srcSet={mobilePhoto} />}
+        {mobilePhoto && mobilePhoto !== src && mobilePhoto !== failedMobilePhoto && <source media="(max-width: 900px)" srcSet={mobilePhoto} />}
         <Image unoptimized src={src} alt={`${product.model} · ${color.name} · ${side === 'front' ? 'Delante' : 'Espalda'}`}
           width={definitiveHoodie ? 1139 : 2000} height={definitiveHoodie ? 1381 : 2000} loading="eager" onLoad={onLoad}
           onError={(event) => {
-            if (mobilePhoto && event.currentTarget.currentSrc.endsWith(mobilePhoto)) {
+            if (mobilePhoto && mobilePhoto !== src && event.currentTarget.currentSrc.endsWith(mobilePhoto)) {
               setFailedMobilePhoto(mobilePhoto);
               return;
             }

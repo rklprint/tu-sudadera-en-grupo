@@ -83,8 +83,8 @@ async function checkConfigurator(page, engine) {
         await garment.waitFor();
         await garment.evaluate(img => img.decode());
         const path = await garment.evaluate(img => new URL(img.currentSrc).pathname);
+        assert.ok(path.includes('/storefront/'), path);
         if (model === '18500') {
-          assert.ok(path.includes('/storefront/'), path);
           const prefix = side === 'Delante' ? 'frontal-lazo' : 'espalda';
           assert.ok(path.endsWith('sudadera-' + prefix + '-' + file + '.webp'), path);
         }
