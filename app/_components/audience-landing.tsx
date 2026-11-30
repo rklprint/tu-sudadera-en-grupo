@@ -2,12 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { LaunchHeader, LaunchFooter } from "./launch-shell";
 import { audiencePageList, type AudiencePageData } from "../_content/audiences";
-import { DEFAULT_CATALOG } from "@/lib/catalog";
+import { connection } from "next/server";
+import { publicCatalog } from "@/lib/public-catalog";
+import { coverColor, GarmentDetails, garmentLink } from "./catalog-presentation";
 import { SITE_URL } from "@/lib/site";
 import s from "./launch.module.css";
-export function AudienceLanding({ data }: { data: AudiencePageData }) {
-  const product = DEFAULT_CATALOG[data.garmentKind === "tshirt" ? 1 : 0],
-    href = `/personalizador?productSlug=${product.slug}`;
+export async function AudienceLanding({ data }: { data: AudiencePageData }) {
+  await connection();
+  const { products, reference } = await publicCatalog();
+  const product = products.find((item) => item.active && item.category === (data.garmentKind ?? "hoodie"));
+  const color = product && coverColor(product);
   const structured = {
     "@context": "https://schema.org",
     "@graph": [
@@ -64,29 +68,28 @@ export function AudienceLanding({ data }: { data: AudiencePageData }) {
             </h1>
             <p>{data.lead}</p>
             <div className={s.actions}>
-              <Link className={s.button} href={href}>
+              {product && <Link className={s.button} href={garmentLink(product, color?.name)}>
                 Probar el personalizador ↗
-              </Link>
+              </Link>}
               <Link className={s.secondary} href="/presupuesto">
                 Consultar presupuesto
               </Link>
             </div>
-            <p className={s.muted}>{product.model} · 9 colores · S–3XL</p>
+            {product && <a className={s.heroPriceLink} href="#tarifas">Ver precios y medidas de {product.model} ↓</a>}
           </div>
-          <div
-            className={s.productPhoto}
-            style={{ height: 480, borderRadius: 24 }}
-          >
+          {product && color?.frontImage && <figure className={s.audiencePhoto}>
             <Image
               unoptimized
               priority
-              src={product.colors[1].frontImage!}
-              alt={`${product.name} azul cielo · ${product.model}`}
+              src={color.frontImage}
+              alt={`${product.name} en ${color.name.toLowerCase()} · ${product.model}`}
               width={product.category === "hoodie" ? 1139 : 2000}
               height={product.category === "hoodie" ? 1381 : 2000}
             />
-          </div>
+            <figcaption>{product.model} · {color.name}</figcaption>
+          </figure>}
         </section>
+        {product && <GarmentDetails product={product} reference={reference} />}
         <section className={`${s.section} ${s.wrap}`}>
           <h2>{data.introTitle}</h2>
           <div className={s.twoCol} style={{ marginTop: 28 }}>
@@ -94,7 +97,7 @@ export function AudienceLanding({ data }: { data: AudiencePageData }) {
               <p key={p}>{p}</p>
             ))}
           </div>
-          <div className={s.process}>
+          <div className={s.benefitGrid}>
             {data.benefits.map((b) => (
               <article key={b.title}>
                 <h3>{b.title}</h3>

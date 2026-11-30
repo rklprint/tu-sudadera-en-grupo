@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { writeFile } from 'node:fs/promises';
+
+const { chromium, webkit } = createRequire(import.meta.url)('playwright');
+const origin = 'http://127.0.0.1:4173';
+const output = 'outputs/qa/';
+const colors = {
+  'Granate': 'granate', 'Azul cielo': 'azul-cielo', 'Rosa': 'rosa',
+  'Azul petróleo': 'azul-petroleo', 'Azul marino': 'azul-marino',
+  'Gris': 'gris-oscuro', 'Verde oliva': 'verde-oliva',
+  'Verde botella': 'verde-botella', 'Negro': 'negro',
+};
+const routes = ['/', '/personalizador', '/presupuesto', '/disenos', '/sudaderas-personalizadas', '/camisetas-personalizadas'];
+const results = [];
+
+async function responsivePages(page, engine) {
+  for (const width of [320, 375, 390, 430, 768, 1280, 1440]) {
+    await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+    for (const path of routes) {
+      const response = await page.goto(origin + path);
+      assert.equal(response.status(), 200, path);
+      const heading = page.getByRole('heading', { level: 1 });
+      await heading.waitFor();
+      assert.equal(await heading.count(), 1, path);
+      await page.evaluate(() => document.fonts.ready);
+      const bounds = await page.evaluate(() => ({
+        actual: document.documentElement.scrollWidth,
+        available: document.documentElement.clientWidth,
+      }));
+      assert.ok(bounds.actual <= bounds.available + 1, [engine, path, width, JSON.stringify(bounds)].join(' '));
+      if ([390, 1440].includes(width) && ['/','/personalizador'].includes(path)) {
+        await page.screenshot({ path: output + [engine, width, path.slice(1) || 'portada'].join('-') + '.png' });
+      }
+      results.push({ engine, width, path });
+    }
+  }
+}
+
+async function checkConfigurator(page, engine) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(origin + '/personalizador');
+  const view = page.getByRole('complementary', { name: 'Vista de la prenda' });
+  const swatches = page.locator('[aria-label="Color de la prenda"] button');
+  for (const [product, model] of [['Sudadera', '18500'], ['Camiseta', '2000']]) {
+    await page.getByRole('button', { name: new RegExp(product + ' personalizada') }).click();
+    const imagePaths = new Set();
+    assert.equal(await swatches.count(), 9);
+    for (const swatch of await swatches.all()) {
+      const color = await swatch.getAttribute('aria-label');
+      const file = colors[color] || (color === 'Gris oscuro' ? 'gris-oscuro' : undefined);
+      assert.ok(file, color);
+      await swatch.click();
+      for (const side of ['Delante', 'Espalda']) {
+        await view.getByRole('button', { name: side, exact: true }).click();
+        const garment = view.getByRole('img', { name: new RegExp(model + ' · ' + color + ' · ' + side) });
+        await garment.waitFor();
+        await garment.evaluate(img => img.decode());
+        const path = new URL(await garment.getAttribute('src'), origin).pathname;
+        if (model === '18500') {
+          const prefix = side === 'Delante' ? 'frontal-lazo' : 'espalda';
+          assert.ok(path.endsWith('sudadera-' + prefix + '-' + file + '.webp'), path);
+        }
+        imagePaths.add(path);
+      }
+    }
+    assert.equal(imagePaths.size, 18, product);
+  }
+  await page.getByRole('button', { name: /Sudadera personalizada/ }).click();
+  await page.getByRole('button', { name: 'Azul marino', exact: true }).click();
+  const steps = page.getByRole('list', { name: 'Pasos del personalizador' }).getByRole('button');
+  await steps.nth(1).click();
+  const wideName = 'WWWWWW ÁLVAREZ';
+  for (const style of ['X con nombres', 'Número 10', 'Número 27']) {
+    await page.getByRole('button', { name: style, exact: true }).click();
+    await page.getByLabel('Nombre sobre el diseño').fill(wideName);
+    await page.getByLabel('Año o promoción').fill('2027');
+    await page.locator('textarea').fill('Ana\nLuis\nMaría José');
+    const art = view.locator('.product-preview-artwork svg[role="img"]');
+    await art.waitFor();
+    assert.match(await art.getAttribute('aria-label'), /2027.*3 nombres/);
+    const inside = await art.evaluate(svg => {
+      const text = svg.querySelector('text');
+      const box = text.getBBox();
+      return box.x >= -1 && box.x + box.width <= svg.viewBox.baseVal.width + 1;
+    });
+    assert.ok(inside, engine + ' ' + style);
+  }
+  await view.getByRole('button', { name: /Ampliar/ }).click();
+  const zoom = page.getByRole('dialog');
+  await zoom.waitFor();
+  const bounds = await zoom.locator('.product-preview-frame').boundingBox();
+  assert.ok(Math.abs(bounds.width - bounds.height) < 2, JSON.stringify(bounds));
+  await zoom.screenshot({ path: output + engine + '-espalda-27.png' });
+  await page.keyboard.press('Escape');
+  await zoom.waitFor({ state: 'hidden' });
+  await steps.nth(2).click();
+  await page.getByRole('button', { name: 'Mi logo', exact: true }).click();
+  const logo = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 120;
+    canvas.height = 60;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(5, 12, 85, 32);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  await page.getByLabel('Logo del pecho').setInputFiles({ name: 'prueba.png', mimeType: 'image/png', buffer: Buffer.from(logo, 'base64') });
+  await view.getByRole('img', { name: /Tu logo en el pecho/ }).waitFor();
+  await view.screenshot({ path: output + engine + '-pecho-logo.png' });
+  await steps.nth(3).click();
+  await steps.nth(4).click();
+  await page.getByRole('button', { name: /Guardar en este navegador/ }).click();
+  await page.getByRole('button', { name: /Consultar esta idea/ }).click();
+  await page.waitForURL('**/presupuesto*');
+  await page.getByText(/Sudadera personalizada · Azul marino/).first().waitFor();
+  const whatsapp = page.locator('main a[href*="wa.me"]');
+  const message = new URL(await whatsapp.getAttribute('href')).searchParams.get('text');
+  assert.match(message, /Azul marino/);
+  assert.match(message, /Número 27/);
+  assert.doesNotMatch(message, /ÁLVAREZ|María José|data:image/);
+  assert.equal(await page.getByRole('button', { name: 'Enviar consulta' }).count(), 0);
+}
+
+for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
+  const browser = await browserType.launch();
+  try {
+    const page = await browser.newPage({ locale: 'es-ES' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await responsivePages(page, engine);
+    await checkConfigurator(page, engine);
+    assert.deepEqual(errors, [], engine);
+    console.log(engine + ': 42 combinaciones de página y ancho, 36 fotos, 3 diseños, zoom, logo y consulta.');
+  } finally {
+    await browser.close();
+    await writeFile(output + 'anchos.json', JSON.stringify(results, null, 2));
+  }
+}

@@ -291,7 +291,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 .productInfo {
   padding: 28px;
@@ -300,6 +299,7 @@
 }
 .productInfo header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: start;
   gap: 12px;
@@ -316,11 +316,19 @@
 }
 .swatches {
   display: flex;
-  gap: 7px;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.swatches a {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 44px;
+  border-radius: 6px;
 }
 .swatches i {
-  width: 15px;
-  height: 15px;
+  width: 23px;
+  height: 23px;
   border-radius: 50%;
   border: 1px solid #0002;
 }
@@ -334,7 +342,8 @@
   border-radius: 18px;
   padding: 24px;
   display: grid;
-  gap: 20px;
+  gap: 8px;
+  background: #fff;
   text-decoration: none;
   transition: transform 0.2s;
 }
@@ -345,7 +354,28 @@
   width: 100%;
   height: 220px;
   object-fit: contain;
-  filter: brightness(0) saturate(100%);
+  padding: 16px;
+}
+.designPrint {
+  background: #f5f5f2;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.designPrint[data-monochrome] {
+  background: #172952;
+}
+.designCard:nth-child(3n + 2) .designPrint[data-monochrome] {
+  background: #435c79;
+}
+.designCard:nth-child(3n) .designPrint[data-monochrome] {
+  background: #1b4629;
+}
+.designPrint[data-monochrome] img {
+  filter: brightness(0) invert(1);
+}
+.designCard small {
+  color: #526174;
 }
 .designCard span {
   display: flex;
@@ -776,6 +806,27 @@
   display: grid;
   gap: 20px;
 }
+.manualInquiry {
+  min-width: 0;
+  padding-block: 12px 28px;
+}
+.manualInquiry h2 {
+  margin: 0 0 12px;
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.15;
+}
+.manualInquiry > p {
+  max-width: 52ch;
+  line-height: 1.6;
+}
+.manualInquiry details {
+  margin-top: 24px;
+}
+.manualInquiry summary {
+  width: fit-content;
+  cursor: pointer;
+  padding-block: 10px;
+}
 .aside {
   background: var(--cream);
   border-radius: 20px;
@@ -1132,4 +1183,131 @@
 }
 .panel h2 {
   scroll-margin-top: 100px;
+}
+
+.heroPriceLink {
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.studioPair, .audiencePhoto {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #dae4ec;
+  border-radius: 24px;
+  background: #fff;
+}
+.studioViews {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: end;
+  padding-inline: 3%;
+}
+.studioViews img {
+  width: 100%;
+  height: auto;
+}
+.studioViews img:only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  max-height: 420px;
+  object-fit: contain;
+}
+.studioPair figcaption, .audiencePhoto figcaption {
+  padding: 16px 22px;
+  background: #edf5f8;
+  border-top: 1px solid #dae4ec;
+}
+.studioPair figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.studioPair figcaption span {
+  display: block;
+  font-size: 14px;
+  color: #465766;
+}
+.studioPair figcaption a {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+.audiencePhoto img {
+  width: 100%;
+  height: clamp(260px, 36vw, 440px);
+  object-fit: contain;
+}
+.audiencePhoto figcaption {
+  font-size: 14px;
+  font-weight: 600;
+}
+.benefitGrid, .specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.benefitGrid {
+  margin-top: 36px;
+}
+.benefitGrid article {
+  border-top: 1px solid #cbd6de;
+  padding-top: 16px;
+}
+.benefitGrid p, .specs p {
+  margin-top: 12px;
+}
+.specs {
+  border-block: 1px solid #dce4eb;
+  scroll-margin-top: 20px;
+}
+.specs > div:first-child p {
+  max-width: 42ch;
+}
+.specPanels {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.specPanels > details {
+  margin: 0;
+}
+.specPanels .table {
+  font-variant-numeric: tabular-nums;
+}
+.specPanels .table th:last-child, .specPanels .table td:last-child {
+  text-align: right;
+}
+.specPanels .table thead {
+  background: #edf5f8;
+}
+.extraList {
+  border: 1px solid #c8d5df;
+  border-radius: 8px;
+}
+.extraList summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.extraList dl { margin: 0; padding: 0 16px 12px; }
+.extraList dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid #dce4eb;
+  font-size: 14px;
+}
+.extraList dd {
+  margin: 0;
+  text-align: right;
+}
+@media (max-width: 640px) {
+  .benefitGrid, .specs { grid-template-columns: 1fr; gap: 20px; }
+  .designCard small { font-size: 12px; }
 }

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import type { CSSProperties } from 'react';
 import { useState } from 'react';
 import { LiveArtwork } from './live-artwork';
+import { FittedPrintText } from './fitted-print-text';
 import { supportsLiveDesign } from '@/lib/name-layout';
 import type { CatalogColor, CatalogProduct } from '@/lib/catalog';
 import type { CatalogDesign } from '@/lib/customization-catalog';
@@ -45,11 +46,19 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
     {src && failed !== src ? <>
       <Image key={src} unoptimized src={src} alt={`${product.model} · ${color.name} · ${side === 'front' ? 'Delante' : 'Espalda'}`} width={definitiveHoodie ? 1139 : 2000} height={definitiveHoodie ? 1381 : 2000} loading="eager" sizes="(max-width: 700px) 94vw, 620px" onLoad={onLoad} onError={() => { setFailed(src); onAssetError(src); onLoad(); }} />
       {visibleDesign && <div className="product-preview-artwork" style={{ position: 'absolute', left: `${design.position.x}%`, top: `${design.position.y}%`, width: `${design.size.width}%`, height: `${design.size.height}%` }}>
-        {!live && design.preview?.nameField && <svg className="product-preview-back-name" viewBox="0 0 180 42" role="img" aria-label={`Nombre sobre el diseño: ${backName}`}><text x="90" y="32" textAnchor="middle" fontSize="33" fontWeight="800" fill={overlay.printColor} textLength={backName.length > 11 ? 176 : undefined} lengthAdjust="spacingAndGlyphs">{backName}</text></svg>}
+        {!live && design.preview?.nameField && <svg className="product-preview-back-name" viewBox="0 0 180 42" role="img" aria-label={`Nombre sobre el diseño: ${backName}`}><FittedPrintText text={backName} x={90} y={21} fontSize={33} maxWidth={176} fill={overlay.printColor} /></svg>}
         {live && overlay.live ? <LiveArtwork style={design.id} name={overlay.backName || ''} year={overlay.live.year} names={overlay.live.names} color={overlay.printColor} /> : <DesignArtwork src={design.file} label={`${design.name} · diseño de referencia`} color={design.preview?.recolorable ? overlay.printColor : undefined} onError={() => { setFailedDesign(design.file); onAssetError(design.file); }} />}
       </div>}
       {side === 'front' && overlay.frontType === 'logo' && overlay.frontLogo && <div className="product-preview-front-logo"><Image unoptimized src={overlay.frontLogo} alt="Tu logo en el pecho · vista orientativa" width={200} height={200} style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>}
-      {side === 'front' && !visibleDesign && overlay.frontType !== 'logo' && overlay.frontText && <div className={`product-preview-print-mark front ${overlay.frontType}`} aria-hidden="true">{overlay.frontText}</div>}
+      {side === 'front' && !visibleDesign && overlay.frontType !== 'logo' && overlay.frontText && (
+        <svg className={`product-preview-print-mark front ${overlay.frontType}`}
+          viewBox={overlay.frontType === 'coordinates' ? '0 0 300 32' : '0 0 220 32'} aria-hidden="true">
+          <FittedPrintText text={overlay.frontText.toLocaleUpperCase('es')} y={16}
+            x={overlay.frontType === 'coordinates' ? 150 : 110}
+            fontSize={overlay.frontType === 'coordinates' ? 18 : 23}
+            maxWidth={overlay.frontType === 'coordinates' ? 298 : 218} fill={overlay.printColor} />
+        </svg>
+      )}
       {showFlag && <span className={`product-preview-sleeve ${sleeve?.technique}`} style={{ left: `${placement.x}%`, top: `${placement.y}%`, width: `${placement.width}%`, transform: `translate(-50%, -50%) rotate(${placement.rotation}deg)` }}>
         <Image unoptimized src={flag.file} alt={`Bandera de ${flag.name} en manga · ${sleeve?.technique === 'embroidery' ? 'bordada' : 'estampada'} · posición orientativa`} width={90} height={60} onError={() => { setFailedFlag(flag.file); onAssetError(flag.file); }} />
       </span>}

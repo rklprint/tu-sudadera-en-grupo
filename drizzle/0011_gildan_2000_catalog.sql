@@ -8,18 +8,14 @@ WHERE slug = 'camiseta-personalizada' AND category = 'tshirt'
   AND model = 'Modelo por confirmar' AND quote_only = 1
   AND NOT EXISTS (SELECT 1 FROM product_price_tiers t WHERE t.product_id = p.id);
 --> statement-breakpoint
+WITH tier(min_qty, max_qty, cents, position) AS (
+  VALUES (5, 10, 1500, 1), (11, 20, 1300, 2), (21, 30, 1100, 3),
+    (31, 40, 950, 4), (41, 50, 900, 5), (51, 75, 850, 6),
+    (76, 99, 800, 7), (100, NULL, NULL, 8)
+)
 INSERT INTO product_price_tiers (product_id, min_quantity, max_quantity, unit_price_cents, position)
 SELECT target.product_id, tier.min_qty, tier.max_qty, tier.cents, tier.position
-FROM __tsg_0011_targets target CROSS JOIN (
-  SELECT 5 AS min_qty, 10 AS max_qty, 1500 AS cents, 1 AS position
-  UNION ALL SELECT 11, 20, 1300, 2
-  UNION ALL SELECT 21, 30, 1100, 3
-  UNION ALL SELECT 31, 40, 950, 4
-  UNION ALL SELECT 41, 50, 900, 5
-  UNION ALL SELECT 51, 75, 850, 6
-  UNION ALL SELECT 76, 99, 800, 7
-  UNION ALL SELECT 100, NULL, NULL, 8
-) tier;
+FROM __tsg_0011_targets target CROSS JOIN tier;
 --> statement-breakpoint
 INSERT OR IGNORE INTO product_extras (product_id, extra_id)
 SELECT target.product_id, e.id FROM __tsg_0011_targets target CROSS JOIN extras e

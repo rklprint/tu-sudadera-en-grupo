@@ -73,6 +73,26 @@ test("public content is server-rendered and the guided editor has a dedicated ro
   const gallery=await (await fetchPath('/disenos')).text();assert.match(gallery,/Vuestro diseño empieza aquí/);
 });
 
+test("opens each storefront colour on its own garment and shows the correct size and quantity tables", async () => {
+  const visibleHtml = (html) => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const home = visibleHtml(await (await fetchPath("/")).text());
+  const hrefs = [...home.matchAll(/href="([^"]+)"/g)].map((m) => new URL(m[1].replaceAll("&amp;", "&"), "https://tsg.test"));
+  const colors = ["Granate", "Azul cielo", "Rosa", "Azul petróleo", "Azul marino", "Gris", "Verde oliva", "Verde botella", "Negro"];
+  for (const [slug, page, groupPrice, sizeWidth] of [
+    ["sudadera-gildan-18500", "/sudaderas-personalizadas", 22, 51],
+    ["camiseta-personalizada", "/camisetas-personalizadas", 8, 46],
+  ]) {
+    for (const color of colors) {
+      assert.ok(hrefs.some((url) => url.pathname === "/personalizador"
+        && url.searchParams.get("productSlug") === slug && url.searchParams.get("color") === color), `${slug}: ${color}`);
+    }
+    const detail = visibleHtml(await (await fetchPath(page)).text());
+    assert.match(detail, new RegExp(`76–99</th><td>${groupPrice}(?:\\s|&nbsp;)*€</td>`));
+    assert.match(detail, new RegExp(`scope="row">S</th><td>${sizeWidth}</td>`));
+    assert.match(detail, /10–15 días laborables/);
+  }
+});
+
 test("publishes sitemap and robots while keeping private flows out of search", async () => {
   const robots = await fetchPath("/robots.txt", "text/plain");
   assert.equal(robots.status, 200);

@@ -1,4 +1,5 @@
 import { maintainLaunchData } from '../lib/consultation-outbox';
+import { SITE_URL } from '../lib/site';
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
@@ -52,7 +53,8 @@ const worker = {
   },
 };
 
-const PRIVATE_PATH_PREFIXES = ["/api/", "/admin", "/d/", "/pedido", "/participante", "/pago"];
+const PRIVATE_PATH_PREFIXES = ["/api/", "/admin", "/d/", "/pedido", "/participante", "/pago", "/presupuesto/recibido"];
+const publicHostname = new URL(SITE_URL).hostname;
 
 function withSecurityHeaders(response: Response, url: URL, appEnv?: string): Response {
   const secured = new Response(response.body, response);
@@ -88,7 +90,7 @@ function withSecurityHeaders(response: Response, url: URL, appEnv?: string): Res
     headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, noimageindex");
   }
 
-  if (appEnv && appEnv !== "production") {
+  if (url.hostname !== publicHostname || (appEnv && appEnv !== "production")) {
     headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, noimageindex");
   }
 

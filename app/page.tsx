@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { DEFAULT_CATALOG } from "@/lib/catalog";
-import { publicCatalog, fromPrice } from "@/lib/public-catalog";
+import { coverColor, DesignGallery, GarmentCard, garmentLink } from "./_components/catalog-presentation";
+import { publicCatalog } from "@/lib/public-catalog";
 import { BRAND, BRAND_FAQS } from "@/lib/brand";
 import { whatsappUrl } from "@/lib/contact";
 import { LaunchHeader, LaunchFooter } from "./_components/launch-shell";
@@ -10,15 +10,9 @@ import s from "./_components/launch.module.css";
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const { products, reference } = await publicCatalog();
-  const designs = Array.from(
-    new Map(
-      products.flatMap((p) =>
-        (p.designs || [])
-          .filter((d) => d.active && d.products.includes(p.slug))
-          .map((d) => [d.id, d] as const),
-      ),
-    ).values(),
-  );
+  const activeProducts = products.filter((product) => product.active);
+  const featured = activeProducts.find((p) => p.featured && coverColor(p)) ?? activeProducts.find((p) => coverColor(p));
+  const cover = featured && coverColor(featured);
   return (
     <div className={s.site}>
       <LaunchHeader />
@@ -45,15 +39,13 @@ export default async function Home() {
               Colegios · promociones · peñas · equipos
             </span>
             <h1>
-              Una prenda.
+              Sudaderas y camisetas
               <br />
-              Todo lo que
-              <br />
-              <em>os une.</em>
+              <em>para vuestro grupo.</em>
             </h1>
             <p>
-              Sudaderas y camisetas personalizadas para vuestro grupo. Elegid
-              color, dad forma a la idea y revisad la maqueta con nosotros.
+              Una X con los nombres de la clase, el escudo del equipo o un dibujo
+              de vuestras fiestas. Probadlo sobre la prenda antes de pedir presupuesto.
             </p>
             <div className={s.actions}>
               <Link className={s.button} href="/personalizador">
@@ -63,31 +55,25 @@ export default async function Home() {
                 Consultar presupuesto
               </Link>
             </div>
-            <p className={s.muted}>Nombre individual incluido · Tallas S–3XL</p>
+            <a className={s.heroPriceLink} href="#prendas">Comparar prendas y precios por cantidad ↓</a>
           </div>
-          <div className={s.heroArt}>
-            <Image
-              unoptimized
-              priority
-              src={DEFAULT_CATALOG[0].colors[1].frontImage!}
-              alt="Sudadera azul cielo con capucha y lazo, vista frontal"
-              width={1139}
-              height={1381}
-              sizes="(max-width: 640px) 70vw, 480px"
-            />
-            <Image
-              unoptimized
-              src={DEFAULT_CATALOG[0].colors[4].backImage!}
-              alt="Sudadera azul marino, vista de espalda para personalizar"
-              width={1139}
-              height={1381}
-              sizes="(max-width: 640px) 70vw, 480px"
-            />
-            <div className={s.heroLabel}>
-              <strong>Vuestros colores. Vuestros nombres.</strong>Gildan 18500 ·
-              Vista de producto
-            </div>
-          </div>
+          {featured && cover?.frontImage && (
+            <figure className={s.studioPair}>
+              <div className={s.studioViews}>
+                <Image unoptimized priority src={cover.frontImage}
+                  alt={`${featured.name} en ${cover.name.toLowerCase()}, de frente`}
+                  width={featured.category === "hoodie" ? 1139 : 2000} height={featured.category === "hoodie" ? 1381 : 2000}
+                  sizes="(max-width:640px) 54vw, 360px" />
+                {cover.backImage && <Image unoptimized src={cover.backImage}
+                  alt={`${featured.name} en el mismo color, de espalda`}
+                  width={featured.category === "hoodie" ? 1139 : 2000} height={featured.category === "hoodie" ? 1381 : 2000}
+                  sizes="(max-width:640px) 36vw, 240px" />}
+              </div>
+              <figcaption><div><strong>{featured.model}</strong><span>{cover.name} · {cover.backImage ? "Frente y espalda" : "Vista frontal"}</span></div>
+                <Link href={garmentLink(featured, cover.name)} aria-label={`Probar ${featured.name.toLowerCase()} en ${cover.name.toLowerCase()}`}>Probar ↗</Link>
+              </figcaption>
+            </figure>
+          )}
         </section>
         <div className={`${s.facts} ${s.wrap}`}>
           <span>↗ DTF en pecho y espalda</span>
@@ -98,92 +84,16 @@ export default async function Home() {
         <section id="prendas" className={`${s.section} ${s.wrap}`}>
           <div className={s.sectionHead}>
             <div>
-              <span className={s.eyebrow}>Empezamos por la prenda</span>
-              <h2>
-                Dos formas de
-                <br />
-                llevar vuestro grupo.
-              </h2>
+              <h2>Elegid vuestra prenda.</h2>
             </div>
             <p>
-              9 colores y tallas de la S a la 3XL. La tarifa depende de cuántos
-              seáis; los extras se muestran aparte.
+              Elegid un color para verlo en el personalizador o comparad cuánto
+              cuesta cada prenda según el tamaño del grupo.
             </p>
           </div>
           <div className={s.productGrid}>
-            {products
-              .filter((p) => p.colors.some((c) => c.frontImage))
-              .map((p, i) => (
-                <article className={s.productCard} key={p.slug}>
-                  <Link
-                    className={s.productPhoto}
-                    href={`/personalizador?productSlug=${p.slug}`}
-                  >
-                    <Image
-                      unoptimized
-                      src={
-                        (
-                          p.colors.find((c) => c.name === "Azul cielo") ||
-                          p.colors[0]
-                        )?.frontImage ||
-                        p.colors.find((c) => c.frontImage)!.frontImage!
-                      }
-                      alt={`${p.name} ${(p.colors.find((c) => c.name === "Azul cielo") || p.colors[0])?.name || ""}`}
-                      width={i ? 2000 : 1139}
-                      height={i ? 2000 : 1381}
-                      sizes="(max-width:640px) 90vw, 560px"
-                    />
-                  </Link>
-                  <div className={s.productInfo}>
-                    <header>
-                      <div>
-                        <span className={s.eyebrow}>{p.model}</span>
-                        <h3>{p.name}</h3>
-                      </div>
-                      <span className={s.price}>
-                        {fromPrice(p)
-                          ? `Desde ${(fromPrice(p)!.unitPriceCents! / 100).toLocaleString("es-ES")} €`
-                          : "A consultar"}
-                        <small>
-                          {fromPrice(p)?.label || "Cantidad a medida"} prendas ·
-                          IVA incl.
-                        </small>
-                      </span>
-                    </header>
-                    <div
-                      className={s.swatches}
-                      aria-label={`${p.colors.length} colores disponibles`}
-                    >
-                      {p.colors.map((c) => (
-                        <i
-                          key={c.name}
-                          title={c.name}
-                          style={{ background: c.value }}
-                        />
-                      ))}
-                    </div>
-                    <p className={s.muted}>
-                      Pecho hasta A5, espalda hasta A3, nombre individual y
-                      envío conjunto a una dirección en Península incluidos.
-                    </p>
-                    <Link
-                      className={s.button}
-                      href={`/personalizador?productSlug=${p.slug}`}
-                    >
-                      Personalizar {i ? "camiseta" : "sudadera"} ↗
-                    </Link>
-                    <Link
-                      href={
-                        i
-                          ? "/camisetas-personalizadas"
-                          : "/sudaderas-personalizadas"
-                      }
-                    >
-                      Ver detalles de la prenda
-                    </Link>
-                  </div>
-                </article>
-              ))}
+            {activeProducts.map((p) => <GarmentCard key={p.slug} product={p} />)}
+            {!activeProducts.length && <Link href="/presupuesto">Consultar modelos disponibles ↗</Link>}
           </div>
           {reference && (
             <p className={s.muted}>
@@ -207,30 +117,10 @@ export default async function Home() {
                 Ver diseños ↗
               </Link>
             </div>
-            <div className={s.designGrid}>
-              {designs.slice(0, 3).map((d) => (
-                <Link
-                  className={s.designCard}
-                  key={d.id}
-                  href={`/personalizador?designStyle=${d.id}`}
-                >
-                  <Image
-                    unoptimized
-                    src={d.thumbnail!}
-                    alt={`Referencia de ${d.name}`}
-                    width={300}
-                    height={300}
-                  />
-                  <span>
-                    {d.name}
-                    <span>↗</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
+            <DesignGallery products={activeProducts} limit={3} />
             <p className={s.muted} style={{ marginTop: 24 }}>
-              Podéis adaptar nombres y año o traer vuestra propia idea. Estos
-              son diseños de referencia, no fotografías de pedidos entregados.
+              Podéis probar una plantilla con vuestros nombres y año, o enviarnos
+              la idea que habéis dibujado para el grupo.
             </p>
           </div>
         </section>

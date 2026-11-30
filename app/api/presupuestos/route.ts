@@ -267,7 +267,7 @@ export async function POST(request: Request) {
     if (emailStatus !== "pending") {
       await db.update(quoteRequests).set({ emailStatus }).where(eq(quoteRequests.code, code));
     }
-    await trackServerProductEvent("presupuesto_submitted", { product_type: configuration.product === "Camiseta" ? "tshirt" : "hoodie", quantity, group_type: groupType });
+    await trackServerProductEvent("presupuesto_recorded", { product_type: configuration.product === "Camiseta" ? "tshirt" : "hoodie", quantity, group_type: groupType });
 
     return secureJson({
       code,

@@ -14,6 +14,7 @@ import {
 import { readCatalog } from "@/lib/catalog-store";
 import { productForDraft, selectionForDraft } from "@/lib/design-draft";
 import { createCommercialSnapshot } from "@/lib/commercial";
+import { trackServerProductEvent } from "@/lib/analytics";
 export async function GET() {
   let available = consultationsEnabled();
   if (available)
@@ -189,6 +190,13 @@ export async function POST(request: Request) {
         },
         { status: 409 },
       );
+    if (saved.id === reference && request.headers.get("DNT") !== "1" && request.headers.get("Sec-GPC") !== "1") {
+      await trackServerProductEvent("presupuesto_recorded", {
+        source: "consultation",
+        product_slug: design?.productSlug,
+        quantity: input.quantity,
+      });
+    }
     return secureJson(
       { reference: saved.id, received: true },
       { status: saved.id === reference ? 201 : 200 },

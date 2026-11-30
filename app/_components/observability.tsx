@@ -1,42 +1,41 @@
 "use client";
 
 import { useEffect } from "react";
-import { trackProductEvent } from "@/lib/analytics";
-import { acquisitionSource } from "@/lib/acquisition";
-
-let initialized = false;
+import { usePathname } from "next/navigation";
+import { publicPage, recordPublicVisit, trackProductEvent } from "@/lib/analytics";
+import { BUSINESS_WHATSAPP, CONTACT_EMAIL } from "@/lib/contact";
 
 export function Observability() {
+  const pathname = usePathname();
+
   useEffect(() => {
-    const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-    if (!key || initialized) return;
+    recordPublicVisit();
+  }, [pathname]);
 
-    let cancelled = false;
-    void import("posthog-js").then(({ default: posthog }) => {
-      if (cancelled || initialized) return;
-      posthog.init(key, {
-        api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com",
-        ui_host: "https://eu.posthog.com",
-        persistence: "memory",
-        person_profiles: "identified_only",
-        autocapture: false,
-        capture_pageview: false,
-        capture_pageleave: false,
-        disable_session_recording: true,
-        opt_out_capturing_by_default: false,
-        respect_dnt: true,
-        sanitize_properties(properties) {
-          for(const key of Object.keys(properties))if(/url|pathname|referr|search|query|href/i.test(key))delete properties[key];
-          return properties;
-        },
-      });
-      initialized = true;
-      const source = acquisitionSource(window.location.search, document.referrer);
-      if (source === "instagram") void trackProductEvent("instagram_visit", { source });
-      if (window.location.pathname === "/") void trackProductEvent("homepage_viewed", { source });
-      }).catch(() => undefined);
-    return () => { cancelled = true; };
+  useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) return;
+
+    function onContact(event: MouseEvent) {
+      if (event.defaultPrevented || event.button > 1 || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link) return;
+      const destination = link.origin + link.pathname;
+      const contactEvent = destination === BUSINESS_WHATSAPP
+        ? "contact_whatsapp_clicked"
+        : link.protocol === "mailto:" && link.pathname === CONTACT_EMAIL ? "contact_email_clicked" : null;
+      if (!contactEvent) return;
+
+      const page = publicPage(window.location.pathname);
+      const source = link.dataset.contactSource || (link.closest("footer") ? "footer" : page === "home" ? "homepage" : "public_page");
+      void trackProductEvent(contactEvent, { source, page });
+    }
+
+    document.addEventListener("click", onContact);
+    document.addEventListener("auxclick", onContact);
+    return () => {
+      document.removeEventListener("click", onContact);
+      document.removeEventListener("auxclick", onContact);
+    };
   }, []);
-
   return null;
 }

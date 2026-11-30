@@ -1,0 +1,50 @@
+name: Revisión de lanzamiento
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  storefront:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      APP_ENV: staging
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/next/dist/bin/next build
+      - name: Preparar navegadores y Lighthouse
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" --no-save playwright@1.56.1 lighthouse@12.8.2
+          "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Probar el recorrido en Chromium y WebKit
+        run: |
+          mkdir -p outputs/qa
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 4173 > "$RUNNER_TEMP/tsg-next.log" 2>&1 &
+          for attempt in {1..45}; do
+            if curl -fsS -o /dev/null http://127.0.0.1:4173/; then break; fi
+            sleep 1
+          done
+          NODE_PATH="$RUNNER_TEMP/qa/node_modules" node tests/browser/storefront.mjs
+      - name: Medir portada y personalizador en móvil
+        if: success() || failure()
+        run: |
+          mkdir -p outputs/qa
+          for route in home personalizador; do
+            path="$route"
+            if [ "$route" = home ]; then path=""; fi
+            "$RUNNER_TEMP/qa/node_modules/.bin/lighthouse" "http://127.0.0.1:4173/$path" --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices --output=json --output-path="outputs/qa/lighthouse-$route.json" --quiet
+            jq -c '{performance:.categories.performance.score, accessibility:.categories.accessibility.score, lcp_ms:.audits["largest-contentful-paint"].numericValue,cls:.audits["cumulative-layout-shift"].numericValue}' "outputs/qa/lighthouse-$route.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revision-navegadores
+          path: outputs/qa/
+          retention-days: 14

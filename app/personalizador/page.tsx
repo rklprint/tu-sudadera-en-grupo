@@ -17,8 +17,8 @@ export default function PersonalizerPage() {
           <span className={s.eyebrow}>De vuestra idea a vuestra prenda</span>
           <h1>Hacedla vuestra.</h1>
           <p>
-            Prueba, guarda y comparte la idea. La maqueta final se revisa
-            contigo antes de producir.
+            Elige una prenda, prueba tu diseño y calcula el precio del grupo.
+            Puedes guardar la idea en este navegador y volver a ella.
           </p>
         </div>
         <Personalizer />

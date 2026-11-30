@@ -26,6 +26,11 @@ const securityHeaders = [
     ].join("; "),
   },
 ];
+const privateHeaders = [
+  { key: "Cache-Control", value: "private, no-store, max-age=0" },
+  { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+];
 const nonProductionHeaders = (process.env.APP_ENV && process.env.APP_ENV !== "production") || process.env.VERCEL_ENV === "preview"
   ? [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" }]
   : [];
@@ -44,12 +49,9 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/(api|admin|pedido|participante|pago|d)/:path*",
-        headers: [
-          { key: "Cache-Control", value: "private, no-store, max-age=0" },
-          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" },
-          { key: "Referrer-Policy", value: "no-referrer" },
-        ],
+        headers: privateHeaders,
       },
+      { source: "/presupuesto/recibido", headers: privateHeaders },
     ];
   },
   async redirects() {

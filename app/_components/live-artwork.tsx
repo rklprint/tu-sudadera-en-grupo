@@ -1,4 +1,5 @@
 import { layoutNames, shapePath } from "@/lib/name-layout";
+import { FittedPrintText } from "./fitted-print-text";
 export function LiveArtwork({
   style,
   name,
@@ -18,21 +19,9 @@ export function LiveArtwork({
       viewBox="0 0 380 430"
       role="img"
       aria-label={`${name || "Nombre"} · ${style === "x" ? "X" : style === "number27" ? "27" : "10"} · ${year}. ${layout.names.length} nombres${layout.needsProof ? ", revisar en maqueta" : ""}`}
-      style={{ width: "100%", height: "100%", overflow: "visible" }}
+      style={{ width: "100%", height: "100%" }}
     >
-      <text
-        x="190"
-        y="32"
-        fill={color}
-        textAnchor="middle"
-        fontFamily="Arial, sans-serif"
-        fontWeight="800"
-        fontSize="30"
-        textLength={name.length > 13 ? 360 : undefined}
-        lengthAdjust="spacingAndGlyphs"
-      >
-        {name || "NOMBRE"}
-      </text>
+      <FittedPrintText text={name || "NOMBRE"} x={190} y={21} fontSize={30} maxWidth={360} fill={color} />
       <g transform="translate(10 50)" fill={color}>
         <path
           d={shapePath(style)}
@@ -55,17 +44,7 @@ export function LiveArtwork({
           </text>
         ))}
       </g>
-      <text
-        x="190"
-        y="415"
-        textAnchor="middle"
-        fontFamily="Arial, sans-serif"
-        fontSize="32"
-        fontWeight="800"
-        fill={color}
-      >
-        {year}
-      </text>
+      <FittedPrintText text={year} x={190} y={404} fontSize={32} maxWidth={360} fill={color} />
     </svg>
   );
 }

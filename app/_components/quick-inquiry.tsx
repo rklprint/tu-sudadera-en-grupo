@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { trackProductEvent } from "@/lib/analytics";
 import { inquiryWhatsappUrl, type WhatsAppConfiguration } from "@/lib/contact";
 
 /** A message preparer, not a submitted quote. No contact details or files are collected. */
@@ -24,7 +23,7 @@ export function QuickInquiry({ configuration, initialGroup }: { configuration?: 
       <label><span>Fecha del evento (opcional)</span><input type="date" value={date} onChange={event => setDate(event.target.value)} /></label>
     </div>
     {configuration && <p className="inquiry-context">El mensaje incluye el diseño y el color que has elegido. Si cambias de prenda, lo indicaremos como una nueva consulta.</p>}
-    <a className="primary-flow-action" href={messageUrl} target="_blank" rel="noopener noreferrer" onClick={() => void trackProductEvent("contact_whatsapp_clicked", { source: "quick_inquiry" })}>Continuar en WhatsApp <span aria-hidden="true">↗</span></a>
+    <a className="primary-flow-action" href={messageUrl} target="_blank" rel="noopener noreferrer" data-contact-source="quick_inquiry">Continuar en WhatsApp <span aria-hidden="true">↗</span></a>
     <p className="inquiry-notice">Se abrirá un mensaje editable. Tu consulta solo se envía cuando pulses Enviar en WhatsApp.</p>
   </section>;
 }

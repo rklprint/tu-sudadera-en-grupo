@@ -13,6 +13,10 @@ import {
   rejectCrossOriginMutation,
   secureJson,
 } from "@/lib/request-security";
+export function GET() {
+  return secureJson({ available: sharingEnabled() });
+}
+
 export async function POST(request: Request) {
   const origin = rejectCrossOriginMutation(request);
   if (origin) return origin;

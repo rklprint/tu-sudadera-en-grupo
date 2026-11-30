@@ -81,6 +81,42 @@ function spansAt(polygons: Point[][], y: number) {
     return out;
   }, []);
 }
+
+function printableSlots(polygons: Point[][], fontSize: number) {
+  const slots: Omit<NameLine, "text">[] = [];
+  for (let y = fontSize + 4; y < 316; y += fontSize * 1.5) {
+    const top = spansAt(polygons, y - fontSize);
+    const bottom = spansAt(polygons, y + 2);
+    for (const a of top) {
+      for (const b of bottom) {
+        const left = Math.max(a[0], b[0]) + 4;
+        const width = Math.min(a[1], b[1]) - left - 4;
+        if (width > 0) slots.push({ x: left + width / 2, width, y });
+      }
+    }
+  }
+  return slots;
+}
+
+function evenlySpacedNames(names: string[], slots: Omit<NameLine, "text">[], fontSize: number) {
+  if (names.length > slots.length) return;
+  const lines: NameLine[] = [];
+  let first = 0;
+  for (const [i, name] of names.entries()) {
+    const target = (i + 0.5) * slots.length / names.length - 0.5;
+    const last = slots.length - (names.length - i);
+    const width = [...name].length * fontSize * 0.63;
+    let best = -1;
+    for (let j = first; j <= last; j++) {
+      if (slots[j].width >= width && (best < 0 || Math.abs(j - target) < Math.abs(best - target))) best = j;
+    }
+    if (best < 0) return;
+    lines.push({ text: name, ...slots[best] });
+    first = best + 1;
+  }
+  return lines;
+}
+
 export function layoutNames(
   style: string,
   input: string,
@@ -99,29 +135,21 @@ export function layoutNames(
     return { lines: [], fontSize: 12, needsProof: false, names };
   // Keep each name intact and fully within the shape at both its top and bottom edge.
   for (let fontSize = 16; fontSize >= 5; fontSize--) {
+    const slots = printableSlots(polygons, fontSize);
+    const spaced = evenlySpacedNames(names, slots, fontSize);
+    if (spaced) return { lines: spaced, fontSize, needsProof: fontSize < 8, names };
     const lines: NameLine[] = [];
     let index = 0;
-    for (
-      let y = fontSize + 4;
-      y < 316 && index < names.length;
-      y += fontSize * 1.5
-    ) {
-      const top = spansAt(polygons, y - fontSize),
-        bottom = spansAt(polygons, y + 2);
-      for (const a of top)
-        for (const b of bottom) {
-          const left = Math.max(a[0], b[0]) + 4,
-            width = Math.min(a[1], b[1]) - left - 4;
-          if (width <= 0 || index >= names.length) continue;
-          let line = "";
-          while (index < names.length) {
-            const next = line ? `${line} · ${names[index]}` : names[index];
-            if ([...next].length * fontSize * 0.63 > width) break;
-            line = next;
-            index++;
-          }
-          if (line) lines.push({ text: line, x: left + width / 2, y, width });
-        }
+    for (const slot of slots) {
+      if (index === names.length) break;
+      let line = "";
+      while (index < names.length) {
+        const next = line ? `${line} · ${names[index]}` : names[index];
+        if ([...next].length * fontSize * 0.63 > slot.width) break;
+        line = next;
+        index++;
+      }
+      if (line) lines.push({ text: line, ...slot });
     }
     if (index === names.length)
       return { lines, fontSize, needsProof: fontSize < 8, names };

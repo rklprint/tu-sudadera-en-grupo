@@ -1,6 +1,5 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_CATALOG, type CatalogProduct } from "@/lib/catalog";
@@ -17,6 +16,7 @@ import {
   type DesignDraft,
 } from "@/lib/design-draft";
 import { pricingForSelection } from "@/lib/commercial";
+import { hoodieMockupSwatch } from "@/lib/hoodie-mockups";
 import { layoutNames, supportsLiveDesign } from "@/lib/name-layout";
 import { prepareLogo } from "@/lib/client-logo";
 import { extraPrice, DEFAULT_EXTRAS } from "@/lib/customization-catalog";
@@ -25,6 +25,7 @@ import { trackProductEvent } from "@/lib/analytics";
 import { ProductPreview } from "../_components/product-preview";
 import { SizeGuide } from "../_components/size-guide";
 import s from "../_components/launch.module.css";
+import editor from "./personalizer.module.css";
 
 const STEPS = [
   "Prenda y color",
@@ -33,9 +34,20 @@ const STEPS = [
   "Cantidad",
   "Resumen",
 ];
+const COMPACT_STEPS = ["Prenda", "Espalda", "Pecho", "Cantidad", "Resumen"];
 const INKS = PRINT_INKS;
 const euros = (cents: number) =>
   (cents / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" });
+
+function luminance(hex: string) {
+  if (!/^#[a-f\d]{6}$/i.test(hex)) return null;
+  const linear = [1, 3, 5].map((offset) => {
+    const c = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+}
+
 export function Personalizer() {
   const router = useRouter();
   const [draft, setDraft] = useState<DesignDraft>({ ...DEFAULT_DRAFT });
@@ -44,6 +56,7 @@ export function Personalizer() {
   const [saved, setSaved] = useState<DesignDraft | null>(null);
   const [step, setStep] = useState(0);
   const [side, setSide] = useState<"front" | "back">("back");
+  const [zoomed, setZoomed] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [share, setShare] = useState<{
@@ -53,10 +66,21 @@ export function Personalizer() {
     expiresAt: number;
   } | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [sharingAvailable, setSharingAvailable] = useState(false);
   const [consent, setConsent] = useState(false);
   const [catalogNotice, setCatalogNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const logoRequest = useRef(0);
+  useEffect(() => {
+    if (step !== STEPS.length - 1) return;
+    const controller = new AbortController();
+    fetch("/api/disenos-compartidos", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => response.ok && (await response.json()).available === true)
+      .then((available) => { if (!controller.signal.aborted) setSharingAvailable(available); })
+      .catch(() => { if (!controller.signal.aborted) setSharingAvailable(false); });
+    return () => controller.abort();
+  }, [step]);
   useEffect(() => {
     let active = true;
     queueMicrotask(() => {
@@ -111,6 +135,11 @@ export function Personalizer() {
   }, []);
   const product = productForDraft(draft, catalog);
   const color = product?.colors.find((c) => c.name === draft.color);
+  const fabricLight = color && luminance(hoodieMockupSwatch(color.frontImage, color.value));
+  const inkLight = luminance(draft.printColor);
+  const lowContrast = fabricLight != null && inkLight != null &&
+    (Math.max(fabricLight, inkLight) + 0.05) / (Math.min(fabricLight, inkLight) + 0.05) < 2.5;
+  const inkName = INKS.find((ink) => ink.hex === draft.printColor.toLowerCase())?.name || draft.printColor;
   const designs =
     product?.designs?.filter(
       (d) => d.active && d.products.includes(product.slug),
@@ -162,6 +191,10 @@ export function Personalizer() {
         });
     });
     void trackProductEvent("personalizador_step", { step: index + 1 });
+  }
+  function zoom() {
+    setZoomed(true);
+    dialog.current?.showModal();
   }
   function save() {
     try {
@@ -249,6 +282,12 @@ export function Personalizer() {
       setError("No se pudo desactivar el enlace. Vuelve a intentarlo.");
     }
   }
+  const sideControls = (
+    <div className={s.toggle} role="group" aria-label="Vista de la prenda">
+      <button aria-pressed={side === "front"} onClick={() => setSide("front")}>Delante</button>
+      <button aria-pressed={side === "back"} onClick={() => setSide("back")}>Espalda</button>
+    </div>
+  );
   const preview =
     product && color ? (
       <ProductPreview
@@ -291,6 +330,7 @@ export function Personalizer() {
           <button
             className={s.quiet}
             onClick={() => {
+              logoRequest.current++;
               setDraft(saved);
               setMessage("Borrador recuperado.");
             }}
@@ -302,16 +342,18 @@ export function Personalizer() {
           </button>
         </div>
       )}
-      <ol className={s.steps} aria-label="Pasos del personalizador">
+      <ol className={`${s.steps} ${editor.stepList}`} aria-label="Pasos del personalizador">
         {STEPS.map((label, i) => (
           <li key={label}>
             <button
               className={s.step}
+              aria-label={`${i + 1}. ${label}`}
               aria-current={step === i ? "step" : undefined}
               onClick={() => go(i)}
             >
               <b>{i + 1}</b>
-              {label}
+              <span className={editor.fullStep}>{label}</span>
+              <span className={editor.compactStep} aria-hidden="true">{COMPACT_STEPS[i]}</span>
             </button>
           </li>
         ))}
@@ -319,23 +361,11 @@ export function Personalizer() {
       <div className={s.config}>
         <aside className={s.preview} aria-label="Vista de la prenda">
           <div className={s.previewTop}>
-            <div className={s.toggle}>
-              <button
-                aria-pressed={side === "front"}
-                onClick={() => setSide("front")}
-              >
-                Delante
-              </button>
-              <button
-                aria-pressed={side === "back"}
-                onClick={() => setSide("back")}
-              >
-                Espalda
-              </button>
-            </div>
+            {sideControls}
             <button
               className={s.quiet}
-              onClick={() => dialog.current?.showModal()}
+              onClick={zoom}
+              aria-haspopup="dialog"
             >
               Ampliar ↗
             </button>
@@ -349,11 +379,16 @@ export function Personalizer() {
           </p>
         </aside>
         <section className={s.panel} aria-label={STEPS[step]}>
-          <div>
-            <span className={s.eyebrow}>Paso {step + 1} de 5</span>
-            <h2 ref={heading} tabIndex={-1}>
-              {STEPS[step]}
-            </h2>
+          <div className={editor.stepHeading}>
+            <div>
+              <span className={s.eyebrow}>Paso {step + 1} de 5</span>
+              <h2 ref={heading} tabIndex={-1}>
+                {STEPS[step]}
+              </h2>
+            </div>
+            <button className={editor.mobileZoom} aria-haspopup="dialog" onClick={zoom}>
+              Ver prenda
+            </button>
           </div>
           {error && (
             <p className={s.error} role="alert">
@@ -400,7 +435,7 @@ export function Personalizer() {
                       });
                     }}
                   >
-                    <span style={{ background: c.value }} />
+                    <span style={{ background: hoodieMockupSwatch(c.frontImage, c.value) }} />
                   </button>
                 ))}
               </div>
@@ -483,10 +518,14 @@ export function Personalizer() {
                       }
                     />
                     <small>
-                      Un nombre por línea. Es opcional para la consulta; no
-                      necesitas recopilarlos todos ahora.
+                      Un nombre por línea. Puedes completar el listado más adelante.
                     </small>
                   </label>
+                  {namesLayout.names.length > 0 && (
+                    <small className={s.muted}>
+                      {namesLayout.names.length} {namesLayout.names.length === 1 ? "nombre en el listado" : "nombres en el listado"}
+                    </small>
+                  )}
                   {namesLayout.needsProof && (
                     <p className={s.notice}>
                       El listado necesita ajuste en la maqueta para leerse bien.
@@ -511,8 +550,8 @@ export function Personalizer() {
                   adaptaciones en la consulta y las prepararemos en la maqueta.
                 </p>
               )}
-              <h3>Color del estampado</h3>
-              <div className={s.colors}>
+              <h3>Color del estampado · {inkName}</h3>
+              <div className={s.colors} role="group" aria-label="Color del estampado">
                 {INKS.map((ink) => (
                   <button
                     className={s.color}
@@ -526,9 +565,15 @@ export function Personalizer() {
                   </button>
                 ))}
               </div>
-              <Link href="/presupuesto">
+              {lowContrast && (live || design?.preview?.recolorable) && (
+                <p className={s.notice} role="status">
+                  {inkName} tiene poco contraste sobre {draft.color.toLocaleLowerCase("es")}.
+                  {" "}Prueba otra tinta para que el diseño se lea mejor.
+                </p>
+              )}
+              <button className={editor.help} onClick={consult}>
                 Tengo un diseño propio o necesito ayuda ↗
-              </Link>
+              </button>
             </>
           )}
           {step === 2 && (
@@ -570,24 +615,28 @@ export function Personalizer() {
                 ))}
               </div>
               {draft.frontType === "logo" ? (
-                <label className={s.field}>
-                  Logo del pecho
+                <div className={s.field}>
+                  <label htmlFor="chest-logo">Logo del pecho</label>
                   <input
+                    id="chest-logo"
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
+                      const request = ++logoRequest.current;
+                      e.target.value = "";
                       try {
-                        update({ frontLogo: await prepareLogo(file) });
+                        const frontLogo = await prepareLogo(file);
+                        if (logoRequest.current === request) update({ frontLogo });
                       } catch (err) {
+                        if (logoRequest.current !== request) return;
                         setError(
                           err instanceof Error
                             ? err.message
                             : "Imagen no válida.",
                         );
                       }
-                      e.target.value = "";
                     }}
                   />
                   <small>
@@ -598,12 +647,15 @@ export function Personalizer() {
                     <button
                       className={s.quiet}
                       type="button"
-                      onClick={() => update({ frontLogo: "" })}
+                      onClick={() => {
+                        logoRequest.current++;
+                        update({ frontLogo: "" });
+                      }}
                     >
                       Quitar logo
                     </button>
                   )}
-                </label>
+                </div>
               ) : (
                 <label className={s.field}>
                   {draft.frontType === "coordinates"
@@ -813,6 +865,11 @@ export function Personalizer() {
                   ["Prenda", product?.name || draft.productSlug],
                   ["Color", draft.color],
                   ["Espalda", design?.name || "Por definir"],
+                  ["Estampado", inkName],
+                  ...(live ? [
+                    ["Nombre y promoción", [draft.name, draft.year].filter(Boolean).join(" · ") || "Por definir"],
+                    ...(namesLayout.names.length ? [["Listado", `${namesLayout.names.length} nombres`]] : []),
+                  ] : []),
                   [
                     "Pecho",
                     draft.frontType === "logo"
@@ -863,7 +920,7 @@ export function Personalizer() {
                   Guardar en este navegador
                 </button>
               </div>
-              <details>
+              {(sharingAvailable || share) && <details>
                 <summary>Compartir con el grupo</summary>
                 <div className={s.shareActions} style={{ marginTop: 16 }}>
                   <p className={s.muted}>
@@ -907,7 +964,7 @@ export function Personalizer() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() =>
-                          void trackProductEvent("contact_whatsapp_clicked", {
+                          void trackProductEvent("design_share_whatsapp_clicked", {
                             source: "shared_design",
                           })
                         }
@@ -940,7 +997,7 @@ export function Personalizer() {
                     </>
                   )}
                 </div>
-              </details>
+              </details>}
             </>
           )}
           <div className={s.panelNav}>
@@ -960,18 +1017,22 @@ export function Personalizer() {
         </section>
       </div>
       <dialog
-        className={s.dialog}
+        className={`${s.dialog} ${editor.zoomDialog}`}
         ref={dialog}
+        onClose={() => setZoomed(false)}
         aria-label="Vista ampliada de la prenda"
       >
-        <button
-          className={s.secondary}
-          autoFocus
-          onClick={() => dialog.current?.close()}
-        >
-          Cerrar ✕
-        </button>
-        <div className={s.previewImage}>{preview}</div>
+        <div className={editor.zoomBar}>
+          {sideControls}
+          <button
+            className={s.secondary}
+            autoFocus
+            onClick={() => dialog.current?.close()}
+          >
+            Cerrar ✕
+          </button>
+        </div>
+        {zoomed && <div className={`${s.previewImage} ${editor.zoomCanvas}`}>{preview}</div>}
       </dialog>
     </>
   );

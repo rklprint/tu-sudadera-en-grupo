@@ -46,6 +46,16 @@ test('names are preserved without cutting the list when space runs out',()=>{
   }
   const long=layoutNames('x','Un nombre extraordinariamente largo que no debe perderse');assert.equal(long.names.length,1);
 });
+
+test('a small group is distributed across the height of each live design', () => {
+  for (const style of ['x', 'number27', 'number10']) {
+    const { lines, fontSize } = layoutNames(style, 'Ana\nLuis\nEva');
+    assert.deepEqual(lines.map(line => line.text), ['Ana', 'Luis', 'Eva']);
+    assert.equal(fontSize, 16);
+    assert.ok(lines[0].y < 110);
+    assert.ok(lines[2].y > 210);
+  }
+});
 test('a consultation needs one valid contact but neither a design nor quantity',()=>{
   const base={name:'Ana',email:'ana@example.invalid',privacyAccepted:true,requestKey:crypto.randomUUID(),quantity:null};
   const c=parseConsultation(base);assert.equal(c.design,null);assert.equal(c.quantity,null);assert.equal(c.phone,'');

@@ -7,6 +7,7 @@ import {
   draftFromQuery,
   draftSummary,
   productForDraft,
+  PRINT_INKS,
   readDraft,
   type DesignDraft,
 } from "@/lib/design-draft";
@@ -116,14 +117,34 @@ export default function ConsultationPage() {
       setBusy(false);
     }
   }
+  const product = design && productForDraft(design);
   const wa = inquiryWhatsappUrl({
-    product: design
-      ? productForDraft(design)?.name || "Por decidir"
-      : "Por decidir",
+    product: product?.name || "Por decidir",
     quantity,
     group,
     date,
+    configuration: design && product ? {
+      product: product.name,
+      model: product.model,
+      quantity: design.quantity ?? 0,
+      color: product.colors.find((entry) => entry.name === design.color)?.name || "Por confirmar",
+      design: product.designs?.find((entry) => entry.id === design.designStyle)?.name || "Por definir",
+      printColor: PRINT_INKS.find((ink) => ink.hex === design.printColor.toLowerCase())?.name || design.printColor,
+      front: ({ name: "Nombre", coordinates: "Coordenadas", logo: "Logo" })[design.frontType]
+        + (design.frontTechnique === "embroidery" ? " en bordado" : " en DTF"),
+      sleeve: design.sleeveFlag === "none" ? "Sin extra"
+        : ({ spain: "Bandera de España", community: "Bandera autonómica", country: "Bandera de país", custom: "Logo propio" })[design.sleeveFlag]
+          + (design.sleeveTechnique === "embroidery" ? " en bordado" : " en DTF"),
+    } : undefined,
   });
+  const contactOptions = (
+    <div className={s.actions}>
+      <a className={s.button} href={wa} target="_blank" rel="noopener noreferrer" data-contact-source="consultation">
+        Preparar mensaje en WhatsApp ↗
+      </a>
+      <a className={s.secondary} href={`mailto:${CONTACT_EMAIL}`}>Escribir por email</a>
+    </div>
+  );
   return (
     <div className={s.site}>
       <LaunchHeader />
@@ -133,12 +154,12 @@ export default function ConsultationPage() {
           <h1>
             {reference
               ? "Consulta recibida."
-              : "La idea puede empezar a medias."}
+              : "Presupuesto para vuestro grupo"}
           </h1>
           <p>
             {reference
               ? "Hemos guardado tu solicitud. Revisaremos los detalles para preparar una propuesta contigo."
-              : "Solo necesitamos tu nombre y una forma de responderte. El diseño, la cantidad y la fecha pueden quedar por confirmar."}
+              : "Cuéntanos qué prenda os gusta y cuántos sois. Si todavía estáis decidiendo el diseño o la cantidad, también podemos orientaros."}
           </p>
         </div>
         {reference ? (
@@ -157,6 +178,7 @@ export default function ConsultationPage() {
                 Volver al inicio
               </Link>
               <a
+                data-contact-source="presupuesto_recibido"
                 href={`https://wa.me/34641228861?text=${encodeURIComponent(`Hola, quiero comentar mi consulta ${reference}.`)}`}
                 className={s.secondary}
                 target="_blank"
@@ -168,7 +190,7 @@ export default function ConsultationPage() {
           </section>
         ) : (
           <div className={s.formLayout}>
-            <form ref={form} onSubmit={submit} aria-busy={busy}>
+            {ready?.available ? <form ref={form} onSubmit={submit} aria-busy={busy}>
               <div className={s.twoCol}>
                 <label className={s.field}>
                   Tu nombre *
@@ -287,14 +309,7 @@ export default function ConsultationPage() {
                   {error}
                 </p>
               )}
-              {ready === null ? (
-                <p role="status">Comprobando la recepción de consultas…</p>
-              ) : !ready.available ? (
-                <p className={s.notice}>
-                  El formulario todavía no está conectado para recibir consultas
-                  en esta versión. Puedes escribirnos por WhatsApp o email.
-                </p>
-              ) : design?.frontLogo && !ready.uploadsAvailable ? (
+              {design?.frontLogo && !ready.uploadsAvailable ? (
                 <p className={s.notice}>
                   La recepción de logos aún no está disponible.{" "}
                   <button
@@ -323,7 +338,29 @@ export default function ConsultationPage() {
                 Solo mostraremos la confirmación cuando la solicitud quede
                 registrada.
               </small>
-            </form>
+            </form> : (
+              <section className={s.manualInquiry} aria-label="Consultar con el equipo">
+                <h2>Habla con el equipo</h2>
+                <p>{design
+                  ? "El mensaje incluye la prenda, el color y los acabados que has elegido. Puedes revisarlo en WhatsApp antes de enviarlo."
+                  : "Puedes escribirnos por WhatsApp o por email. En WhatsApp te dejamos un mensaje preparado para que lo revises y añadas tu idea."}</p>
+                {contactOptions}
+                <details>
+                  <summary>Añadir detalles al mensaje</summary>
+                  <label className={s.field}>Nombre del grupo
+                    <input maxLength={120} value={group} onChange={(e) => setGroup(e.target.value)} autoComplete="organization" />
+                  </label>
+                  <div className={s.twoCol}>
+                    <label className={s.field}>Cantidad aproximada
+                      <input type="number" min={1} max={10000} inputMode="numeric" placeholder="Por confirmar" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+                    </label>
+                    <label className={s.field}>Fecha del evento
+                      <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                    </label>
+                  </div>
+                </details>
+              </section>
+            )}
             <aside className={s.aside}>
               <h2 style={{ fontSize: 28 }}>Tu punto de partida</h2>
               {design ? (
@@ -360,8 +397,9 @@ export default function ConsultationPage() {
                   </div>
                   {design.frontLogo && (
                     <p className={s.muted}>
-                      Tu logo se adjuntará al registrar la consulta. No se envía
-                      al abrir WhatsApp.
+                      {ready?.available && ready.uploadsAvailable
+                        ? "El formulario adjunta tu logo. Si usas WhatsApp, adjúntalo en la conversación."
+                        : "Adjunta el logo en la conversación si quieres que el equipo lo revise."}
                     </p>
                   )}
                 </>
@@ -373,24 +411,7 @@ export default function ConsultationPage() {
               )}
               <p className={s.muted}>{BRAND.approval}</p>
               <p className={s.muted}>{BRAND.delivery}</p>
-              <a
-                className={s.secondary}
-                href={wa}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  void trackProductEvent("contact_whatsapp_clicked", {
-                    source: "consultation",
-                  })
-                }
-              >
-                Preparar mensaje en WhatsApp ↗
-              </a>
-              <small>
-                Revisa y envía el mensaje allí. Abrir WhatsApp no registra ni
-                envía esta consulta.
-              </small>
-              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+              {ready?.available && contactOptions}
             </aside>
           </div>
         )}
