@@ -1,4 +1,4 @@
-import { GarmentLookbook } from "./_components/garment-lookbook";
+import { GarmentLookbook, InspirationSpread } from "./_components/garment-lookbook";
 import { SiteIdentity } from "./_components/site-identity";
 import { homepageMetadata } from "@/lib/site";
 import Link from "next/link";
@@ -60,7 +60,7 @@ export default async function Home() {
               cuesta cada prenda según el tamaño del grupo.
             </p>
           </div>
-          <div className={s.productGrid}>
+          <div className={s.productGrid} data-scroll-reveal>
             {activeProducts.map((p) => <GarmentCard key={p.slug} product={p} />)}
             {!activeProducts.length && <Link prefetch={false} href="/presupuesto">Consultar modelos disponibles ↗</Link>}
           </div>
@@ -86,6 +86,7 @@ export default async function Home() {
                 Ver diseños ↗
               </Link>
             </div>
+            {featured && <InspirationSpread product={featured} />}
             <DesignGallery products={activeProducts} limit={3} />
             <p className={s.muted} style={{ marginTop: 24 }}>
               Podéis probar una plantilla con vuestros nombres y año, o enviarnos
@@ -96,7 +97,7 @@ export default async function Home() {
         <section id="como-funciona" className={`${s.section} ${s.wrap}`}>
           <span className={s.eyebrow}>Del primer boceto al grupo</span>
           <h2>Lo organizamos contigo.</h2>
-          <div className={s.process}>
+          <div className={s.process} data-scroll-reveal>
             <article>
               <b>01</b>
               <h3>Elegid y probad</h3>

@@ -1,6 +1,6 @@
 # Lanzamiento · consultas y WhatsApp
 
-Actualizado el 09/12/2026. El objetivo acordado es el 22/12, condicionado a las comprobaciones pendientes. Este documento sustituye el alcance anterior de registro y pagos individuales para el primer lanzamiento.
+Actualizado el 10/12/2026. La fecha objetivo para publicar el formulario y WhatsApp en el dominio de la marca es el 28 de diciembre, tras la revisión de la Preview y las pruebas de recepción en el entorno privado.
 
 ## Implementado
 
@@ -42,9 +42,10 @@ Actualizado el 09/12/2026. El objetivo acordado es el 22/12, condicionado a las 
 
 ## Calendario operativo
 
-1. Semana 1: revisión visual de esta Preview y conexión del staging con datos sintéticos.
-2. Semana 2: pruebas de contacto, correo, seguridad administrativa, recuperación y dispositivos reales.
-3. Semana 3: revisión comercial/legal, DNS, SEO y validación final de la maqueta.
-4. 22/12: decisión de publicar solo con todos los bloqueantes cerrados. Si no, mantener Preview y contacto manual.
+1. **10–15 de diciembre.** Revisar la Preview en móvil y escritorio. Desde el selector, seguir un pedido de 31 camisetas a 9,50 € por unidad, cambiar el color, revisar ambas caras y comprobar los 294,50 € con IVA antes de extras.
+2. **16–21 de diciembre.** Incorporar los datos fiscales del titular y conectar el entorno privado de Cloudflare, el dominio y el remitente autorizado. Aplicar las migraciones a D1 y enlazar R2, Turnstile, Access y Resend según [la guía de despliegue de consultas](./LAUNCH-IMPLEMENTATION.md#despliegue-cloudflare).
+3. **Antes del 28 de diciembre.** Enviar una consulta de prueba con un logo y un destinatario de prueba autorizado. Comprobar la referencia tras dos pulsaciones, el registro y el logo en la bandeja privada, el reintento del aviso y la alternativa de WhatsApp cuando falla el envío. Revisar la navegación en iPhone y Android. Anotar los resultados y el destino DNS anterior.
+4. **28 de diciembre.** Tras la revisión del titular y las pruebas remotas satisfactorias, conectar el dominio, verificar HTTPS, el formulario y WhatsApp, y comprobar la canónica, robots y sitemap en producción. Conservar el destino DNS anterior para poder restaurarlo.
+5. **29–30 de diciembre.** Comprobar las primeras entregas de correo y Search Console. Si el día 28 siguen pendientes pruebas de recepción, usar estos días para completarlas antes de publicar.
 
 Fuera del primer lanzamiento: cobros Redsys/Bizum, participantes, exportación de producción, CRM nuevo y publicaciones en Instagram. El código histórico permanece detrás de ENABLE_GROUP_ORDERS=false.

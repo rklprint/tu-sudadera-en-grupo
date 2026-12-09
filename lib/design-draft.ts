@@ -1,3 +1,4 @@
+import { inquiryWhatsappUrl } from "./contact";
 import { DEFAULT_CATALOG, type CatalogProduct } from "./catalog";
 import {
   normalizePersonalizerSelection,
@@ -205,6 +206,7 @@ export function draftFromQuery(query: URLSearchParams): DesignDraft {
       year: old.designFields?.year || DEFAULT_DRAFT.year,
       names: old.designFields?.names || "",
       frontType: old.frontType,
+      frontTexts: undefined,
       frontText: query.get("frontText") ?? DEFAULT_DRAFT.frontText,
       frontTechnique: old.frontTechnique,
       sleeveFlag: old.sleeveFlag,
@@ -238,4 +240,27 @@ export function saveDraft(draft: DesignDraft) {
 }
 export function draftSummary(d: DesignDraft, product?: CatalogProduct) {
   return `${product?.name || "Prenda"} · ${d.color} · ${d.quantity ?? "cantidad por confirmar"}${d.quantity ? " unidades" : ""} · espalda: ${product?.designs?.find((x) => x.id === d.designStyle)?.name || d.designStyle} · pecho: ${d.frontType === "logo" ? "logo" : d.frontType === "name" ? "nombre" : "coordenadas"}${d.sleeveFlag !== "none" ? " · con personalización en manga" : ""}`;
+}
+
+export function draftInquiryLink(design: DesignDraft | null, product: CatalogProduct | null | undefined,
+  quantity: string, group = "", date = "") {
+  return inquiryWhatsappUrl({
+    product: product?.name || "Por decidir",
+    quantity,
+    group,
+    date,
+    configuration: design && product ? {
+      product: product.name,
+      model: product.model,
+      quantity: design.quantity ?? 0,
+      color: product.colors.find((entry) => entry.name === design.color)?.name || "Por confirmar",
+      design: product.designs?.find((entry) => entry.id === design.designStyle)?.name || "Por definir",
+      printColor: PRINT_INKS.find((ink) => ink.hex === design.printColor.toLowerCase())?.name || design.printColor,
+      front: ({ name: "Nombre", coordinates: "Coordenadas", logo: "Logo" })[design.frontType]
+        + (design.frontTechnique === "embroidery" ? " en bordado" : " en DTF"),
+      sleeve: design.sleeveFlag === "none" ? "Sin extra"
+        : ({ spain: "Bandera de España", community: "Bandera autonómica", country: "Bandera de país", custom: "Logo propio" })[design.sleeveFlag]
+          + (design.sleeveTechnique === "embroidery" ? " en bordado" : " en DTF"),
+    } : undefined,
+  });
 }

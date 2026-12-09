@@ -9,6 +9,7 @@ import {
   DRAFT_KEY,
   draftFromQuery,
   draftSummary,
+  draftInquiryLink,
   productForDraft,
   saveDraft,
   selectionForDraft,
@@ -18,6 +19,7 @@ import {
 import { pricingForSelection } from "@/lib/commercial";
 import { hoodieMockupSwatch, isDefinitiveHoodieMockup } from "@/lib/hoodie-mockups";
 import { layoutNames, supportsLiveDesign } from "@/lib/name-layout";
+import { storefrontPhoto } from "@/lib/storefront-photo";
 import { prepareLogo } from "@/lib/client-logo";
 import { canPreviewDesign, extraPrice, DEFAULT_EXTRAS } from "@/lib/customization-catalog";
 import { BRAND } from "@/lib/brand";
@@ -56,6 +58,7 @@ export function Personalizer() {
     useState<readonly CatalogProduct[]>(DEFAULT_CATALOG);
   const [saved, setSaved] = useState<DesignDraft | null>(null);
   const [step, setStep] = useState(0);
+  const [returnStep, setReturnStep] = useState<number | null>(null);
   const [side, setSide] = useState<"front" | "back">("back");
   const [zoomed, setZoomed] = useState(false);
   const [showDetail, setShowDetail] = useState(true);
@@ -74,7 +77,18 @@ export function Personalizer() {
   const dialog = useRef<HTMLDialogElement>(null);
   const zoomOpener = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const workspace = useRef<HTMLDivElement>(null);
   const logoRequest = useRef(0);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    function resize() {
+      workspace.current?.toggleAttribute("data-keyboard", viewport!.height < window.innerHeight * 0.76);
+    }
+    resize();
+    viewport.addEventListener("resize", resize);
+    return () => viewport.removeEventListener("resize", resize);
+  }, []);
   useEffect(() => {
     if (step !== STEPS.length - 1) return;
     const controller = new AbortController();
@@ -182,6 +196,8 @@ export function Personalizer() {
   }
   function update(patch: Partial<DesignDraft>) {
     setDraft((current) => ({ ...current, ...patch }));
+    if (step === 1) setSide("back");
+    if (step === 2) setSide("front");
     setMessage("");
     setError("");
   }
@@ -189,7 +205,8 @@ export function Personalizer() {
     update({ productSlug: p.slug });
     void trackProductEvent("producto_selected", { product_slug: p.slug });
   }
-  function go(index: number) {
+  function go(index: number, returnTo: number | null = null) {
+    setReturnStep(returnTo);
     setStep(index);
     if (index === 1) setSide("back");
     if (index === 2) setSide("front");
@@ -201,10 +218,7 @@ export function Personalizer() {
       if (window.innerWidth <= 900 || bounds.top < 72 || bounds.bottom > window.innerHeight)
         title.scrollIntoView({
           block: "start",
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-            .matches
-            ? "instant"
-            : "smooth",
+          behavior: "instant",
         });
     });
     void trackProductEvent("personalizador_step", { step: index + 1 });
@@ -307,13 +321,13 @@ export function Personalizer() {
       <button aria-pressed={side === "back"} onClick={() => setSide("back")}>Espalda</button>
     </div>
   );
-  const renderPreview = (fullResolution = false) =>
+  const renderPreview = (fullResolution = false, previewSide = side) =>
     product && color ? (
       <ProductPreview
         fullResolution={fullResolution}
         product={product}
         color={color}
-        side={side}
+        side={previewSide}
         design={design}
         summary={draftSummary(draft, product)}
         overlay={{
@@ -382,7 +396,7 @@ export function Personalizer() {
           Ver prenda
         </button>
       </section>
-      <div className={s.config}>
+      <div ref={workspace} className={`${s.config} ${editor.workspace}`}>
         <aside className={`${s.preview} ${editor.garmentPreview}`} aria-label="Vista de la prenda">
           <div className={s.previewTop}>
             {sideControls}
@@ -406,6 +420,15 @@ export function Personalizer() {
               {STEPS[step]}
             </h2>
           </div>
+          {step > 0 && (
+            <div className={editor.previousChoices} role="group" aria-label="Editar elecciones anteriores">
+              {[draft.color, design?.name || "Por definir", draft.frontType === "logo" ? "Logo" : draft.frontText || "Por definir", quantityLabel]
+                .slice(0, step).map((value, index) => (
+                  <button key={index} type="button" onClick={() => go(index, returnStep ?? step)}
+                    aria-label={`Cambiar ${STEPS[index]}: ${value}`}>{value} <span aria-hidden="true">✎</span></button>
+                ))}
+            </div>
+          )}
           {saved && (
             <div className={s.saved}>
               <span>Tienes una idea guardada en este navegador.</span>
@@ -464,7 +487,9 @@ export function Personalizer() {
                       });
                     }}
                   >
-                    <span aria-hidden="true" style={{ background: hoodieMockupSwatch(c.frontImage, c.value) }} />
+                    {c.frontImage
+                      ? <Image unoptimized src={storefrontPhoto(c.frontImage, "front")} width={58} height={58} alt="" />
+                      : <span aria-hidden="true" style={{ background: c.value }} />}
                     {c.name}
                   </button>
                 ))}
@@ -890,6 +915,14 @@ export function Personalizer() {
           )}
           {step === 4 && (
             <>
+              {product && color && <div className={editor.reviewPhotos} role="group" aria-label="Ambas caras de tu diseño">
+                {(["front", "back"] as const).map(view => (
+                  <figure key={view}>
+                    <div className={s.previewImage}>{renderPreview(false, view)}</div>
+                    <figcaption>{view === "front" ? "Delante" : "Espalda"}</figcaption>
+                  </figure>
+                ))}
+              </div>}
               <dl className={s.summary}>
                 {[
                   ["Prenda", product?.name || draft.productSlug],
@@ -943,9 +976,13 @@ export function Personalizer() {
                 disabled={!product || !color || !design}
                 onClick={consult}
               >
-                Consultar esta idea ↗
+                Pedir presupuesto ↗
               </button>
               <div className={s.actions}>
+                {product && color && design && <a className={s.secondary} target="_blank" rel="noopener noreferrer"
+                  href={draftInquiryLink(draft, product, String(draft.quantity ?? ""))} data-contact-source="personalizer">
+                  Preparar WhatsApp ↗
+                </a>}
                 <button className={s.secondary} onClick={save}>
                   Guardar en este navegador
                 </button>
@@ -1039,8 +1076,8 @@ export function Personalizer() {
               ← Anterior
             </button>
             {step < 4 && (
-              <button className={s.button} onClick={() => go(step + 1)}>
-                Continuar →
+              <button className={s.button} onClick={() => go(returnStep ?? step + 1)}>
+                {returnStep === null ? "Continuar →" : "Volver a " + STEPS[returnStep] + " →"}
               </button>
             )}
           </div>

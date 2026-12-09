@@ -4,7 +4,7 @@ import { createPageMetadata } from "@/lib/site";
 export const metadata = createPageMetadata({
   title: "Presupuesto de sudaderas y camisetas para grupos",
   description:
-    "Cuéntanos la idea de vuestro grupo, aunque aún no tengáis diseño ni cantidad. Consulta sudaderas y camisetas personalizadas por WhatsApp.",
+    "Pide presupuesto para las sudaderas o camisetas de vuestro grupo. Comparte el modelo, la cantidad y el diseño, o consulta tu idea por WhatsApp.",
   path: "/presupuesto",
 });
 

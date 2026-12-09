@@ -7,11 +7,11 @@ import {
   draftFromQuery,
   draftSummary,
   productForDraft,
-  PRINT_INKS,
+  draftInquiryLink,
   readDraft,
   type DesignDraft,
 } from "@/lib/design-draft";
-import { CONTACT_EMAIL, inquiryWhatsappUrl } from "@/lib/contact";
+import { CONTACT_EMAIL } from "@/lib/contact";
 import { BRAND } from "@/lib/brand";
 import { trackProductEvent } from "@/lib/analytics";
 import s from "../_components/launch.module.css";
@@ -118,25 +118,7 @@ export default function ConsultationPage() {
     }
   }
   const product = design && productForDraft(design);
-  const wa = inquiryWhatsappUrl({
-    product: product?.name || "Por decidir",
-    quantity,
-    group,
-    date,
-    configuration: design && product ? {
-      product: product.name,
-      model: product.model,
-      quantity: design.quantity ?? 0,
-      color: product.colors.find((entry) => entry.name === design.color)?.name || "Por confirmar",
-      design: product.designs?.find((entry) => entry.id === design.designStyle)?.name || "Por definir",
-      printColor: PRINT_INKS.find((ink) => ink.hex === design.printColor.toLowerCase())?.name || design.printColor,
-      front: ({ name: "Nombre", coordinates: "Coordenadas", logo: "Logo" })[design.frontType]
-        + (design.frontTechnique === "embroidery" ? " en bordado" : " en DTF"),
-      sleeve: design.sleeveFlag === "none" ? "Sin extra"
-        : ({ spain: "Bandera de España", community: "Bandera autonómica", country: "Bandera de país", custom: "Logo propio" })[design.sleeveFlag]
-          + (design.sleeveTechnique === "embroidery" ? " en bordado" : " en DTF"),
-    } : undefined,
-  });
+  const wa = draftInquiryLink(design, product, quantity, group, date);
   const contactOptions = (
     <div className={s.actions}>
       <a className={s.button} href={wa} target="_blank" rel="noopener noreferrer" data-contact-source="consultation">
@@ -305,9 +287,11 @@ export default function ConsultationPage() {
                 utilizaremos esta consulta como suscripción comercial.
               </p>
               {error && (
-                <p className={s.error} role="alert">
-                  {error}
-                </p>
+                <div>
+                  <p className={s.error} role="alert">{error}</p>
+                  <p>Puedes volver a intentarlo o continuar con tu selección por WhatsApp.</p>
+                  {contactOptions}
+                </div>
               )}
               {design?.frontLogo && !ready.uploadsAvailable ? (
                 <p className={s.notice}>
@@ -411,7 +395,7 @@ export default function ConsultationPage() {
               )}
               <p className={s.muted}>{BRAND.approval}</p>
               <p className={s.muted}>{BRAND.delivery}</p>
-              {ready?.available && contactOptions}
+              {ready?.available && !error && contactOptions}
             </aside>
           </div>
         )}

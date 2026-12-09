@@ -138,7 +138,98 @@ async function checkGroupPricing(page, width) {
   await steps.nth(3).click();
   assert.equal(await page.getByRole('spinbutton', { name: 'Cantidad aproximada' }).inputValue(), '31');
   await page.getByText(/294,50\s*€ en total · IVA incluido/).first().waitFor();
+  await steps.nth(1).click();
+  await page.getByRole('button', { name: 'Número 27', exact: true }).click();
+  await page.getByLabel('Nombre sobre el diseño').fill('CLASE');
+  await page.locator('textarea').fill('Ana\nLuis');
+  await page.getByRole('button', { name: /Cambiar Prenda y color/ }).click();
+  await page.getByRole('button', { name: 'Verde botella', exact: true }).click();
+  await page.getByRole('button', { name: /Volver a Espalda/ }).click();
+  assert.equal(await page.locator('textarea').inputValue(), 'Ana\nLuis');
+  assert.equal(await page.getByLabel('Nombre sobre el diseño').inputValue(), 'CLASE');
+  await steps.nth(4).click();
+  const pair = page.getByRole('group', { name: 'Ambas caras de tu diseño' });
+  for (const side of ['Delante', 'Espalda']) {
+    await pair.getByRole('img', { name: new RegExp('Verde botella · ' + side) }).waitFor();
+  }
+  const prepared = new URL(await page.getByRole('link', { name: /Preparar WhatsApp/ }).getAttribute('href')).searchParams.get('text');
+  assert.match(prepared, /Cantidad aproximada: 31/);
+  assert.match(prepared, /Verde botella/);
+  assert.match(prepared, /Número 27/);
+  assert.doesNotMatch(prepared, /Ana|Luis|CLASE/);
+  await page.getByRole('button', { name: /Pedir presupuesto/ }).click();
+  await page.waitForURL('**/presupuesto*');
+  await page.getByText(/Camiseta personalizada · Verde botella · 31 unidades/).first().waitFor();
+  assert.equal(new URL(await page.locator('main a[href*="wa.me"]').getAttribute('href')).searchParams.get('text'), prepared);
   await page.waitForLoadState('networkidle');
+}
+
+async function checkInspiration(page, width) {
+  await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(origin);
+  const story = page.getByRole('region', { name: 'Un diseño por delante y por detrás' });
+  await story.evaluate(el => window.scrollTo({ top: el.offsetTop - 60, behavior: 'instant' }));
+  const controls = story.getByRole('group', { name: 'Cara del ejemplo' });
+  await controls.getByRole('button', { name: 'Delante', pressed: true }).waitFor();
+  await story.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top + innerHeight * .2, behavior: 'instant' }));
+  await controls.getByRole('button', { name: 'Espalda', pressed: true }).waitFor();
+  await controls.getByRole('button', { name: 'Delante' }).click();
+  const link = story.getByRole('link', { name: /Probar este diseño/ });
+  assert.equal(new URL(await link.getAttribute('href'), origin).searchParams.get('side'), 'front');
+  await link.click();
+  const view = page.getByRole('complementary', { name: 'Vista de la prenda' });
+  await view.getByRole('img', { name: /Azul marino · Delante/ }).waitFor();
+  await view.getByRole('button', { name: 'Espalda' }).click();
+  await view.getByRole('img', { name: /Nombre sobre el diseño: PROMO/ }).waitFor();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(origin);
+  await story.getByRole('link', { name: /Probar este diseño · delante/ }).waitFor();
+  assert.equal(await story.getByRole('figure').count(), 2);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
+
+async function checkConsultationRetry(page) {
+  const api = origin + '/api/consultas';
+  const requests = [];
+  // Isolate the browser flow from external services. Live verification belongs on private staging.
+  await page.route('https://challenges.cloudflare.com/turnstile/**', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `window.turnstile = {
+      render(element, options) { this.complete = () => options.callback('browser-fixture'); this.complete(); return 'fixture'; },
+      reset() { queueMicrotask(this.complete); }, remove() {}
+    };`,
+  }));
+  await page.route(api, async route => {
+    if (route.request().method() === 'GET') {
+      return route.fulfill({ json: { available: true, uploadsAvailable: true, siteKey: 'fixture' } });
+    }
+    requests.push(route.request().postDataJSON());
+    return requests.length === 1
+      ? route.fulfill({ status: 503, json: { error: 'Recepción temporalmente interrumpida.' } })
+      : route.fulfill({ json: { received: true, reference: 'TSG-QA-LOCAL' } });
+  });
+  try {
+    await page.goto(origin + '/presupuesto?productSlug=camiseta-personalizada&color=Verde+oliva&quantity=31');
+    await page.getByLabel(/Tu nombre/).fill('Prueba local');
+    await page.locator('input[name=email]').fill('prueba@example.invalid');
+    await page.locator('input[name=privacyAccepted]').check();
+    const submit = page.getByRole('button', { name: 'Enviar consulta' });
+    await submit.click();
+    await page.getByRole('alert').filter({ hasText: 'Recepción temporalmente interrumpida.' }).waitFor();
+    const fallback = page.locator('form a[href*="wa.me"]');
+    const message = new URL(await fallback.getAttribute('href')).searchParams.get('text');
+    assert.match(message, /Verde oliva/);
+    assert.match(message, /Cantidad aproximada: 31/);
+    assert.doesNotMatch(message, /prueba@example.invalid|Prueba local/i);
+    await submit.click();
+    await page.getByText('TSG-QA-LOCAL', { exact: false }).first().waitFor();
+    assert.equal(requests.length, 2);
+    assert.equal(requests[0].requestKey, requests[1].requestKey);
+  } finally {
+    await page.unroute(api);
+    await page.unroute('https://challenges.cloudflare.com/turnstile/**');
+  }
 }
 
 async function checkDesignEntry(page) {
@@ -250,7 +341,7 @@ async function checkConfigurator(page, engine) {
   await steps.nth(3).click();
   await steps.nth(4).click();
   await page.getByRole('button', { name: /Guardar en este navegador/ }).click();
-  await page.getByRole('button', { name: /Consultar esta idea/ }).click();
+  await page.getByRole('button', { name: /Pedir presupuesto/ }).click();
   await page.waitForURL('**/presupuesto*');
   await page.getByText(/Sudadera personalizada · Azul marino/).first().waitFor();
   const whatsapp = page.locator('main a[href*="wa.me"]');
@@ -273,9 +364,13 @@ for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
     });
     page.on('pageerror', error => errors.push(error.message));
     await responsivePages(page, engine);
-    for (const width of [390, 1440]) await checkGroupPricing(page, width);
+    for (const width of [390, 1440]) {
+      await checkInspiration(page, width);
+      await checkGroupPricing(page, width);
+    }
     await checkDesignEntry(page);
     await checkConfigurator(page, engine);
+    await checkConsultationRetry(page);
     assert.ok(dataResponses.some(status => status === 200), engine + ' must load same-origin Next page data');
     assert.deepEqual(errors, [], engine);
     console.log(engine + ': ' + (routes.length * 7) + ' combinaciones de página y ancho, precios, selección desde la galería, 36 fotos, 3 diseños, zoom, logo y consulta.');
