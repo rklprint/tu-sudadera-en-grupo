@@ -15,7 +15,9 @@ export function GarmentLookbook({ product }: { product: CatalogProduct }) {
     ?? product.colors.find((color) => color.frontImage);
   const design = product.designs?.find((item) =>
     item.id === "x" && item.active && item.view === "back" && item.products.includes(product.slug) && canPreviewDesign(item));
-  const mask = design && `url(${JSON.stringify(design.thumbnail || design.file)})`;
+  const maskSource = design?.thumbnail === "/designs/approved/x-thumb.webp"
+    ? "/designs/approved/x-cover.webp" : design?.thumbnail || design?.file;
+  const mask = maskSource && `url(${JSON.stringify(maskSource)})`;
   const example = new URLSearchParams({ printColor: "Azul claro", designFields: JSON.stringify({ name: "PROMO" }) });
   if (!front && !back) return null;
   return (
@@ -25,7 +27,7 @@ export function GarmentLookbook({ product }: { product: CatalogProduct }) {
           aria-label={`Probar ${product.name.toLowerCase()} en ${back.name.toLowerCase()}${design ? " con X y nombres" : ""}`}>
           <div className={c.sheet}>
             <div className={c.canvas}>
-              <Image unoptimized priority src={storefrontPhoto(back.backImage, "back")} alt={`Espalda en ${back.name.toLowerCase()}`} width={1139} height={1381} />
+              <Image unoptimized preload fetchPriority="high" decoding="sync" src={storefrontPhoto(back.backImage, "back")} alt={`Espalda en ${back.name.toLowerCase()}`} width={1139} height={1381} />
               {design && <div className="product-preview-artwork" aria-hidden="true" style={{
                 position: "absolute", left: design.position.x + "%", top: design.position.y + "%",
                 width: design.size.width + "%", height: design.size.height + "%",

@@ -8,7 +8,6 @@ import {
 } from "@/lib/site";
 import "./base.css";
 import { Observability } from "@/app/_components/observability";
-import { AppToaster } from "@/app/_components/app-toaster";
 
 const geistSans = localFont({
   src: "../.vinext/fonts/geist-8ac0455e797f/geist-98bbbccb.woff2",
@@ -20,6 +19,7 @@ const geistSans = localFont({
 const geistMono = localFont({
   src: "../.vinext/fonts/geist-mono-00e989178794/geist-mono-013b2f2f.woff2",
   variable: "--font-geist-mono",
+  preload: false,
   weight: "100 900",
   display: "swap",
 });
@@ -98,7 +98,6 @@ export default function RootLayout({
       >
         <Observability />
         {children}
-        <AppToaster />
       </body>
     </html>
   );
