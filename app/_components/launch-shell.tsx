@@ -10,12 +10,12 @@ import s from "./launch.module.css";
 export function LaunchHeader() {
   const links = (
     <>
-      <Link href="/#prendas">Prendas</Link>
-      <Link href="/#precios">Precios</Link>
-      <Link href="/disenos">Diseños</Link>
-      <Link href="/#como-funciona">Cómo funciona</Link>
-      <Link href="/presupuesto">Presupuesto</Link>
-      <Link className={s.button} href="/personalizador">
+      <Link prefetch={false} href="/#prendas">Prendas</Link>
+      <Link prefetch={false} href="/precios">Precios</Link>
+      <Link prefetch={false} href="/disenos">Diseños</Link>
+      <Link prefetch={false} href="/#como-funciona">Cómo funciona</Link>
+      <Link prefetch={false} href="/presupuesto">Presupuesto</Link>
+      <Link prefetch={false} className={s.button} href="/personalizador">
         Personalizar ↗
       </Link>
     </>
@@ -31,7 +31,7 @@ export function LaunchHeader() {
         <span>Envío conjunto a Península incluido</span>
       </div>
       <header className={`${s.header} ${s.wrap}`}>
-        <Link
+        <Link prefetch={false}
           className={s.brand}
           href="/"
         >
@@ -64,7 +64,7 @@ export function LaunchFooter() {
         <p>Vuestra historia, para llevarla puesta.</p>
       </div>
       <nav aria-label="Contacto y condiciones">
-        <Link href="/#precios">Calcular precio del grupo</Link>
+        <Link prefetch={false} href="/precios">Precios de sudaderas y camisetas</Link>
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>
         <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
@@ -73,9 +73,9 @@ export function LaunchFooter() {
         <a href={BRAND.instagram} target="_blank" rel="noopener noreferrer">
           Instagram ↗
         </a>
-        <Link href="/condiciones">Condiciones y aviso legal</Link>
-        <Link href="/privacidad">Privacidad</Link>
-        <Link href="/cookies">Cookies</Link>
+        <Link prefetch={false} href="/condiciones">Condiciones y aviso legal</Link>
+        <Link prefetch={false} href="/privacidad">Privacidad</Link>
+        <Link prefetch={false} href="/cookies">Cookies</Link>
       </nav>
     </footer>
   );

@@ -1,4 +1,4 @@
-import Image from "next/image";
+/* eslint-disable @next/next/no-img-element -- The catalog supplies optimized storefront photos and thumbnails. */
 import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog";
 import { BRAND } from "@/lib/brand";
@@ -7,6 +7,8 @@ import { hoodieMockupSwatch } from "@/lib/hoodie-mockups";
 import { storefrontPhoto } from "@/lib/storefront-photo";
 import { fromPrice } from "@/lib/public-catalog";
 import { SizeGuide } from "./size-guide";
+import { supportsLiveDesign } from "@/lib/name-layout";
+import gallery from "./design-groups.module.css";
 import s from "./launch.module.css";
 
 const currency = new Intl.NumberFormat("es-ES", {
@@ -34,9 +36,9 @@ export function GarmentCard({ product }: { product: CatalogProduct }) {
   return (
     <article className={s.productCard}>
       {color?.frontImage && (
-        <Link className={s.productPhoto} href={garmentLink(product, color.name)}>
-          <Image unoptimized src={storefrontPhoto(color.frontImage, "front")} alt={`${product.name} en ${color.name.toLowerCase()}`}
-            width={hoodie ? 1139 : 2000} height={hoodie ? 1381 : 2000} sizes="(max-width:640px) 92vw, 540px" />
+        <Link prefetch={false} className={s.productPhoto} href={garmentLink(product, color.name)}>
+          <img loading="lazy" decoding="async" src={storefrontPhoto(color.frontImage, "front")} alt={`${product.name} en ${color.name.toLowerCase()}`}
+            width={hoodie ? 1139 : 2000} height={hoodie ? 1381 : 2000} />
         </Link>
       )}
       <div className={s.productInfo}>
@@ -49,15 +51,15 @@ export function GarmentCard({ product }: { product: CatalogProduct }) {
         </header>
         {product.colors.length > 0 && <div className={s.swatches} aria-label={`Colores de ${product.model}`}>
           {product.colors.map((variant) => (
-            <Link prefetch={false} key={variant.name} href={garmentLink(product, variant.name)}
+            <a key={variant.name} href={garmentLink(product, variant.name)}
               aria-label={`Probar ${item} en ${variant.name.toLowerCase()}`} title={variant.name}>
               <i style={{ backgroundColor: hoodieMockupSwatch(variant.frontImage, variant.value) }} />
-            </Link>
+            </a>
           ))}
         </div>}
         <p className={s.muted}>{product.sizes.length > 0 && `Tallas ${product.sizes.join(", ")}. `}Incluye estampación en pecho y espalda y nombre individual.</p>
-        <Link className={s.button} href={garmentLink(product, color?.name)}>Personalizar {item} ↗</Link>
-        <Link href={hoodie ? "/sudaderas-personalizadas#tarifas" : "/camisetas-personalizadas#tarifas"}>Ver precios por cantidad y guía de tallas</Link>
+        <Link prefetch={false} className={s.button} href={garmentLink(product, color?.name)}>Personalizar {item} ↗</Link>
+        <Link prefetch={false} href={hoodie ? "/sudaderas-personalizadas#tarifas" : "/camisetas-personalizadas#tarifas"}>Ver precios por cantidad y guía de tallas</Link>
       </div>
     </article>
   );
@@ -98,23 +100,51 @@ export function GarmentDetails({ product, reference }: { product: CatalogProduct
   );
 }
 
-export function DesignGallery({ products, limit }: { products: readonly CatalogProduct[]; limit?: number }) {
-  const entries = new Map<string, { design: CatalogDesign; product: CatalogProduct }>();
+export function DesignGallery({ products, limit, grouped = false }: { products: readonly CatalogProduct[]; limit?: number; grouped?: boolean }) {
+  const entries = new Map<string, { design: CatalogDesign; models: CatalogProduct[] }>();
   for (const product of products) {
     if (!product.active) continue;
     for (const design of product.designs ?? []) {
-      if (design.active && design.products.includes(product.slug) && !entries.has(design.id)) {
-        entries.set(design.id, { design, product });
-      }
+      if (!design.active || !design.products.includes(product.slug)) continue;
+      const key = JSON.stringify([design.id, design.file]);
+      const entry = entries.get(key);
+      if (entry) entry.models.push(product);
+      else entries.set(key, { design, models: [product] });
     }
   }
   if (!entries.size) return <p>Cuéntanos qué queréis estampar y prepararemos una propuesta para el grupo.</p>;
   const visible = Array.from(entries.values()).sort((a, b) => a.design.order - b.design.order).slice(0, limit);
+  if (grouped) {
+    const groups = [
+      { editable: true, title: "Letras y números con nombres", note: "Escribid los nombres de la clase y el año de promoción para ver cómo se reparten dentro de la X o del número." },
+      { editable: false, title: "Ilustraciones para grupos y peñas", note: "Probad la ilustración sobre la prenda. Si queréis adaptar el dibujo a vuestra fiesta, indicad el cambio al pedir presupuesto." },
+    ];
+    return groups.map(({ editable, title, note }) => {
+      const cards = visible.filter(({ design }) => supportsLiveDesign(design.id, design.file) === editable);
+      if (!cards.length) return null;
+      return <section className={gallery.group} key={title}>
+        <h2>{title}</h2><p>{note}</p>
+        <div className={s.designGrid}>
+          {cards.map(({ design, models }) => <article key={design.id + design.file} className={s.designCard}>
+            <div className={s.designPrint} data-monochrome={design.preview?.recolorable || undefined}>
+              <img loading="lazy" decoding="async" src={design.thumbnail || design.file} alt="" width={350} height={350} />
+            </div>
+            <h3>{design.name}</h3>
+            <div className={gallery.models}>{models.map(product => <Link key={product.slug} prefetch={false}
+              aria-label={`Probar ${design.name} en ${product.name.toLowerCase()} ${product.model}`}
+              href={garmentLink(product, coverColor(product)?.name, design.id)}>
+              {product.name} ↗
+            </Link>)}</div>
+          </article>)}
+        </div>
+      </section>;
+    });
+  }
   return (
-    <div className={s.designGrid}>{visible.map(({ design, product }) => (
-      <Link prefetch={false} className={s.designCard} key={design.id} href={garmentLink(product, coverColor(product)?.name, design.id)}>
+    <div className={s.designGrid}>{visible.map(({ design, models: [product] }) => (
+      <Link prefetch={false} className={s.designCard} key={design.id + design.file} href={garmentLink(product, coverColor(product)?.name, design.id)}>
         <div className={s.designPrint} data-monochrome={design.preview?.recolorable || undefined}>
-          <Image unoptimized src={design.thumbnail || design.file} alt="" width={350} height={350} />
+          <img loading="lazy" decoding="async" src={design.thumbnail || design.file} alt="" width={350} height={350} />
         </div>
         <span>{design.name}<span aria-hidden="true">↗</span></span>
         <small>{design.personalizable ? "Personalizar plantilla" : "Probar ilustración"}</small>

@@ -3,7 +3,7 @@ import { LegalPage } from "../_components/legal-page";
 import { legalIdentity } from "@/lib/launch";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Condiciones y aviso legal | Tu Sudadera en Grupo",
+  title: "Condiciones y aviso legal",
   robots: { index: false, follow: false },
 };
 export default function TermsPage() {

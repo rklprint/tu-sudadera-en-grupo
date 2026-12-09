@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { isPreviewEnvironment } from "./lib/site";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -31,9 +32,14 @@ const privateHeaders = [
   { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" },
   { key: "Referrer-Policy", value: "no-referrer" },
 ];
-const nonProductionHeaders = (process.env.APP_ENV && process.env.APP_ENV !== "production") || process.env.VERCEL_ENV === "preview"
+const nonProductionHeaders = isPreviewEnvironment()
   ? [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" }]
   : [];
+const catalogImageFolders = [
+  "/products/gildan-18500/storefront",
+  "/products/camiseta/storefront",
+  "/designs/approved",
+];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -47,6 +53,10 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [...securityHeaders, ...nonProductionHeaders],
       },
+      ...catalogImageFolders.map((folder) => ({
+        source: `${folder}/:path*`,
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+      })),
       {
         source: "/(api|admin|pedido|participante|pago|d)/:path*",
         headers: privateHeaders,

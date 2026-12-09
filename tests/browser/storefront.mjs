@@ -35,7 +35,7 @@ const colors = {
   'Gris': 'gris-oscuro', 'Verde oliva': 'verde-oliva',
   'Verde botella': 'verde-botella', 'Negro': 'negro',
 };
-const routes = ['/', '/personalizador', '/presupuesto', '/disenos', '/sudaderas-personalizadas', '/camisetas-personalizadas'];
+const routes = ['/', '/personalizador', '/presupuesto', '/disenos', '/precios', '/sudaderas-fin-de-curso', '/sudaderas-personalizadas', '/camisetas-personalizadas'];
 const results = [];
 
 async function responsivePages(page, engine) {
@@ -60,7 +60,7 @@ async function responsivePages(page, engine) {
           .slice(0, 12).map(el => [el.tagName, el.className, Math.round(el.getBoundingClientRect().right)]));
         assert.fail(JSON.stringify({engine, path, width, bounds, overflow}));
       }
-      if ([390, 1440].includes(width) && ['/','/personalizador'].includes(path)) {
+      if ([390, 1440].includes(width) && ['/', '/personalizador', '/precios', '/disenos'].includes(path)) {
         if (path === '/personalizador') {
           const preview = page.getByRole('complementary', { name: 'Vista de la prenda' });
           const visibleCanvas = await preview.locator('.product-preview-frame').evaluate(frame => {
@@ -70,7 +70,8 @@ async function responsivePages(page, engine) {
           assert.ok(visibleCanvas.height > 0 && visibleCanvas.top >= 0 && visibleCanvas.bottom <= page.viewportSize().height + 1,
             'La prenda completa cabe en la primera pantalla: ' + JSON.stringify({ width, ...visibleCanvas }));
         }
-        await page.screenshot({ path: output + [engine, width, path.slice(1) || 'portada'].join('-') + '.png' });
+        const screenshotName = path === '/precios' ? 'comparativa' : path.slice(1) || 'portada';
+        await page.screenshot({ path: output + [engine, width, screenshotName].join('-') + '.png' });
         if (path === '/') {
           const hero = page.locator('section').filter({ has: heading }).first();
           await hero.screenshot({ path: output + [engine, width, 'hero'].join('-') + '.png' });
@@ -138,6 +139,17 @@ async function checkGroupPricing(page, width) {
   assert.equal(await page.getByRole('spinbutton', { name: 'Cantidad aproximada' }).inputValue(), '31');
   await page.getByText(/294,50\s*€ en total · IVA incluido/).first().waitFor();
   await page.waitForLoadState('networkidle');
+}
+
+async function checkDesignEntry(page) {
+  await page.goto(origin + '/disenos');
+  await page.getByRole('link', { name: /Probar Número 27 en camiseta personalizada/i }).click();
+  await page.waitForURL(url => url.pathname === '/personalizador');
+  const steps = page.getByRole('list', { name: 'Pasos del personalizador' }).getByRole('button');
+  await steps.nth(0).click();
+  await page.getByRole('button', { name: /Camiseta personalizada/, pressed: true }).waitFor();
+  await steps.nth(1).click();
+  await page.getByRole('button', { name: 'Número 27', exact: true, pressed: true }).waitFor();
 }
 
 async function checkConfigurator(page, engine) {
@@ -262,10 +274,11 @@ for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
     page.on('pageerror', error => errors.push(error.message));
     await responsivePages(page, engine);
     for (const width of [390, 1440]) await checkGroupPricing(page, width);
+    await checkDesignEntry(page);
     await checkConfigurator(page, engine);
     assert.ok(dataResponses.some(status => status === 200), engine + ' must load same-origin Next page data');
     assert.deepEqual(errors, [], engine);
-    console.log(engine + ': 42 combinaciones de página y ancho, selector de precios y continuidad de cantidad, 36 fotos, 3 diseños, zoom, logo y consulta.');
+    console.log(engine + ': ' + (routes.length * 7) + ' combinaciones de página y ancho, precios, selección desde la galería, 36 fotos, 3 diseños, zoom, logo y consulta.');
   } finally {
     await browser.close();
     await writeFile(output + 'anchos.json', JSON.stringify(results, null, 2));

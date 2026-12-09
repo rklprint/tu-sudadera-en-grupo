@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/app/_components/legal-page";
 
-export const metadata: Metadata = { title: "Política de cookies | Tu Sudadera en Grupo", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Política de cookies", robots: { index: false, follow: false } };
 
 export default function CookiesPage() {
   return <LegalPage eyebrow="Cookies" title="Política de cookies" notice="Se revisará contra la configuración final de dominio, proveedores y consentimiento antes del lanzamiento." sections={[

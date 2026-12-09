@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const SITE_NAME = "Tu Sudadera en Grupo";
 export const SITE_URL = "https://tusudaderaengrupo.es";
 export const SITE_DESCRIPTION =
-  "Sudaderas y camisetas personalizadas para colegios, promociones, peñas y equipos. Nombre individual incluido. Explora prendas y precios o cuéntanos la idea de vuestro grupo.";
+  "Diseña sudaderas y camisetas para colegios, promociones y peñas. Calcula el precio por persona con IVA y prueba los colores y estampados de vuestro grupo.";
 // Branded horizontal card for link previews; no customer imagery.
 export const SOCIAL_IMAGE = "/brand/tsg-social.png";
 
@@ -21,6 +21,24 @@ type PageMetadataOptions = {
   noIndex?: boolean;
 };
 
+// Keep staging directives consistent in both the HTML and the Next response headers.
+export function isPreviewEnvironment() {
+  const { APP_ENV, VERCEL_ENV, NODE_ENV } = process.env;
+  return Boolean((APP_ENV && APP_ENV !== "production") ||
+    (VERCEL_ENV && VERCEL_ENV !== "production") || NODE_ENV === "development");
+}
+
+export function pageRobots(noIndex = false): NonNullable<Metadata["robots"]> {
+  if (noIndex || isPreviewEnvironment()) return {
+    index: false, follow: false, noarchive: true, noimageindex: true,
+    googleBot: { index: false, follow: false, noimageindex: true },
+  };
+  return {
+    index: true, follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  };
+}
+
 export function createPageMetadata({
   title,
   description,
@@ -32,11 +50,11 @@ export function createPageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: noIndex ? null : { canonical: new URL(path, SITE_URL).href },
     openGraph: {
       title: fullTitle,
       description,
-      url: path,
+      url: noIndex ? undefined : new URL(path, SITE_URL).href,
       siteName: SITE_NAME,
       locale: "es_ES",
       type: "website",
@@ -48,18 +66,12 @@ export function createPageMetadata({
       description,
       images: [SOCIAL_IMAGE],
     },
-    robots: noIndex
-      ? {
-          index: false,
-          follow: false,
-          noarchive: true,
-          noimageindex: true,
-          googleBot: {
-            index: false,
-            follow: false,
-            noimageindex: true,
-          },
-        }
-      : undefined,
+    robots: pageRobots(noIndex),
   };
 }
+
+const homepageTitle = "Sudaderas y camisetas personalizadas";
+export const homepageMetadata: Metadata = {
+  ...createPageMetadata({ title: homepageTitle, description: SITE_DESCRIPTION, path: "/" }),
+  title: { absolute: `${homepageTitle} | ${SITE_NAME}` },
+};

@@ -1,0 +1,31 @@
+.trail {
+  color: #504d45;
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+.trail ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trail li {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.trail a {
+  display: inline-block;
+  padding-block: .5rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.separator {
+  margin-inline: .5rem;
+}

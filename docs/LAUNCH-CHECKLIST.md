@@ -1,6 +1,6 @@
 # Lanzamiento · consultas y WhatsApp
 
-Actualizado el 30/11/2026. Objetivo acordado: 22/12, condicionado a las comprobaciones pendientes. Este documento sustituye el alcance anterior de registro y pagos individuales para el primer lanzamiento.
+Actualizado el 09/12/2026. El objetivo acordado es el 22/12, condicionado a las comprobaciones pendientes. Este documento sustituye el alcance anterior de registro y pagos individuales para el primer lanzamiento.
 
 ## Implementado
 
@@ -15,6 +15,8 @@ Actualizado el 30/11/2026. Objetivo acordado: 22/12, condicionado a las comproba
 - [x] JWT de Cloudflare Access validado con firma, issuer, audience y expiración; denegación por defecto.
 - [x] Pagos y registro individual desactivados por defecto. Históricos conservados y cubiertos por tests explícitos.
 - [x] Metadatos, páginas SSR, sitemap, noindex privado y tarjeta social horizontal.
+- [x] Comparativa de precios por cantidad en `/precios`, calculada a partir del mismo catálogo que el personalizador.
+- [x] Acceso desde las fichas y la galería al editor con la prenda, el color y la plantilla seleccionados.
 
 ## Antes de activar el formulario
 

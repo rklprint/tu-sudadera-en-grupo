@@ -7,9 +7,9 @@ import { whatsappUrl } from "@/lib/contact";
 import { createPageMetadata } from "@/lib/site";
 import s from "../_components/launch.module.css";
 export const metadata = createPageMetadata({
-  title: "Vuestra historia, para llevarla puesta",
+  title: "Sudaderas y camisetas de grupo en Instagram",
   description:
-    "Sudaderas y camisetas para vuestro grupo. Explora las prendas, prueba un diseño o consulta aunque aún no sepáis cuántos sois.",
+    "¿Venís de Instagram? Elegid una sudadera o camiseta para vuestro grupo, probad los diseños de la web y consultad vuestro pedido por WhatsApp.",
   path: "/instagram",
 });
 export default function InstagramLanding() {

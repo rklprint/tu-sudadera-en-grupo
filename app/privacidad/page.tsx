@@ -3,7 +3,7 @@ import { LegalPage } from "../_components/legal-page";
 import { legalIdentity } from "@/lib/launch";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Política de privacidad | Tu Sudadera en Grupo",
+  title: "Política de privacidad",
   robots: { index: false, follow: false },
 };
 export default function PrivacyPage() {

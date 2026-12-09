@@ -1,4 +1,6 @@
 import { GarmentLookbook } from "./_components/garment-lookbook";
+import { SiteIdentity } from "./_components/site-identity";
+import { homepageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { coverColor, DesignGallery, GarmentCard } from "./_components/catalog-presentation";
 import { GroupPriceSelector } from "./_components/group-price-selector";
@@ -10,6 +12,7 @@ import { LaunchHeader, LaunchFooter } from "./_components/launch-shell";
 import { LegacyPersonalizerLink } from "./_components/legacy-personalizer-link";
 import s from "./_components/launch.module.css";
 export const dynamic = "force-dynamic";
+export const metadata = homepageMetadata;
 export default async function Home() {
   const { products, reference } = await publicCatalog();
   const activeProducts = products.filter((product) => product.active);
@@ -20,31 +23,17 @@ export default async function Home() {
       <LaunchHeader />
       <LegacyPersonalizerLink />
       <main id="contenido">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              "@id": "https://tusudaderaengrupo.es/#organization",
-              name: BRAND.name,
-              url: "https://tusudaderaengrupo.es",
-              sameAs: [BRAND.instagram],
-              email: "info@tusudaderaengrupo.es",
-              telephone: "+34641228861",
-            }),
-          }}
-        />
+        <SiteIdentity />
         <section id="inicio" className={`${c.hero} ${s.wrap}`}>
           <div className={c.copy}>
             <span className={s.eyebrow}>Colegios · viajes de estudios · peñas · amigos</span>
             <h1>Sudaderas<br />personalizadas<br /><em>para grupos.</em></h1>
             <p><strong>{BRAND.promise}</strong> Sudaderas y camisetas con un diseño compartido y el nombre de cada persona.</p>
             <div className={c.actions}>
-              <Link className={s.button} href="/personalizador">Ver mi diseño ↗</Link>
+              <Link prefetch={false} className={s.button} href="/personalizador">Ver mi diseño ↗</Link>
               <a className={c.priceLink} href="#precios"><b aria-hidden="true">↓</b><span>Calcular precio<small>Sin dejar tus datos</small></span></a>
             </div>
-            <p className={c.consult}>¿Aún no lo tenéis claro? <Link href="/presupuesto">Empezar una consulta ↗</Link></p>
+            <p className={c.consult}>¿Aún no lo tenéis claro? <Link prefetch={false} href="/presupuesto">Empezar una consulta ↗</Link></p>
           </div>
           {featured && <GarmentLookbook product={featured} />}
         </section>
@@ -73,7 +62,7 @@ export default async function Home() {
           </div>
           <div className={s.productGrid}>
             {activeProducts.map((p) => <GarmentCard key={p.slug} product={p} />)}
-            {!activeProducts.length && <Link href="/presupuesto">Consultar modelos disponibles ↗</Link>}
+            {!activeProducts.length && <Link prefetch={false} href="/presupuesto">Consultar modelos disponibles ↗</Link>}
           </div>
           {reference && (
             <p className={s.muted}>
@@ -93,7 +82,7 @@ export default async function Home() {
                   espacio para vosotros.
                 </h2>
               </div>
-              <Link className={s.secondary} href="/disenos">
+              <Link prefetch={false} className={s.secondary} href="/disenos">
                 Ver diseños ↗
               </Link>
             </div>
@@ -166,7 +155,7 @@ export default async function Home() {
               </p>
             </div>
             <div className={s.fields}>
-              <Link className={s.button} href="/presupuesto">
+              <Link prefetch={false} className={s.button} href="/presupuesto">
                 Consultar presupuesto ↗
               </Link>
               <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">

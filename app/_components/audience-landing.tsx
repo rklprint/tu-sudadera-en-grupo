@@ -1,177 +1,119 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LaunchHeader, LaunchFooter } from "./launch-shell";
-import { audiencePageList, type AudiencePageData } from "../_content/audiences";
 import { connection } from "next/server";
+import { BRAND } from "@/lib/brand";
 import { publicCatalog } from "@/lib/public-catalog";
-import { coverColor, GarmentDetails, garmentLink } from "./catalog-presentation";
-import { storefrontPhoto } from "@/lib/storefront-photo";
 import { SITE_URL } from "@/lib/site";
+import { storefrontPhoto } from "@/lib/storefront-photo";
+import { audiencePages, type AudiencePageData } from "../_content/audiences";
+import { Breadcrumbs } from "./breadcrumbs";
+import { coverColor, GarmentDetails, garmentLink } from "./catalog-presentation";
+import { LaunchFooter, LaunchHeader } from "./launch-shell";
+import a from "./audience-landing.module.css";
 import s from "./launch.module.css";
+
 export async function AudienceLanding({ data }: { data: AudiencePageData }) {
   await connection();
   const { products, reference } = await publicCatalog();
-  const product = products.find((item) => item.active && item.category === (data.garmentKind ?? "hoodie"));
-  const color = product && coverColor(product);
+  const productSlug = data.garmentKind === "tshirt" ? "camiseta-personalizada" : "sudadera-gildan-18500";
+  const product = products.find((item) => item.active && item.slug === productSlug);
+  const color = product?.colors.find((item) => item.name === data.example.color && item.frontImage)
+    ?? (product && coverColor(product));
+  const design = product?.designs?.find((item) => item.active && item.id === data.example.design && item.products.includes(product.slug));
+  const editorUrl = product ? garmentLink(product, color?.name, design?.id) : undefined;
   const structured = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Inicio", item: SITE_URL },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: data.label,
-            item: `${SITE_URL}/${data.slug}`,
-          },
-        ],
-      },
       {
         "@type": "Service",
         name: data.label,
         description: data.metaDescription,
         url: `${SITE_URL}/${data.slug}`,
-        provider: {
-          "@type": "Organization",
-          name: "Tu Sudadera en Grupo",
-          url: SITE_URL,
-        },
+        provider: { "@id": `${SITE_URL}/#organization`, "@type": "Organization", name: BRAND.name, url: SITE_URL },
       },
       {
         "@type": "FAQPage",
-        mainEntity: data.faq.map((f) => ({
+        mainEntity: data.faq.map(({ question, answer }) => ({
           "@type": "Question",
-          name: f.question,
-          acceptedAnswer: { "@type": "Answer", text: f.answer },
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
         })),
       },
     ],
   };
+
   return (
     <div className={s.site}>
       <LaunchHeader />
       <main id="contenido">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(structured).replace(/</g, "\\u003c"),
-          }}
-        />
-        <section className={`${s.hero} ${s.wrap}`}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
+        <div className={s.wrap}>
+          <Breadcrumbs items={[{ name: data.label, path: `/${data.slug}` }]} />
+        </div>
+        <section className={`${s.hero} ${s.wrap} ${a.hero}`}>
           <div className={s.heroCopy}>
-            <span className={s.eyebrow}>{data.eyebrow}</span>
-            <h1 style={{ fontSize: "clamp(2.4rem,4.5vw,4.7rem)" }}>
-              {data.title}
-              <br />
-              <em>{data.titleAccent}</em>
-            </h1>
+            <h1 className={a.title}>{data.title} <em>{data.titleAccent}</em></h1>
             <p>{data.lead}</p>
             <div className={s.actions}>
-              {product && <Link className={s.button} href={garmentLink(product, color?.name)}>
-                Probar el personalizador ↗
-              </Link>}
-              <Link className={s.secondary} href="/presupuesto">
-                Consultar presupuesto
-              </Link>
+              {editorUrl ? <Link prefetch={false} className={s.button} href={design ? editorUrl : `${editorUrl}&side=front`}>
+                {design ? `Probar «${design.name}»` : "Personalizar esta prenda"} ↗
+              </Link> : <Link className={s.button} href="/presupuesto">Consultar disponibilidad ↗</Link>}
+              <Link className={s.secondary} href="/precios#precios">Calcular precio del grupo</Link>
             </div>
-            {product && <a className={s.heroPriceLink} href="#tarifas">Ver precios y medidas de {product.model} ↓</a>}
+            {product && <Link className={s.heroPriceLink} id={data.garmentKind ? undefined : "tarifas"}
+              href={data.garmentKind ? "#tarifas" : "/sudaderas-personalizadas#tarifas"}>
+              Ver precios y tallas de {product.model}
+            </Link>}
           </div>
-          {product && color?.frontImage && <figure className={s.audiencePhoto}>
-            <Image
-              unoptimized
-              priority
-              src={storefrontPhoto(color.frontImage, "front")}
-              alt={`${product.name} en ${color.name.toLowerCase()} · ${product.model}`}
-              width={product.category === "hoodie" ? 1139 : 2000}
-              height={product.category === "hoodie" ? 1381 : 2000}
-            />
-            <figcaption>{product.model} · {color.name}</figcaption>
-          </figure>}
+          {product && color?.frontImage && (
+            <figure className={`${s.audiencePhoto} ${a.photo}`}>
+              <Image unoptimized priority src={storefrontPhoto(color.frontImage, "front")}
+                alt={`${product.name} en ${color.name.toLocaleLowerCase("es")}, vista delantera`}
+                width={product.category === "hoodie" ? 1139 : 2000} height={product.category === "hoodie" ? 1381 : 2000} />
+              <figcaption className={a.caption}>
+                <span>{product.model} · {color.name}</span>
+                {design && <span className={a.sample}>
+                  <span className={a.thumb} data-monochrome={design.preview?.recolorable || undefined}>
+                    <Image unoptimized loading="lazy" src={design.thumbnail || design.file} alt="" width={60} height={60} />
+                  </span>
+                  <span><small>Plantilla de espalda</small>{design.name}</span>
+                </span>}
+              </figcaption>
+            </figure>
+          )}
         </section>
-        {product && <GarmentDetails product={product} reference={reference} />}
-        <section className={`${s.section} ${s.wrap}`}>
-          <h2>{data.introTitle}</h2>
-          <div className={s.twoCol} style={{ marginTop: 28 }}>
-            {data.intro.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </div>
-          <div className={s.benefitGrid}>
-            {data.benefits.map((b) => (
-              <article key={b.title}>
-                <h3>{b.title}</h3>
-                <p>{b.text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+
+        {data.garmentKind && product && <GarmentDetails product={product} reference={reference} />}
         <section className={s.cream}>
-          <div className={`${s.section} ${s.wrap}`}>
-            <div className={s.sectionHead}>
-              <div>
-                <span className={s.eyebrow}>Puntos de partida</span>
-                <h2>{data.ideasTitle}</h2>
-              </div>
-              <p>{data.ideasIntro}</p>
-            </div>
-            <div className={s.productGrid}>
-              {data.ideas.map((i) => (
-                <article className={s.aside} key={i.title}>
-                  <h3>{i.title}</h3>
-                  <p>{i.text}</p>
-                </article>
-              ))}
-            </div>
-            <Link
-              className={s.button}
-              style={{ marginTop: 28 }}
-              href="/disenos"
-            >
-              Explorar diseños ↗
-            </Link>
+          <div className={`${s.wrap} ${s.section}`}>
+            <h2 className={a.guideTitle}>{data.guideTitle}</h2>
+            <div className={a.notes}>{data.guide.map(({ title, text }) => (
+              <article key={title}><h3>{title}</h3><p>{text}</p></article>
+            ))}</div>
+            <Link className={a.inlineLink} href="/disenos">Ver las plantillas de espalda ↗</Link>
           </div>
         </section>
         <section className={`${s.section} ${s.wrap} ${s.faqGrid}`}>
-          <h2>
-            Antes de organizar
-            <br />
-            el pedido.
-          </h2>
+          <h2>Preguntas sobre el pedido</h2>
           <div className={s.faq}>
-            {data.faq.map((f) => (
-              <details key={f.question}>
-                <summary>{f.question}</summary>
-                <p>{f.answer}</p>
-              </details>
+            {data.faq.map(({ question, answer }) => (
+              <details key={question}><summary>{question}</summary><p>{answer}</p></details>
             ))}
           </div>
         </section>
-        <section className={`${s.section} ${s.wrap}`}>
-          <div className={s.contact}>
-            <div>
-              <h2>Cuéntanos vuestra idea.</h2>
-              <p>Podemos empezar aunque aún no tengáis diseño o cantidad.</p>
-            </div>
-            <Link className={s.button} href="/presupuesto">
-              Consultar presupuesto ↗
-            </Link>
-          </div>
-          <nav
-            className={s.actions}
-            aria-label="Otros grupos"
-            style={{ marginTop: 32 }}
-          >
-            {audiencePageList
-              .filter((p) => p.slug !== data.slug)
-              .map((p) => (
-                <Link key={p.slug} href={`/${p.slug}`}>
-                  {p.shortLabel} ↗
-                </Link>
-              ))}
+        <div className={`${s.wrap} ${a.more}`}>
+          <nav aria-label="Guías relacionadas">
+            <h2>Otras ideas para vuestro grupo</h2>
+            <ul>{data.related.map((key) => {
+              const page = audiencePages[key];
+              return <li key={page.slug}><Link href={`/${page.slug}`}>{page.label} ↗</Link></li>;
+            })}</ul>
           </nav>
-        </section>
+          <div className={s.contact}>
+            <div><h2>Cuéntanos vuestra idea.</h2><p>Con la cantidad aproximada y la fecha podemos empezar a preparar la propuesta.</p></div>
+            <Link className={s.button} href="/presupuesto">Consultar presupuesto ↗</Link>
+          </div>
+        </div>
       </main>
       <LaunchFooter />
     </div>

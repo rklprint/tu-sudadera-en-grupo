@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Tu selección privada | Tu Sudadera en Grupo",
+  title: "Tu selección privada",
   robots: { index: false, follow: false },
 };
 

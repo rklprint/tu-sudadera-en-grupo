@@ -4,7 +4,8 @@ import {
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_URL,
-  SOCIAL_IMAGE,
+  isPreviewEnvironment,
+  pageRobots,
 } from "@/lib/site";
 import "./base.css";
 import { Observability } from "@/app/_components/observability";
@@ -27,7 +28,7 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `Sudaderas personalizadas para colegios y grupos | Precios claros`,
+    default: SITE_NAME,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -36,40 +37,7 @@ export const metadata: Metadata = {
   creator: SITE_NAME,
   publisher: SITE_NAME,
   category: "Personalización textil",
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: `Sudaderas personalizadas para colegios y grupos | Precios claros`,
-    description: SITE_DESCRIPTION,
-    url: "/",
-    siteName: SITE_NAME,
-    locale: "es_ES",
-    type: "website",
-    images: [
-      {
-        url: SOCIAL_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: "Una prenda. Todo lo que os une. Tu Sudadera en Grupo",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Sudaderas personalizadas para colegios y grupos | Precios claros`,
-    description: SITE_DESCRIPTION,
-    images: [SOCIAL_IMAGE],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  robots: isPreviewEnvironment() ? pageRobots() : undefined,
   manifest: "/manifest.webmanifest",
   formatDetection: {
     email: false,
