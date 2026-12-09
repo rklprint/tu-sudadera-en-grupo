@@ -4,10 +4,15 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./inspiration-viewer.module.css";
 import ui from "./launch.module.css";
 
+function inBackHalf(element: HTMLElement) {
+  return element.getBoundingClientRect().top < -window.innerHeight * 0.1;
+}
+
 export function InspirationViewer({ front, back, color, design, href }: {
   front: ReactNode; back: ReactNode; color: string; design: string; href: string;
 }) {
   const section = useRef<HTMLElement>(null);
+  const scrollZone = useRef<boolean | undefined>(undefined);
   const [interactive, setInteractive] = useState(false);
   const [side, setSide] = useState<"front" | "back">("front");
 
@@ -17,12 +22,11 @@ export function InspirationViewer({ front, back, color, design, href }: {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let active = false;
     let frame = 0;
-    let lastZone: boolean | undefined;
     function update() {
       frame = 0;
-      const pastFront = element!.getBoundingClientRect().top < -window.innerHeight * 0.1;
-      if (pastFront !== lastZone) {
-        lastZone = pastFront;
+      const pastFront = inBackHalf(element!);
+      if (pastFront !== scrollZone.current) {
+        scrollZone.current = pastFront;
         setSide(pastFront ? "back" : "front");
       }
     }
@@ -45,7 +49,7 @@ export function InspirationViewer({ front, back, color, design, href }: {
     });
     function configure() {
       setInteractive(motion.matches);
-      lastZone = undefined;
+      scrollZone.current = undefined;
       schedule();
     }
     configure();
@@ -64,6 +68,11 @@ export function InspirationViewer({ front, back, color, design, href }: {
     };
   }, []);
 
+  function choose(view: "front" | "back") {
+    if (section.current) scrollZone.current = inBackHalf(section.current);
+    setSide(view);
+  }
+
   return (
     <section ref={section} aria-label="Un diseño por delante y por detrás" className={styles.track}
       data-interactive={interactive || undefined}>
@@ -73,8 +82,8 @@ export function InspirationViewer({ front, back, color, design, href }: {
           <p>CLASE en el pecho. En la espalda, PROMO sobre el diseño {design}. Ambas caras en {color.toLowerCase()}.</p>
           {interactive && <>
             <div className={ui.toggle} role="group" aria-label="Cara del ejemplo">
-              <button type="button" aria-pressed={side === "front"} onClick={() => setSide("front")}>Delante</button>
-              <button type="button" aria-pressed={side === "back"} onClick={() => setSide("back")}>Espalda</button>
+              <button type="button" aria-pressed={side === "front"} onClick={() => choose("front")}>Delante</button>
+              <button type="button" aria-pressed={side === "back"} onClick={() => choose("back")}>Espalda</button>
             </div>
             <a className={ui.button} href={href + "&side=" + side}>Probar este diseño ↗</a>
           </>}
