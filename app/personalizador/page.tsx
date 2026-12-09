@@ -14,11 +14,9 @@ export default function PersonalizerPage() {
       <LaunchHeader />
       <main id="contenido" className={s.wrap}>
         <div className={s.intro}>
-          <span className={s.eyebrow}>De vuestra idea a vuestra prenda</span>
-          <h1>Hacedla vuestra.</h1>
+          <h1>Personaliza vuestra prenda.</h1>
           <p>
-            Elige una prenda, prueba tu diseño y calcula el precio del grupo.
-            Puedes guardar la idea en este navegador y volver a ella.
+            Elige sudadera o camiseta, prueba los estampados y mira cuánto cuesta para vuestro grupo.
           </p>
         </div>
         <Personalizer />

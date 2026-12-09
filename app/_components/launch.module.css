@@ -3,7 +3,7 @@
   --sky: #9ed8f4;
   --cream: #f4f0e7;
   color: var(--ink);
-  background: #fff;
+  background: var(--cream);
   font-family: var(--font-geist-sans), Arial, sans-serif;
   min-height: 100vh;
   line-height: 1.6;
@@ -69,11 +69,31 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding-block: 22px;
-  border-bottom: 1px solid #e4e9ed;
+  padding-block: 16px;
+  border-bottom: 1px solid #d5d5cb;
   position: relative;
   z-index: 20;
-  background: white;
+  background: var(--cream);
+}
+.offerStrip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vw, 48px);
+  min-height: 31px;
+  padding: 5px 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.offerStrip span + span::before { content: "•"; color: var(--sky); padding-right: clamp(18px, 3vw, 48px); }
+@media (max-width: 700px) {
+  .offerStrip { font-size: .6rem; letter-spacing: .025em; gap: 8px; }
+  .offerStrip span + span::before { padding-right: 8px; }
+  .offerStrip span:last-child { display: none; }
 }
 .brand {
   display: flex;
@@ -88,9 +108,10 @@
 .brand small {
   display: block;
   font-size: 13px;
-  font-weight: 500;
-  margin-top: 4px;
+  font-weight: 700;
+  margin-top: 2px;
 }
+.brand > span:nth-child(2) { text-transform: uppercase; }
 .mark {
   width: 48px;
   height: 48px;
@@ -276,10 +297,10 @@
   gap: 24px;
 }
 .productCard {
-  border: 1px solid #e0e6eb;
-  border-radius: 24px;
+  border: 1px solid #c9c8bf;
+  border-radius: 6px 32px 6px 6px;
   overflow: hidden;
-  background: #fafbfc;
+  background: #fffefa;
 }
 .productPhoto {
   height: 350px;
@@ -384,7 +405,8 @@
   font-weight: 650;
 }
 .cream {
-  background: var(--cream);
+  background: #e2eff1;
+  border-block: 1px solid #c5d7d9;
 }
 .process {
   display: grid;
@@ -448,6 +470,7 @@
   color: white;
 }
 .footer {
+  border-top: 1px solid #d5d5cb;
   padding-block: 44px;
   display: flex;
   justify-content: space-between;

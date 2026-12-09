@@ -1,0 +1,93 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: center;
+  padding-block: clamp(34px, 5vw, 76px);
+}
+.copy > span { margin-bottom: 20px; font-size: clamp(.65rem, .9vw, .78rem); }
+.hero .copy h1 {
+  font-size: clamp(3.35rem, 5.85vw, 5.55rem);
+  font-weight: 810;
+  line-height: .96;
+  letter-spacing: -.065em;
+}
+.hero h1 em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  color: #246786;
+  letter-spacing: -.065em;
+}
+.hero .copy > p {
+  margin-top: 24px;
+  max-width: 39ch;
+  font-size: clamp(1.02rem, 1.25vw, 1.2rem);
+  line-height: 1.55;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 26px; }
+.actions > a:first-child { text-transform: uppercase; letter-spacing: .045em; font-size: .83rem; padding: 15px 25px; }
+.priceLink { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; text-decoration: none; }
+.priceLink b { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid; border-radius: 50%; font-size: 19px; }
+.priceLink span { font-size: .93rem; line-height: 1.3; font-weight: 750; }
+.priceLink small { display: block; font-size: .75rem; font-weight: 450; }
+.priceLink:hover b { background: var(--sky); }
+.hero .copy > .consult { font-size: .85rem; margin-top: 20px; }
+.consult a { font-weight: 650; text-underline-offset: 3px; }
+.stage {
+  position: relative; isolation: isolate; overflow: hidden;
+  aspect-ratio: 1.13;
+  background-color: #b6e2f5;
+  background-image: linear-gradient(90deg, #153e5e13 1px, transparent 1px), linear-gradient(#153e5e13 1px, transparent 1px);
+  background-size: 42px 42px;
+  border: 1px solid #90bfd4; border-radius: 5px 16% 5px 5px;
+}
+.stage::before {
+  content: ""; z-index: -1; position: absolute; width: 45%; aspect-ratio: 1;
+  right: -20%; top: -17%; border: 1px solid #6093ae;
+  border-radius: 50%; box-shadow: 0 0 0 15px #b6e2f5, 0 0 0 16px #75a6bf, 0 0 0 31px #b6e2f5, 0 0 0 32px #75a6bf;
+}
+.print {
+  position: absolute; display: block; background: #fff; padding: 1.15% 1.15% 0;
+  box-shadow: 0 7px 18px #122e452e; border: 1px solid #15243b1c; text-decoration: none;
+  transition: transform .18s ease-out;
+}
+.back { width: 54%; top: 5.5%; left: 7%; transform: rotate(-7deg); }
+.front { width: 42%; bottom: 6%; right: 4.5%; transform: rotate(7deg); }
+.back:is(:hover, :focus-visible) { transform: rotate(-5deg) translateY(-2px); }
+.front:is(:hover, :focus-visible) { transform: rotate(5deg) translateY(-2px); }
+.print:focus-visible { z-index: 3; }
+.sheet { position: relative; overflow: hidden; aspect-ratio: 1139 / 1381; }
+.canvas { position: absolute; height: 100%; aspect-ratio: 1; left: 50%; transform: translateX(-50%); }
+.canvas > img { width: 100%; height: 100%; object-fit: contain; }
+.chest { position: absolute; top: 47%; left: 50%; width: 11%; transform: translate(-50%, -50%); }
+.caption { display: flex; justify-content: space-between; align-items: center; padding: 4% 2%; font-size: clamp(.58rem, .9vw, .8rem); line-height: 1.2; font-weight: 650; }
+.caption b { font-size: 1.15em; }
+.ribbon { padding-block: 12px; overflow: hidden; }
+.ribbon div {
+  background: var(--ink); color: white; display: flex; justify-content: center; align-items: center;
+  column-gap: clamp(12px, 2.5vw, 48px); transform: skewY(-.8deg);
+  border-block: 1px solid var(--ink); padding: 5px 14px;
+}
+.ribbon a { text-decoration: none; text-transform: uppercase; letter-spacing: .07em; font-size: clamp(.7rem, 1.13vw, 1rem); font-weight: 750; padding-block: 10px; }
+.ribbon a:hover { text-decoration: underline; }
+.ribbon i { color: var(--sky); font-style: normal; }
+@media (max-width: 790px) {
+  .hero { grid-template-columns: 1fr; gap: 25px; }
+  .hero .copy h1 { font-size: clamp(3.1rem, 9.5vw, 4.8rem); }
+  .stage { width: min(100%, 560px); justify-self: center; }
+  .ribbon div { flex-wrap: wrap; gap: 0 14px; padding-block: 7px; }
+  .ribbon a { padding-block: 4px; }
+  .ribbon i { font-size: .75rem; }
+}
+@media (max-width: 450px) {
+  .hero { padding-block: 28px 16px; }
+  .hero .copy h1 { font-size: clamp(2.4rem, 12.7vw, 3.2rem); }
+  .hero .copy > p { margin-top: 16px; }
+  .actions { margin-top: 18px; gap: 10px 14px; }
+  .actions > a:first-child { padding: 12px 16px; }
+  .priceLink b { width: 32px; height: 32px; }
+  .copy > span { margin-bottom: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print { transition: none; }
+}

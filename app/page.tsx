@@ -1,7 +1,8 @@
-import Image from "next/image";
+import { GarmentLookbook } from "./_components/garment-lookbook";
 import Link from "next/link";
-import { coverColor, DesignGallery, GarmentCard, garmentLink } from "./_components/catalog-presentation";
-import { storefrontPhoto } from "@/lib/storefront-photo";
+import { coverColor, DesignGallery, GarmentCard } from "./_components/catalog-presentation";
+import { GroupPriceSelector } from "./_components/group-price-selector";
+import c from "./_components/classic-home.module.css";
 import { publicCatalog } from "@/lib/public-catalog";
 import { BRAND, BRAND_FAQS } from "@/lib/brand";
 import { whatsappUrl } from "@/lib/contact";
@@ -12,8 +13,8 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const { products, reference } = await publicCatalog();
   const activeProducts = products.filter((product) => product.active);
-  const featured = activeProducts.find((p) => p.featured && coverColor(p)) ?? activeProducts.find((p) => coverColor(p));
-  const cover = featured && coverColor(featured);
+  const featured = activeProducts.find((p) => p.category === "hoodie" && coverColor(p));
+
   return (
     <div className={s.site}>
       <LaunchHeader />
@@ -34,53 +35,31 @@ export default async function Home() {
             }),
           }}
         />
-        <section className={`${s.hero} ${s.wrap}`}>
-          <div className={s.heroCopy}>
-            <span className={s.eyebrow}>
-              Colegios · promociones · peñas · equipos
-            </span>
-            <h1>
-              Sudaderas y camisetas
-              <br />
-              <em>para vuestro grupo.</em>
-            </h1>
-            <p>
-              Una X con los nombres de la clase, el escudo del equipo o un dibujo
-              de vuestras fiestas. Probadlo sobre la prenda antes de pedir presupuesto.
-            </p>
-            <div className={s.actions}>
-              <Link className={s.button} href="/personalizador">
-                Crea la vuestra ↗
-              </Link>
-              <Link className={s.secondary} href="/presupuesto">
-                Consultar presupuesto
-              </Link>
+        <section id="inicio" className={`${c.hero} ${s.wrap}`}>
+          <div className={c.copy}>
+            <span className={s.eyebrow}>Colegios · viajes de estudios · peñas · amigos</span>
+            <h1>Sudaderas<br />personalizadas<br /><em>para grupos.</em></h1>
+            <p><strong>{BRAND.promise}</strong> Sudaderas y camisetas con un diseño compartido y el nombre de cada persona.</p>
+            <div className={c.actions}>
+              <Link className={s.button} href="/personalizador">Ver mi diseño ↗</Link>
+              <a className={c.priceLink} href="#precios"><b aria-hidden="true">↓</b><span>Calcular precio<small>Sin dejar tus datos</small></span></a>
             </div>
-            <a className={s.heroPriceLink} href="#prendas">Comparar prendas y precios por cantidad ↓</a>
+            <p className={c.consult}>¿Aún no lo tenéis claro? <Link href="/presupuesto">Empezar una consulta ↗</Link></p>
           </div>
-          {featured && cover?.frontImage && (
-            <figure className={s.studioPair}>
-              <div className={s.studioViews}>
-                <Image unoptimized priority src={storefrontPhoto(cover.frontImage, "front")}
-                  alt={`${featured.name} en ${cover.name.toLowerCase()}, de frente`}
-                  width={featured.category === "hoodie" ? 1139 : 2000} height={featured.category === "hoodie" ? 1381 : 2000}
-                  sizes="(max-width:640px) 54vw, 360px" />
-                {cover.backImage && <Image unoptimized src={storefrontPhoto(cover.backImage, "back")}
-                  alt={`${featured.name} en el mismo color, de espalda`}
-                  width={featured.category === "hoodie" ? 1139 : 2000} height={featured.category === "hoodie" ? 1381 : 2000}
-                  sizes="(max-width:640px) 36vw, 240px" />}
-              </div>
-              <figcaption><div><strong>{featured.model}</strong><span>{cover.name} · {cover.backImage ? "Frente y espalda" : "Vista frontal"}</span></div>
-                <Link href={garmentLink(featured, cover.name)} aria-label={`Probar ${featured.name.toLowerCase()} en ${cover.name.toLowerCase()}`}>Probar ↗</Link>
-              </figcaption>
-            </figure>
-          )}
+          {featured && <GarmentLookbook product={featured} />}
         </section>
-        <div className={`${s.facts} ${s.wrap}`}>
-          <span>↗ DTF en pecho y espalda</span>
-          <span>✦ Nombre individual</span>
-          <span>✓ Maqueta antes de producir</span>
-          <span>↗ Envío conjunto a Península</span>
+        <nav className={c.ribbon} aria-label="Sudaderas por tipo de grupo">
+          <div>
+            <Link href="/sudaderas-colegios-institutos">Colegios e institutos</Link><i aria-hidden="true">✳</i>
+            <Link href="/sudaderas-fin-de-curso">Fin de curso</Link><i aria-hidden="true">✳</i>
+            <Link href="/sudaderas-viaje-estudios">Viajes de estudios</Link><i aria-hidden="true">✳</i>
+            <Link href="/sudaderas-penas">Peñas</Link><i aria-hidden="true">✳</i>
+            <Link href="/sudaderas-equipos-clubes">Equipos y clubes</Link>
+          </div>
+        </nav>
+        <div id="presupuesto">
+          <GroupPriceSelector products={activeProducts.map(({ slug, active, category, name, model, quoteOnly, priceTiers }) =>
+            ({ slug, active, category, name, model, quoteOnly, priceTiers }))} reference={reference} />
         </div>
         <section id="prendas" className={`${s.section} ${s.wrap}`}>
           <div className={s.sectionHead}>

@@ -65,8 +65,20 @@ test("renders every public SEO landing without thin or broken pages", async () =
 
 test("public content is server-rendered and the guided editor has a dedicated route", async () => {
   const home=await (await fetchPath('/')).text();
-  assert.match(home,/Crea la vuestra/);assert.match(home,/Lo organizamos contigo/);
-  assert.doesNotMatch(home,/id="quantity-input"/);
+  assert.match(home,/Ver mi diseño/);
+  assert.match(home,/href="#precios"[^>]*>(?:(?!<\/a>)[\s\S])*?Calcular precio/i);
+  assert.match(home,/Lo organizamos contigo/);
+  const priceSelector = home.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<!--[\s\S]*?-->/g, "")
+    .match(/<section\b[^>]*\bid="precios"[^>]*>[\s\S]*?<\/section>/i)?.[0];
+  assert.ok(priceSelector, "El selector de precios se entrega en el HTML inicial");
+  assert.match(priceSelector, /Cantidad exacta/);
+  assert.match(priceSelector, /type="number"/);
+  assert.match(priceSelector, /type="range"/);
+  assert.match(priceSelector, /Sudadera personalizada/);
+  assert.match(priceSelector, /Camiseta personalizada/);
+  assert.match(priceSelector, /21–30 prendas/);
+  assert.match(priceSelector, /650(?:\s|&nbsp;)*€ en total · IVA incluido/);
+  assert.match(priceSelector, /Personalizar esta prenda/);
   const editor=await (await fetchPath('/personalizador')).text();
   assert.match(editor,/Pasos del personalizador/);assert.match(editor,/Paso .*?1.*? de 5/);
   assert.match(editor,/Prenda y color/);assert.match(editor,/Delantera y extras/);

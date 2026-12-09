@@ -96,6 +96,7 @@ export function Personalizer() {
           editing = storedDraft(localStorage.getItem(DRAFT_KEY));
       } catch {}
       setDraft(editing || incoming);
+      if (query.get("side") === "front") setSide("front");
       try {
         setSaved(storedDraft(localStorage.getItem(DRAFT_KEY)));
         if (!storedDraft(localStorage.getItem(DRAFT_KEY)))
@@ -167,6 +168,9 @@ export function Personalizer() {
       ? pricingForSelection(product, draft.quantity, selection)
       : null;
   const unit = pricing?.quotedUnitPriceCents ?? null;
+  const quantityLabel = draft.quantity === null
+    ? "Cantidad por confirmar"
+    : `${draft.quantity} ${draft.quantity === 1 ? "prenda" : "prendas"}`;
   function extraLabel(id: string) {
     const cents = extraPrice(
       id,
@@ -190,9 +194,12 @@ export function Personalizer() {
     if (index === 1) setSide("back");
     if (index === 2) setSide("front");
     requestAnimationFrame(() => {
-      heading.current?.focus({ preventScroll: true });
-      if (window.innerWidth < 900)
-        heading.current?.scrollIntoView({
+      const title = heading.current;
+      if (!title) return;
+      title.focus({ preventScroll: true });
+      const bounds = title.getBoundingClientRect();
+      if (window.innerWidth <= 900 || bounds.top < 72 || bounds.bottom > window.innerHeight)
+        title.scrollIntoView({
           block: "start",
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
             .matches
@@ -370,8 +377,28 @@ export function Personalizer() {
           </li>
         ))}
       </ol>
+      <section className={editor.priceBar} aria-label="Precio del grupo">
+        <div className={editor.garmentSummary}>
+          <strong>{product?.name || "Prenda por elegir"}</strong>
+          <span>{draft.color}</span>
+        </div>
+        <button
+          type="button"
+          className={editor.groupPrice}
+          aria-describedby="editar-cantidad"
+          onClick={() => go(3)}
+        >
+          <strong aria-live="polite" aria-atomic="true">{unit !== null && draft.quantity !== null
+            ? `${euros(unit * draft.quantity)} en total` : "Precio a consultar"}</strong>
+          <span>{quantityLabel}{unit !== null && ` · ${euros(unit)}/ud.`}</span>
+        </button>
+        <span id="editar-cantidad" className="sr-only">Ver y editar la cantidad del grupo</span>
+        <button className={editor.mobileZoom} aria-haspopup="dialog" onClick={zoom}>
+          Ver prenda
+        </button>
+      </section>
       <div className={s.config}>
-        <aside className={s.preview} aria-label="Vista de la prenda">
+        <aside className={`${s.preview} ${editor.garmentPreview}`} aria-label="Vista de la prenda">
           <div className={s.previewTop}>
             {sideControls}
             <button
@@ -390,17 +417,12 @@ export function Personalizer() {
             final.
           </p>
         </aside>
-        <section className={s.panel} aria-label={STEPS[step]}>
-          <div className={editor.stepHeading}>
-            <div>
-              <span className={s.eyebrow}>Paso {step + 1} de 5</span>
-              <h2 ref={heading} tabIndex={-1}>
-                {STEPS[step]}
-              </h2>
-            </div>
-            <button className={editor.mobileZoom} aria-haspopup="dialog" onClick={zoom}>
-              Ver prenda
-            </button>
+        <section className={`${s.panel} ${editor.controls}`} aria-label={STEPS[step]}>
+          <div>
+            <span className={s.eyebrow}>Paso {step + 1} de 5</span>
+            <h2 ref={heading} tabIndex={-1}>
+              {STEPS[step]}
+            </h2>
           </div>
           {error && (
             <p className={s.error} role="alert">
@@ -432,10 +454,10 @@ export function Personalizer() {
               </div>
               {catalogNotice && <p className={s.muted}>{catalogNotice}</p>}
               <h3>Color · {draft.color}</h3>
-              <div className={s.colors} aria-label="Color de la prenda">
+              <div className={editor.swatches} role="group" aria-label="Color de la prenda">
                 {product?.colors.map((c) => (
                   <button
-                    className={s.color}
+                    className={editor.swatch}
                     key={c.name}
                     aria-label={c.name}
                     title={c.name}
@@ -447,7 +469,8 @@ export function Personalizer() {
                       });
                     }}
                   >
-                    <span style={{ background: hoodieMockupSwatch(c.frontImage, c.value) }} />
+                    <span aria-hidden="true" style={{ background: hoodieMockupSwatch(c.frontImage, c.value) }} />
+                    {c.name}
                   </button>
                 ))}
               </div>
@@ -468,7 +491,7 @@ export function Personalizer() {
           )}
           {step === 1 && (
             <>
-              <div className={s.designOptions} aria-label="Diseño de espalda">
+              <div className={`${s.designOptions} ${editor.designChoices}`} aria-label="Diseño de espalda">
                 {designs.map((d) => (
                   <button
                     className={s.designOption}

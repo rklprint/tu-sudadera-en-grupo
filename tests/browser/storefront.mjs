@@ -62,10 +62,73 @@ async function responsivePages(page, engine) {
       }
       if ([390, 1440].includes(width) && ['/','/personalizador'].includes(path)) {
         await page.screenshot({ path: output + [engine, width, path.slice(1) || 'portada'].join('-') + '.png' });
+        if (path === '/') {
+          const hero = page.locator('section').filter({ has: heading }).first();
+          await hero.screenshot({ path: output + [engine, width, 'hero'].join('-') + '.png' });
+          await page.locator('#precios').screenshot({ path: output + [engine, width, 'precios'].join('-') + '.png' });
+          await page.waitForLoadState('networkidle');
+        }
       }
       results.push({ engine, width, path });
     }
   }
+}
+
+async function checkGroupPricing(page, width) {
+  await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+  await page.goto(origin + '/');
+  const hero = page.locator('section').filter({ has: page.getByRole('heading', { level: 1 }) }).first();
+  const priceLink = hero.getByRole('link', { name: /Calcular precio/i });
+  const linkBounds = await priceLink.boundingBox();
+  assert.ok(linkBounds && linkBounds.y >= 0 && linkBounds.y + linkBounds.height <= page.viewportSize().height, 'Calcular precio visible en la primera pantalla a ' + width + ' px');
+  await priceLink.click();
+  await page.waitForURL(url => url.hash === '#precios');
+  const prices = page.getByRole('region', { name: /Calculad el precio de vuestro grupo/i });
+  const garments = prices.getByRole('group', { name: 'Prenda', exact: true });
+  const quantity = prices.getByRole('spinbutton', { name: 'Cantidad exacta' });
+  const slider = prices.getByRole('slider', { name: 'Ajustar cantidad de prendas' });
+  const result = prices.getByRole('status');
+  const customize = prices.getByRole('link', { name: 'Personalizar esta prenda' });
+  const money = (amount) => amount.toLocaleString('es-ES', {
+    style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  });
+  async function checkPrice(units, tier, unitPrice) {
+    assert.equal(await quantity.inputValue(), String(units));
+    assert.equal(await slider.inputValue(), String(Math.min(units, 100)));
+    await result.getByText('Tramo de ' + tier + ' prendas', { exact: true }).waitFor();
+    if (unitPrice === null) {
+      await result.getByText('A consultar', { exact: true }).waitFor();
+      assert.doesNotMatch(await result.innerText(), /€/);
+    } else {
+      await result.getByText(money(unitPrice) + ' / unidad', { exact: true }).waitFor();
+      await result.getByText(money(units * unitPrice) + ' en total · IVA incluido', { exact: true }).waitFor();
+    }
+  }
+  await checkPrice(25, '21–30', 26);
+  for (const [units, tier, unitPrice] of [[4, '1–4', null], [10, '5–10', 30], [11, '11–20', 28], [99, '76–99', 22], [100, '100+', null]]) {
+    await quantity.fill(String(units));
+    await checkPrice(units, tier, unitPrice);
+  }
+  await quantity.fill('');
+  assert.equal(await quantity.getAttribute('aria-invalid'), 'true');
+  assert.equal(await customize.count(), 0);
+  await quantity.fill('30');
+  await garments.getByRole('button', { name: /Camiseta personalizada/ }).click();
+  await checkPrice(30, '21–30', 11);
+  await slider.press('ArrowRight');
+  await checkPrice(31, '31–40', 9.5);
+  const target = new URL(await customize.getAttribute('href'), origin);
+  assert.equal(target.pathname, '/personalizador');
+  assert.equal(target.searchParams.get('productSlug'), 'camiseta-personalizada');
+  assert.equal(target.searchParams.get('quantity'), '31');
+  await customize.click();
+  await page.waitForURL(url => url.pathname === '/personalizador');
+  await page.getByRole('button', { name: /Camiseta personalizada/, pressed: true }).waitFor();
+  const steps = page.getByRole('list', { name: 'Pasos del personalizador' }).getByRole('button');
+  await steps.nth(3).click();
+  assert.equal(await page.getByRole('spinbutton', { name: 'Cantidad aproximada' }).inputValue(), '31');
+  await page.getByText(/294,50\s*€ en total · IVA incluido/).first().waitFor();
+  await page.waitForLoadState('networkidle');
 }
 
 async function checkConfigurator(page, engine) {
@@ -122,9 +185,19 @@ async function checkConfigurator(page, engine) {
     assert.ok(inside, engine + ' ' + style);
   }
   await page.getByLabel('Nombre sobre el diseño').fill('PROMOCIÓN');
-  await page.locator('textarea').fill('Ana\nMarcos\nMarta\nLeo\nAlba\nHugo\nLucía\nBruno\nInés\nPablo\nNora\nDani');
-  await view.getByRole('button', { name: /Ampliar/ }).click();
+  const names = 'Ana\nMarcos\nMarta\nLeo\nAlba\nHugo\nLucía\nBruno\nInés\nPablo\nNora\nDani';
+  await page.locator('textarea').fill(names);
+  const mobileZoom = page.getByRole('region', { name: 'Precio del grupo' }).getByRole('button', { name: 'Ver prenda', exact: true });
+  const buttonBounds = await mobileZoom.boundingBox();
+  assert.ok(buttonBounds && buttonBounds.y >= 0 && buttonBounds.y + buttonBounds.height <= page.viewportSize().height, 'Ver prenda sigue visible mientras se introducen nombres');
+  await mobileZoom.click();
   const zoom = page.getByRole('dialog');
+  await zoom.getByRole('img', { name: 'Gildan 18500 · Azul marino · Espalda' }).waitFor();
+  await page.keyboard.press('Escape');
+  await zoom.waitFor({ state: 'hidden' });
+  assert.equal(await mobileZoom.evaluate(el => el === document.activeElement), true);
+  assert.equal(await page.locator('textarea').inputValue(), names);
+  await view.getByRole('button', { name: /Ampliar/ }).click();
   await zoom.waitFor();
   const detailedPhoto = zoom.getByRole('img', { name: 'Gildan 18500 · Azul marino · Espalda' });
   await detailedPhoto.evaluate(img => img.decode());
@@ -179,10 +252,11 @@ for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
     });
     page.on('pageerror', error => errors.push(error.message));
     await responsivePages(page, engine);
+    for (const width of [390, 1440]) await checkGroupPricing(page, width);
     await checkConfigurator(page, engine);
     assert.ok(dataResponses.some(status => status === 200), engine + ' must load same-origin Next page data');
     assert.deepEqual(errors, [], engine);
-    console.log(engine + ': 42 combinaciones de página y ancho, 36 fotos, 3 diseños, zoom, logo y consulta.');
+    console.log(engine + ': 42 combinaciones de página y ancho, selector de precios y continuidad de cantidad, 36 fotos, 3 diseños, zoom, logo y consulta.');
   } finally {
     await browser.close();
     await writeFile(output + 'anchos.json', JSON.stringify(results, null, 2));

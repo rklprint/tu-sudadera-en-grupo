@@ -11,6 +11,7 @@ export function LaunchHeader() {
   const links = (
     <>
       <Link href="/#prendas">Prendas</Link>
+      <Link href="/#precios">Precios</Link>
       <Link href="/disenos">Diseños</Link>
       <Link href="/#como-funciona">Cómo funciona</Link>
       <Link href="/presupuesto">Presupuesto</Link>
@@ -24,6 +25,11 @@ export function LaunchHeader() {
       <a className={s.skip} href="#contenido">
         Saltar al contenido
       </a>
+      <div className={s.offerStrip}>
+        <span>Precios con IVA incluido</span>
+        <span>Nombre individual incluido</span>
+        <span>Envío conjunto a Península incluido</span>
+      </div>
       <header className={`${s.header} ${s.wrap}`}>
         <Link
           className={s.brand}
@@ -58,6 +64,7 @@ export function LaunchFooter() {
         <p>Vuestra historia, para llevarla puesta.</p>
       </div>
       <nav aria-label="Contacto y condiciones">
+        <Link href="/#precios">Calcular precio del grupo</Link>
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>
         <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">

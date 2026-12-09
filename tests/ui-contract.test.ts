@@ -28,6 +28,21 @@ test('changing a product preserves the draft and uses the matching color pair on
   assert.match(color.frontImage!,/camiseta\/verde-oliva\/front/);assert.match(color.backImage!,/camiseta\/verde-oliva\/back/);
   assert.equal(productForDraft({...original,productSlug:'missing'}),undefined);
 });
+test('calculator links keep the chosen product, quantity and color when saved and restored', () => {
+  for (const product of DEFAULT_CATALOG) {
+    for (const quantity of [1, 4, 25, 99, 100, 250, 10000]) {
+      const query = new URLSearchParams({ productSlug: product.slug, quantity: String(quantity), color: 'Verde oliva' });
+      const draft = draftFromQuery(query);
+      assert.equal(productForDraft(draft)?.slug, product.slug);
+      assert.equal(draft.quantity, quantity);
+      assert.equal(draft.color, 'Verde oliva');
+      assert.deepEqual(storedDraft(JSON.stringify({ savedAt: Date.now(), design: draft })), draft);
+      if (quantity < 5 || quantity >= 100) {
+        assert.equal(pricingForSelection(product, quantity, selectionForDraft(draft, product)).quotedUnitPriceCents, null);
+      }
+    }
+  }
+});
 test('all group price boundaries are preserved, unknown and 1–4 / 100+ remain a consultation',()=>{
   for(const p of DEFAULT_CATALOG)for(const quantity of [1,4,5,10,11,20,21,30,31,40,41,50,51,75,76,99,100,250]){
     const d={...DEFAULT_DRAFT,productSlug:p.slug,quantity};
