@@ -49,7 +49,7 @@ export function GarmentCard({ product }: { product: CatalogProduct }) {
         </header>
         {product.colors.length > 0 && <div className={s.swatches} aria-label={`Colores de ${product.model}`}>
           {product.colors.map((variant) => (
-            <Link key={variant.name} href={garmentLink(product, variant.name)}
+            <Link prefetch={false} key={variant.name} href={garmentLink(product, variant.name)}
               aria-label={`Probar ${item} en ${variant.name.toLowerCase()}`} title={variant.name}>
               <i style={{ backgroundColor: hoodieMockupSwatch(variant.frontImage, variant.value) }} />
             </Link>
@@ -112,7 +112,7 @@ export function DesignGallery({ products, limit }: { products: readonly CatalogP
   const visible = Array.from(entries.values()).sort((a, b) => a.design.order - b.design.order).slice(0, limit);
   return (
     <div className={s.designGrid}>{visible.map(({ design, product }) => (
-      <Link className={s.designCard} key={design.id} href={garmentLink(product, coverColor(product)?.name, design.id)}>
+      <Link prefetch={false} className={s.designCard} key={design.id} href={garmentLink(product, coverColor(product)?.name, design.id)}>
         <div className={s.designPrint} data-monochrome={design.preview?.recolorable || undefined}>
           <Image unoptimized src={design.thumbnail || design.file} alt="" width={350} height={350} />
         </div>

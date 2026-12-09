@@ -50,11 +50,11 @@ export default async function Home() {
         </section>
         <nav className={c.ribbon} aria-label="Sudaderas por tipo de grupo">
           <div>
-            <Link href="/sudaderas-colegios-institutos">Colegios e institutos</Link><i aria-hidden="true">✳</i>
-            <Link href="/sudaderas-fin-de-curso">Fin de curso</Link><i aria-hidden="true">✳</i>
-            <Link href="/sudaderas-viaje-estudios">Viajes de estudios</Link><i aria-hidden="true">✳</i>
-            <Link href="/sudaderas-penas">Peñas</Link><i aria-hidden="true">✳</i>
-            <Link href="/sudaderas-equipos-clubes">Equipos y clubes</Link>
+            <Link prefetch={false} href="/sudaderas-colegios-institutos">Colegios e institutos</Link><i aria-hidden="true">✳</i>
+            <Link prefetch={false} href="/sudaderas-fin-de-curso">Fin de curso</Link><i aria-hidden="true">✳</i>
+            <Link prefetch={false} href="/sudaderas-viaje-estudios">Viajes de estudios</Link><i aria-hidden="true">✳</i>
+            <Link prefetch={false} href="/sudaderas-penas">Peñas</Link><i aria-hidden="true">✳</i>
+            <Link prefetch={false} href="/sudaderas-equipos-clubes">Equipos y clubes</Link>
           </div>
         </nav>
         <div id="presupuesto">

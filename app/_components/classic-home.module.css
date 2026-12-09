@@ -36,7 +36,7 @@
 .stage {
   position: relative; isolation: isolate; overflow: hidden;
   aspect-ratio: 1.13;
-  background-color: #b6e2f5;
+  background-color: #9ed8f4;
   background-image: linear-gradient(90deg, #153e5e13 1px, transparent 1px), linear-gradient(#153e5e13 1px, transparent 1px);
   background-size: 42px 42px;
   border: 1px solid #90bfd4; border-radius: 5px 16% 5px 5px;
@@ -44,15 +44,23 @@
 .stage::before {
   content: ""; z-index: -1; position: absolute; width: 45%; aspect-ratio: 1;
   right: -20%; top: -17%; border: 1px solid #6093ae;
-  border-radius: 50%; box-shadow: 0 0 0 15px #b6e2f5, 0 0 0 16px #75a6bf, 0 0 0 31px #b6e2f5, 0 0 0 32px #75a6bf;
+  border-radius: 50%; box-shadow: 0 0 0 15px #9ed8f4, 0 0 0 16px #75a6bf, 0 0 0 31px #9ed8f4, 0 0 0 32px #75a6bf;
 }
 .print {
   position: absolute; display: block; background: #fff; padding: 1.15% 1.15% 0;
   box-shadow: 0 7px 18px #122e452e; border: 1px solid #15243b1c; text-decoration: none;
   transition: transform .18s ease-out;
 }
-.back { width: 54%; top: 5.5%; left: 7%; transform: rotate(-7deg); }
+.back { width: 57%; top: 5.5%; left: 7%; transform: rotate(-7deg); }
 .front { width: 42%; bottom: 6%; right: 4.5%; transform: rotate(7deg); }
+.galleryLink {
+  position: absolute; top: 9%; right: 9%; display: grid; align-content: center;
+  width: clamp(52px, 12%, 78px); aspect-ratio: 1;
+  background: #eaff69; border: 1px solid #243b4929; border-radius: 50%;
+  text-align: center; text-transform: uppercase; text-decoration: none; line-height: 1.15;
+  font-weight: 780; font-size: clamp(.55rem, .75vw, .7rem); transform: rotate(8deg);
+}
+.galleryLink:hover { text-decoration: underline; }
 .back:is(:hover, :focus-visible) { transform: rotate(-5deg) translateY(-2px); }
 .front:is(:hover, :focus-visible) { transform: rotate(5deg) translateY(-2px); }
 .print:focus-visible { z-index: 3; }

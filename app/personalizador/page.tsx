@@ -13,12 +13,6 @@ export default function PersonalizerPage() {
     <div className={s.site}>
       <LaunchHeader />
       <main id="contenido" className={s.wrap}>
-        <div className={s.intro}>
-          <h1>Personaliza vuestra prenda.</h1>
-          <p>
-            Elige sudadera o camiseta, prueba los estampados y mira cuánto cuesta para vuestro grupo.
-          </p>
-        </div>
         <Personalizer />
       </main>
       <LaunchFooter />

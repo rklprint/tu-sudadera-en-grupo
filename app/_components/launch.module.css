@@ -943,14 +943,7 @@
     gap: 28px;
   }
 }
-@media (max-width: 640px) {
-  .wrap {
-    width: calc(100% - 32px);
-  }
-  .header {
-    padding-block: 14px;
-    gap: 14px;
-  }
+@media (max-width: 790px) {
   .nav {
     display: none;
   }
@@ -981,6 +974,15 @@
     min-height: 44px;
     padding: 8px;
     text-decoration: none;
+  }
+}
+@media (max-width: 640px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .header {
+    padding-block: 14px;
+    gap: 14px;
   }
   .hero {
     grid-template-columns: 1fr;

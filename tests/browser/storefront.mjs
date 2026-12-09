@@ -61,6 +61,15 @@ async function responsivePages(page, engine) {
         assert.fail(JSON.stringify({engine, path, width, bounds, overflow}));
       }
       if ([390, 1440].includes(width) && ['/','/personalizador'].includes(path)) {
+        if (path === '/personalizador') {
+          const preview = page.getByRole('complementary', { name: 'Vista de la prenda' });
+          const visibleCanvas = await preview.locator('.product-preview-frame').evaluate(frame => {
+            const box = frame.parentElement.getBoundingClientRect();
+            return { top: box.top, bottom: box.bottom, height: box.height };
+          });
+          assert.ok(visibleCanvas.height > 0 && visibleCanvas.top >= 0 && visibleCanvas.bottom <= page.viewportSize().height + 1,
+            'La prenda completa cabe en la primera pantalla: ' + JSON.stringify({ width, ...visibleCanvas }));
+        }
         await page.screenshot({ path: output + [engine, width, path.slice(1) || 'portada'].join('-') + '.png' });
         if (path === '/') {
           const hero = page.locator('section').filter({ has: heading }).first();

@@ -1,3 +1,31 @@
+.workspaceHeading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 48px);
+  padding-block: 16px;
+}
+
+.workspaceHeading h1 {
+  font-size: clamp(1.9rem, 3vw, 2.8rem);
+  line-height: 1;
+}
+
+.workspaceHeading em {
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+
+.workspaceHeading .stepList {
+  margin: 0;
+}
+
+.workspaceHeading .stepList button {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
 .zoomBar {
   display: flex;
   align-items: center;
@@ -13,7 +41,7 @@
   align-items: center;
   gap: 16px;
   padding: 6px 16px;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   border-radius: 16px;
   background: var(--ink);
   color: white;
@@ -65,6 +93,26 @@
 
 .garmentPreview[class] {
   top: 76px;
+  padding: 12px;
+}
+
+.garmentPreview .normalCanvas {
+  width: min(100%, max(190px, calc(100svh - 360px)));
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+/* The nine supplied hoodie pairs share a white border. Crop the photo and print together. */
+.normalCanvas :global(.product-preview-frame[data-hoodie-mockup]:has(.product-preview-photo)) {
+  transform: translateY(-6.875%) scale(1.25);
+}
+
+.normalCanvas :global(.product-preview-frame[data-calibrated="true"]:not([data-hoodie-mockup]):has(.product-preview-photo)) {
+  transform: scale(1.08);
+}
+
+.garmentPreview p {
+  margin: 3px auto 0;
 }
 
 .controls :is(button, input, textarea, select, summary) {
@@ -212,6 +260,12 @@
 }
 
 @media (max-width: 900px) {
+  .workspaceHeading {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-block: 12px;
+  }
+
   .priceBar .mobileZoom {
     display: inline-flex;
     align-items: center;
@@ -271,13 +325,14 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  .stepList button {
+  .workspaceHeading .stepList button {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 5px 1px;
+    gap: 2px;
+    min-height: 44px;
+    padding: 3px 1px;
     font-size: 11px;
     line-height: 1.2;
   }

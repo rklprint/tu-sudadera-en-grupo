@@ -344,39 +344,24 @@ export function Personalizer() {
     );
   return (
     <>
-      {saved && (
-        <div className={s.saved}>
-          <span>Tienes una idea guardada en este navegador.</span>
-          <button
-            className={s.quiet}
-            onClick={() => {
-              logoRequest.current++;
-              setDraft(saved);
-              setMessage("Borrador recuperado.");
-            }}
-          >
-            Recuperar
-          </button>
-          <button className={s.quiet} onClick={removeSaved}>
-            Eliminar guardado
-          </button>
-        </div>
-      )}
-      <ol className={`${s.steps} ${editor.stepList}`} aria-label="Pasos del personalizador">
-        {STEPS.map((label, i) => (
-          <li key={label}>
-            <button
-              className={s.step}
-              aria-current={step === i ? "step" : undefined}
-              onClick={() => go(i)}
-            >
-              <b>{i + 1}</b>
-              <span className={editor.fullStep}>{label}</span>
-              <span className={editor.compactStep}>{COMPACT_STEPS[i]}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
+      <div className={editor.workspaceHeading}>
+        <h1>Diseña tu <em>prenda.</em></h1>
+        <ol className={`${s.steps} ${editor.stepList}`} aria-label="Pasos del personalizador">
+          {STEPS.map((label, i) => (
+            <li key={label}>
+              <button
+                className={s.step}
+                aria-current={step === i ? "step" : undefined}
+                onClick={() => go(i)}
+              >
+                <b>{i + 1}</b>
+                <span className={editor.fullStep}>{label}</span>
+                <span className={editor.compactStep}>{COMPACT_STEPS[i]}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
       <section className={editor.priceBar} aria-label="Precio del grupo">
         <div className={editor.garmentSummary}>
           <strong>{product?.name || "Prenda por elegir"}</strong>
@@ -409,12 +394,9 @@ export function Personalizer() {
               Ampliar ↗
             </button>
           </div>
-          <div className={s.previewImage}>{renderPreview()}</div>
+          <div className={`${s.previewImage} ${editor.normalCanvas}`}>{renderPreview()}</div>
           <p className={s.previewCaption}>
-            {product?.model || "Prenda"} · {draft.color}
-            <br />
-            Vista orientativa. Ajustaremos tamaño y contraste en la maqueta
-            final.
+            {product?.model || "Prenda"} · {draft.color} · Vista orientativa
           </p>
         </aside>
         <section className={`${s.panel} ${editor.controls}`} aria-label={STEPS[step]}>
@@ -424,6 +406,19 @@ export function Personalizer() {
               {STEPS[step]}
             </h2>
           </div>
+          {saved && (
+            <div className={s.saved}>
+              <span>Tienes una idea guardada en este navegador.</span>
+              <button className={s.quiet} onClick={() => {
+                logoRequest.current++;
+                setDraft(saved);
+                setMessage("Borrador recuperado.");
+              }}>
+                Recuperar
+              </button>
+              <button className={s.quiet} onClick={removeSaved}>Eliminar guardado</button>
+            </div>
+          )}
           {error && (
             <p className={s.error} role="alert">
               {error}

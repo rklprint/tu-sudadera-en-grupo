@@ -21,7 +21,7 @@ export function GarmentLookbook({ product }: { product: CatalogProduct }) {
   return (
     <div className={c.stage} aria-label="Ejemplos de personalización">
       {back?.backImage && (
-        <Link className={`${c.print} ${c.back}`} href={garmentLink(product, back.name, design?.id) + (design ? "&" + example : "")}
+        <Link prefetch={false} className={`${c.print} ${c.back}`} href={garmentLink(product, back.name, design?.id) + (design ? "&" + example : "")}
           aria-label={`Probar ${product.name.toLowerCase()} en ${back.name.toLowerCase()}${design ? " con X y nombres" : ""}`}>
           <div className={c.sheet}>
             <div className={c.canvas}>
@@ -41,7 +41,7 @@ export function GarmentLookbook({ product }: { product: CatalogProduct }) {
         </Link>
       )}
       {front?.frontImage && (
-        <Link className={`${c.print} ${c.front}`} href={garmentLink(product, front.name) + "&side=front&frontType=name&frontText=CLASE"}
+        <Link prefetch={false} className={`${c.print} ${c.front}`} href={garmentLink(product, front.name) + "&side=front&frontType=name&frontText=CLASE"}
           aria-label={`Probar ${product.name.toLowerCase()} en ${front.name.toLowerCase()} con nombre en el pecho`}>
           <div className={c.sheet}>
             <div className={c.canvas}>
@@ -52,6 +52,7 @@ export function GarmentLookbook({ product }: { product: CatalogProduct }) {
           <span className={c.caption}>Pecho · {front.name}<b aria-hidden="true">↗</b></span>
         </Link>
       )}
+      {design && <Link className={c.galleryLink} href="/disenos">Ver más<br />diseños ↗</Link>}
     </div>
   );
 }

@@ -71,7 +71,7 @@ export function GroupPriceSelector({ products, reference }: { products: readonly
                 </>
               )}
             </div>
-            {valid && <Link className={s.cta} href={{ pathname: "/personalizador", query: { productSlug: product.slug, quantity } }}>
+            {valid && <Link prefetch={false} className={s.cta} href={{ pathname: "/personalizador", query: { productSlug: product.slug, quantity } }}>
               Personalizar esta prenda <span aria-hidden="true">↗</span>
             </Link>}
             {reference && <p className={s.note}>Tarifas de referencia. Confirmaremos el precio y la disponibilidad en la propuesta.</p>}
