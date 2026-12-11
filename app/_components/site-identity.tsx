@@ -20,6 +20,7 @@ export function SiteIdentity() {
         "@type": "Organization",
         "@id": organizationId,
         url,
+        logo: new URL(BRAND.logo, url).href,
         name: SITE_NAME,
         email: CONTACT_EMAIL,
         telephone: CONTACT_PHONE_HREF.slice(4),

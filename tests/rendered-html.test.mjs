@@ -49,6 +49,7 @@ test("renders the public homepage with production metadata", async () => {
   const organization = graph.find((entry) => entry["@type"] === "Organization");
   const site = graph.find((entry) => entry["@type"] === "WebSite");
   assert.equal(organization.name, "Tu Sudadera en Grupo");
+  assert.equal(organization.logo, canonicalOrigin + "/brand/oso-tsg.jpg");
   assert.equal(site.publisher["@id"], organization["@id"]);
   assert.equal(site.url, canonicalOrigin + "/");
   assert.doesNotMatch(html, /codex-preview/i);

@@ -25,16 +25,17 @@ type ProductPreviewOverlay = {
   live?: { year: string; names: string };
 };
 
-export function ProductPreview({ product, color, side, design, summary, overlay, sleeve, fullResolution = false, onLoad, onAssetError }: {
+export function ProductPreview({ product, color, side, design, summary, overlay, sleeve, fullResolution = false, animateSideChange = false, onLoad, onAssetError }: {
   product: CatalogProduct; color: CatalogColor; side: 'front' | 'back';
   design?: CatalogDesign; summary: string; overlay: ProductPreviewOverlay; sleeve?: SleeveSelection; fullResolution?: boolean; onLoad: () => void;
-  onAssetError: (src: string) => void;
+  animateSideChange?: boolean; onAssetError: (src: string) => void;
 }) {
   const variant = product.colors.find(item => item.name === color.name && item.value === color.value);
   const src = side === 'front' ? variant?.frontImage : variant?.backImage;
   const definitiveHoodie = product.slug === 'sudadera-gildan-18500' && isDefinitiveHoodieMockup(src, side);
   const [failed, setFailed] = useState('');
   const [failedMobilePhoto, setFailedMobilePhoto] = useState('');
+  const [loadedPhoto, setLoadedPhoto] = useState<{ src: string; side: typeof side; turned: boolean } | null>(null);
   const mobilePhoto = src && !fullResolution ? storefrontPhoto(src, side) : undefined;
   const [failedDesign, setFailedDesign] = useState('');
   const [failedFlag, setFailedFlag] = useState('');
@@ -45,12 +46,19 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
   const live = Boolean(overlay.live && design && supportsLiveDesign(design.id, design.file));
   const backName = (overlay.backName?.trim() || 'NOMBRE').slice(0, 18).toUpperCase();
   const printStyle = { '--preview-print': overlay.printColor } as CSSProperties;
-  return <div className="product-preview-frame" data-calibrated={Boolean(placement)} data-hoodie-mockup={definitiveHoodie || undefined} style={printStyle}>
+  return <div className="product-preview-frame" data-calibrated={Boolean(placement)} data-hoodie-mockup={definitiveHoodie || undefined}
+    data-loading-photo={animateSideChange && src && src !== failed && src !== loadedPhoto?.src || undefined}
+    data-turn={loadedPhoto && loadedPhoto.src === src && loadedPhoto.turned || undefined} style={printStyle}>
     {src && failed !== src ? <>
       <picture key={src} className="product-preview-photo">
         {mobilePhoto && mobilePhoto !== src && mobilePhoto !== failedMobilePhoto && <source media="(max-width: 900px)" srcSet={mobilePhoto} />}
         <Image unoptimized src={src} alt={`${product.model} · ${color.name} · ${side === 'front' ? 'Delante' : 'Espalda'}`}
-          width={definitiveHoodie ? 1139 : 2000} height={definitiveHoodie ? 1381 : 2000} loading="eager" onLoad={onLoad}
+          width={definitiveHoodie ? 1139 : 2000} height={definitiveHoodie ? 1381 : 2000} loading="eager" onLoad={() => {
+            if (animateSideChange) setLoadedPhoto(previous => previous?.src === src ? previous : {
+              src, side, turned: previous !== null && previous.side !== side,
+            });
+            onLoad();
+          }}
           onError={(event) => {
             if (mobilePhoto && mobilePhoto !== src && event.currentTarget.currentSrc.endsWith(mobilePhoto)) {
               setFailedMobilePhoto(mobilePhoto);

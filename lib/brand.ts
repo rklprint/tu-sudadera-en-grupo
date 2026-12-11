@@ -1,6 +1,7 @@
 /** Commercial copy reconfirmed by the owner on 2026-10-13. Prices live in catalog.ts. */
 export const BRAND = {
   name: "Tu Sudadera en Grupo",
+  logo: "/brand/oso-tsg.jpg",
   instagram: "https://www.instagram.com/tusudaderaengrupo/",
   handle: "@tusudaderaengrupo",
   promise: "Vuestra historia, para llevarla puesta.",

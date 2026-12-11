@@ -12,8 +12,7 @@ export function InspirationViewer({ front, back, color, design, href }: {
   front: ReactNode; back: ReactNode; color: string; design: string; href: string;
 }) {
   const section = useRef<HTMLElement>(null);
-  const scrollZone = useRef<boolean | undefined>(undefined);
-  const [interactive, setInteractive] = useState(false);
+  const manual = useRef(false);
   const [side, setSide] = useState<"front" | "back">("front");
 
   useEffect(() => {
@@ -24,14 +23,12 @@ export function InspirationViewer({ front, back, color, design, href }: {
     let frame = 0;
     function update() {
       frame = 0;
-      const pastFront = inBackHalf(element!);
-      if (pastFront !== scrollZone.current) {
-        scrollZone.current = pastFront;
-        setSide(pastFront ? "back" : "front");
+      if (element && active && motion.matches && !manual.current) {
+        setSide(inBackHalf(element) ? "back" : "front");
       }
     }
     function schedule() {
-      if (motion.matches && active && !frame) frame = requestAnimationFrame(update);
+      if (!manual.current && motion.matches && active && !frame) frame = requestAnimationFrame(update);
     }
     const inView = new IntersectionObserver(([entry]) => {
       active = entry.isIntersecting;
@@ -47,53 +44,46 @@ export function InspirationViewer({ front, back, color, design, href }: {
         );
       }
     });
-    function configure() {
-      setInteractive(motion.matches);
-      scrollZone.current = undefined;
-      schedule();
-    }
-    configure();
     inView.observe(element);
     document.querySelectorAll("[data-scroll-reveal] > article").forEach(card => reveal.observe(card));
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
-    motion.addEventListener("change", configure);
+    motion.addEventListener("change", schedule);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      motion.removeEventListener("change", configure);
+      motion.removeEventListener("change", schedule);
       inView.disconnect();
       reveal.disconnect();
     };
   }, []);
 
   function choose(view: "front" | "back") {
-    if (section.current) scrollZone.current = inBackHalf(section.current);
+    manual.current = true;
     setSide(view);
   }
 
   return (
-    <section ref={section} aria-label="Un diseño por delante y por detrás" className={styles.track}
-      data-interactive={interactive || undefined}>
+    <section ref={section} aria-label="Un diseño por delante y por detrás" className={styles.track}>
       <div className={styles.spread}>
         <div className={styles.notes}>
           <h3>Una sudadera,<br /><em>dos caras.</em></h3>
           <p>CLASE en el pecho. En la espalda, PROMO sobre el diseño {design}. Ambas caras en {color.toLowerCase()}.</p>
-          {interactive && <>
+          <div className={styles.controls}>
             <div className={ui.toggle} role="group" aria-label="Cara del ejemplo">
               <button type="button" aria-pressed={side === "front"} onClick={() => choose("front")}>Delante</button>
               <button type="button" aria-pressed={side === "back"} onClick={() => choose("back")}>Espalda</button>
             </div>
             <a className={ui.button} href={href + "&side=" + side}>Probar este diseño ↗</a>
-          </>}
+          </div>
         </div>
         <div className={styles.photos}>
           {(["front", "back"] as const).map(view => (
-            <figure key={view} aria-hidden={interactive && view !== side || undefined} data-current={view === side}>
+            <figure key={view} data-current={view === side}>
               {view === "front" ? front : back}
               <figcaption>{view === "front" ? "Delante" : "Espalda"} · {color}</figcaption>
-              {!interactive && <a className={ui.secondary} href={href + "&side=" + view}>Probar este diseño · {view === "front" ? "delante" : "espalda"} ↗</a>}
+              <a className={ui.secondary} href={href + "&side=" + view}>Probar este diseño · {view === "front" ? "delante" : "espalda"} ↗</a>
             </figure>
           ))}
         </div>

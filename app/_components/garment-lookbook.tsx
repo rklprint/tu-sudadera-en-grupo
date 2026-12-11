@@ -5,6 +5,7 @@ import { canPreviewDesign, type CatalogDesign } from "@/lib/customization-catalo
 import { storefrontPhoto } from "@/lib/storefront-photo";
 import { garmentLink } from "./catalog-presentation";
 import { InspirationViewer } from "./inspiration-viewer";
+import { LookbookStage } from "./lookbook-stage";
 import c from "./classic-home.module.css";
 
 function exampleDesign(product: CatalogProduct) {
@@ -63,7 +64,7 @@ export function GarmentLookbook({ product }: { product: CatalogProduct }) {
   const example = new URLSearchParams({ printColor: "Azul claro", designFields: JSON.stringify({ name: "PROMO" }) });
   if (!front && !back) return null;
   return (
-    <div className={c.stage} aria-label="Ejemplos de personalización">
+    <LookbookStage>
       {back?.backImage && (
         <Link prefetch={false} className={`${c.print} ${c.back}`} href={garmentLink(product, back.name, design?.id) + (design ? "&" + example : "")}
           aria-label={`Probar ${product.name.toLowerCase()} en ${back.name.toLowerCase()}${design ? " con X y nombres" : ""}`}>
@@ -79,6 +80,6 @@ export function GarmentLookbook({ product }: { product: CatalogProduct }) {
         </Link>
       )}
       {design && <Link prefetch={false} className={c.galleryLink} href="/disenos">Ver más<br />diseños ↗</Link>}
-    </div>
+    </LookbookStage>
   );
 }

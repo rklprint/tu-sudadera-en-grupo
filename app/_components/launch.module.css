@@ -112,19 +112,6 @@
   margin-top: 2px;
 }
 .brand > span:nth-child(2) { text-transform: uppercase; }
-.mark {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: var(--ink);
-  color: var(--sky);
-  font-weight: 900;
-  font-size: 18px;
-  letter-spacing: -3px;
-  padding-right: 3px;
-}
 .nav {
   display: flex;
   align-items: center;
@@ -1161,34 +1148,6 @@
   }
 }
 
-.mark {
-  position: relative;
-  display: block;
-  color: white;
-  letter-spacing: normal;
-  box-shadow: 4px 4px 0 #9ed8f4;
-  transform: rotate(-4deg);
-}
-.mark > * {
-  position: absolute;
-  font-style: normal;
-  font-weight: 950;
-  line-height: 1;
-  font-size: 12px;
-}
-.mark i {
-  left: 9px;
-  top: 8px;
-}
-.mark b {
-  left: 20px;
-  top: 18px;
-  font-size: 15px;
-}
-.mark em {
-  right: 7px;
-  bottom: 7px;
-}
 
 /* Keep input text readable without focus zoom and touch controls comfortably tappable. */
 .field input,

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { BearMark } from "./bear-mark";
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE,
@@ -35,11 +36,7 @@ export function LaunchHeader() {
           className={s.brand}
           href="/"
         >
-          <span className={s.mark}>
-            <i>T</i>
-            <b>S</b>
-            <em>G</em>
-          </span>
+          <BearMark />
           <span>
             Tu sudadera<small>en grupo</small>
           </span>
@@ -60,7 +57,7 @@ export function LaunchFooter() {
   return (
     <footer className={`${s.footer} ${s.wrap}`}>
       <div>
-        <strong>{BRAND.name}</strong>
+        <Link prefetch={false} href="/" className={s.brand}><BearMark /><strong>{BRAND.name}</strong></Link>
         <p>Vuestra historia, para llevarla puesta.</p>
       </div>
       <nav aria-label="Contacto y condiciones">

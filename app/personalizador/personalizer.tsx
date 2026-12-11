@@ -324,6 +324,7 @@ export function Personalizer() {
   const renderPreview = (fullResolution = false, previewSide = side) =>
     product && color ? (
       <ProductPreview
+        animateSideChange
         fullResolution={fullResolution}
         product={product}
         color={color}

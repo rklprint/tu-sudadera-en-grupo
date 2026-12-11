@@ -1,12 +1,13 @@
 import { LegacyStyles } from './legacy-styles';
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { BearMark } from "./bear-mark";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/contact";
 import { WhatsAppLink } from "@/app/_components/whatsapp-link";
 
 
 export function FlowBrand() {
-  return <><LegacyStyles/><span className="flow-brand-mark"><i>T</i><b>S</b><em>G</em></span></>;
+  return <><LegacyStyles/><BearMark /></>;
 }
 
 export function FlowHeader({ current }: { current?: "quote" | "order" }) {
@@ -34,7 +35,7 @@ export function FlowSteps({ active }: { active: 1 | 2 | 3 | 4 }) {
 
 export function FlowFooter() {
   return <footer className="flow-footer">
-    <span>© 2026 Tu Sudadera en Grupo</span>
+    <Link href="/" className="flow-brand"><BearMark /><span>© 2026 Tu Sudadera en Grupo</span></Link>
     <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
     <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>
     <WhatsAppLink source="flow_footer" />

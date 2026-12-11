@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CatalogProduct } from "@/lib/catalog";
 import s from "./group-price-selector.module.css";
 
@@ -22,6 +22,20 @@ export function GroupPriceSelector({ products, reference }: { products: readonly
   const tier = valid && product?.priceTiers.find((t) => quantity >= t.min && (t.max === null || quantity <= t.max));
   const unitPrice = tier && !product.quoteOnly ? tier.unitPriceCents : null;
   const tierLabel = tier ? tier.label : quantity < 5 ? "1–4" : null;
+  const price = useRef<HTMLElement>(null);
+  const priceBand = valid && product ? [product.slug, tierLabel, unitPrice].join("/") : null;
+  const lastBand = useRef(priceBand);
+
+  useEffect(() => {
+    if (!priceBand || priceBand === lastBand.current) return;
+    lastBand.current = priceBand;
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    const highlight = price.current?.animate?.(
+      [{ color: "#246786", transform: "translateY(3px)" }, { color: "#0b1830", transform: "none" }],
+      { duration: 280, easing: "ease-out" },
+    );
+    return () => highlight?.cancel();
+  }, [priceBand]);
 
   return (
     <section id="precios" className={s.section} aria-labelledby="group-price-heading">
@@ -62,10 +76,10 @@ export function GroupPriceSelector({ products, reference }: { products: readonly
                 <>
                   <span>{tierLabel ? `Tramo de ${tierLabel} prendas` : `${quantity} prendas`}</span>
                   {unitPrice !== null ? <>
-                    <strong>{euros(unitPrice)} <small>/ unidad</small></strong>
+                    <strong ref={price}>{euros(unitPrice)} <small>/ unidad</small></strong>
                     <p>{euros(unitPrice * quantity)} en total · IVA incluido</p>
                   </> : <>
-                    <strong>A consultar</strong>
+                    <strong ref={price}>A consultar</strong>
                     <p>Os prepararemos un precio para esta cantidad.</p>
                   </>}
                 </>

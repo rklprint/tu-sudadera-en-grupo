@@ -168,6 +168,13 @@ async function checkInspiration(page, width) {
   await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(origin);
+  const stage = page.getByRole('group', { name: 'Ejemplos de personalización' });
+  const frontCard = stage.getByRole('link', { name: /con nombre en el pecho/ });
+  const cardShift = () => frontCard.evaluate(el => getComputedStyle(el).translate);
+  const initialShift = await cardShift();
+  await page.evaluate(() => window.scrollBy({ top: 220, behavior: 'instant' }));
+  await page.waitForFunction(el => parseFloat(el.style.getPropertyValue('--spread')) > 0, await stage.elementHandle());
+  assert.notEqual(await cardShift(), initialShift, 'El frontal descubre la espalda al bajar');
   const story = page.getByRole('region', { name: 'Un diseño por delante y por detrás' });
   await story.evaluate(el => window.scrollTo({ top: el.offsetTop - 60, behavior: 'instant' }));
   const controls = story.getByRole('group', { name: 'Cara del ejemplo' });
@@ -175,6 +182,12 @@ async function checkInspiration(page, width) {
   await story.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top + innerHeight * .2, behavior: 'instant' }));
   await controls.getByRole('button', { name: 'Espalda', pressed: true }).waitFor();
   await controls.getByRole('button', { name: 'Delante' }).click();
+  // Cross the automatic threshold in both directions after choosing by hand.
+  await story.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top - 60, behavior: 'instant' }));
+  await controls.getByRole('button', { name: 'Delante', pressed: true }).waitFor();
+  await story.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top + innerHeight * .2, behavior: 'instant' }));
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await controls.getByRole('button', { name: 'Delante' }).getAttribute('aria-pressed'), 'true');
   const link = story.getByRole('link', { name: /Probar este diseño/ });
   assert.equal(new URL(await link.getAttribute('href'), origin).searchParams.get('side'), 'front');
   await link.click();
@@ -184,8 +197,12 @@ async function checkInspiration(page, width) {
   await view.getByRole('img', { name: /Nombre sobre el diseño: PROMO/ }).waitFor();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(origin);
-  await story.getByRole('link', { name: /Probar este diseño · delante/ }).waitFor();
-  assert.equal(await story.getByRole('figure').count(), 2);
+  assert.equal(await cardShift(), 'none');
+  await controls.getByRole('button', { name: 'Espalda' }).focus();
+  await page.keyboard.press('Enter');
+  await controls.getByRole('button', { name: 'Espalda', pressed: true }).waitFor();
+  assert.equal(await story.getByRole('figure').count(), 1);
+  assert.equal(await story.locator('figure[data-current="true"]').evaluate(el => getComputedStyle(el).transitionDuration), '0s');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
 

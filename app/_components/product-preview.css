@@ -12,6 +12,16 @@
   height: 100%;
   object-fit: contain;
 }
+@media (scripting: enabled) {
+  .product-preview-frame[data-loading-photo] { visibility: hidden; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .product-preview-frame[data-turn] { animation: garment-side-in .2s ease-out; }
+}
+@keyframes garment-side-in {
+  from { opacity: .6; }
+  to { opacity: 1; }
+}
 .product-preview-artwork {
   display: flex;
   flex-direction: column;
