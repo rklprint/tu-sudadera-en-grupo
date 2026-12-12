@@ -172,9 +172,19 @@ async function checkInspiration(page, width) {
   const frontCard = stage.getByRole('link', { name: /con nombre en el pecho/ });
   const cardShift = () => frontCard.evaluate(el => getComputedStyle(el).translate);
   const initialShift = await cardShift();
+  const frontCenter = () => frontCard.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return box.left + box.width / 2;
+  });
+  const initialCenter = await frontCenter();
   await page.evaluate(() => window.scrollBy({ top: 220, behavior: 'instant' }));
   await page.waitForFunction(el => parseFloat(el.style.getPropertyValue('--spread')) > 0, await stage.elementHandle());
   assert.notEqual(await cardShift(), initialShift, 'El frontal descubre la espalda al bajar');
+  if (width === 390) {
+    const box = await stage.boundingBox();
+    assert.ok(await frontCenter() - initialCenter >= box.width * .18, 'El primer gesto en móvil debe separar claramente las prendas');
+    assert.ok(box.y >= 0 && box.y + box.height <= page.viewportSize().height, 'Las dos prendas siguen en pantalla');
+  }
   const story = page.getByRole('region', { name: 'Un diseño por delante y por detrás' });
   await story.evaluate(el => window.scrollTo({ top: el.offsetTop - 60, behavior: 'instant' }));
   const controls = story.getByRole('group', { name: 'Cara del ejemplo' });

@@ -10,6 +10,7 @@ export function LookbookStage({ children }: { children: ReactNode }) {
     const element = stage.current;
     if (!element || !window.IntersectionObserver) return;
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const compact = window.matchMedia("(max-width: 790px)");
     let visible = false;
     let frame = 0;
 
@@ -17,8 +18,10 @@ export function LookbookStage({ children }: { children: ReactNode }) {
       frame = 0;
       if (!element || !visible || !motion.matches) return;
       const { top, height } = element.getBoundingClientRect();
-      const distance = Math.min(window.scrollY, window.innerHeight * .8 - top);
-      const progress = Math.max(0, Math.min(1, distance / Math.max(1, height * .8)));
+      const start = window.innerHeight * (compact.matches ? .76 : .8);
+      const travel = height * (compact.matches ? .56 : .8);
+      const distance = Math.min(window.scrollY, start - top);
+      const progress = Math.max(0, Math.min(1, distance / Math.max(1, travel)));
       element.style.setProperty("--spread", progress.toFixed(3));
     }
 

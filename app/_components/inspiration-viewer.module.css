@@ -31,5 +31,10 @@
   .notes p { max-width: 45ch; }
 }
 @media (scripting: enabled) and (max-width: 660px) {
-  .photos { grid-template-columns: minmax(0, min(60%, 29svh)); }
+  .photos { grid-template-columns: minmax(0, min(82%, 34svh)); }
+}
+@media (scripting: enabled) and (max-width: 660px) and (prefers-reduced-motion: no-preference) {
+  .photos figure { transition: opacity .32s ease, visibility .36s, transform .36s ease-out; }
+  .photos figure:first-child[data-current="false"] { transform: translateX(-9%) rotate(-3deg); }
+  .photos figure:last-child[data-current="false"] { transform: translateX(9%) rotate(3deg); }
 }
