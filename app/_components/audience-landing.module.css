@@ -1,0 +1,87 @@
+.hero {
+  padding-top: clamp(24px, 3.8vw, 52px);
+}
+.hero h1.title {
+  font-size: clamp(2.4rem, 4.5vw, 4.7rem);
+  text-wrap: balance;
+}
+.hero h1 em {
+  display: block;
+}
+.photo .caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.sample {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.sample small {
+  display: block;
+  font-weight: 400;
+}
+.thumb {
+  border-radius: 6px;
+  background-color: white;
+}
+.photo .thumb img {
+  width: 52px;
+  height: 52px;
+  padding: 5px;
+  object-fit: contain;
+}
+.thumb[data-monochrome] {
+  background: #172952;
+}
+.thumb[data-monochrome] img {
+  filter: brightness(0) invert(1);
+}
+.guideTitle {
+  max-width: 24ch;
+  text-wrap: balance;
+}
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 4vw, 52px);
+  margin-block: 32px 18px;
+}
+.notes article {
+  border-top: 1px solid #aebfc2;
+  padding-top: 16px;
+}
+.notes article p {
+  margin-top: 10px;
+}
+.inlineLink, .more nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+.more {
+  padding-bottom: clamp(36px, 5vw, 76px);
+}
+.more nav {
+  border-top: 1px solid #cbd6de;
+  padding-block: 32px;
+}
+.more nav h2 {
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+}
+.more ul {
+  padding: 0;
+  margin-block: 8px 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+@media (max-width: 700px) {
+  .notes { grid-template-columns: 1fr; }
+}

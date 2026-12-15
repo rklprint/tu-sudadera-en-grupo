@@ -1,0 +1,40 @@
+.track { margin-block: 0 clamp(28px, 5vw, 64px); }
+.spread { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(16px, 4vw, 56px); align-items: center; padding: clamp(18px, 4vw, 48px); border: 1px solid #14294126; border-radius: 24px; background: #e8f4fa; color: var(--ink); }
+.notes { display: grid; justify-items: start; gap: 16px; }
+.notes h3 { margin: 0; font-size: clamp(2.2rem, 5vw, 4.8rem); line-height: .96; letter-spacing: -.05em; }
+.notes em { font-family: Georgia, serif; font-weight: 500; }
+.notes p { max-width: 32ch; margin: 0; }
+.photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.photos figure { margin: 0; padding: 6px; background: #fff; border: 1px solid #14294120; border-radius: 12px; overflow: hidden; }
+.photos figcaption { padding: 5px 8px; font-size: .85rem; font-weight: 650; }
+.controls { display: none; }
+@media (scripting: enabled) {
+  .controls { display: grid; justify-items: start; gap: 12px; }
+  .photos { grid-template-columns: minmax(0, min(100%, 38svh)); justify-content: center; }
+  .photos figure { grid-area: 1 / 1; }
+  .photos figure[data-current="false"] { opacity: 0; visibility: hidden; }
+  .photos figure a { display: none; }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .photos figure { transition: opacity .32s ease, visibility .32s; }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 521px) {
+  .track::after { content: ""; display: block; height: 36svh; }
+  .spread { position: sticky; top: 10px; }
+}
+@media (max-width: 660px) {
+  .spread { grid-template-columns: 1fr; gap: 12px; }
+  .notes { gap: 9px; }
+  .notes h3 { font-size: 2rem; }
+  .notes h3 br { display: none; }
+  .notes em::before { content: " "; }
+  .notes p { max-width: 45ch; }
+}
+@media (scripting: enabled) and (max-width: 660px) {
+  .photos { grid-template-columns: minmax(0, min(82%, 34svh)); }
+}
+@media (scripting: enabled) and (max-width: 660px) and (prefers-reduced-motion: no-preference) {
+  .photos figure { transition: opacity .32s ease, visibility .36s, transform .36s ease-out; }
+  .photos figure:first-child[data-current="false"] { transform: translateX(-9%) rotate(-3deg); }
+  .photos figure:last-child[data-current="false"] { transform: translateX(9%) rotate(3deg); }
+}

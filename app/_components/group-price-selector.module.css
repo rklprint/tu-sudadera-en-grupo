@@ -1,0 +1,148 @@
+.section {
+  background: #0b1830;
+  color: #fffefa;
+  padding: clamp(52px, 7vw, 104px) 0;
+  scroll-margin-top: 20px;
+}
+.layout {
+  width: min(1180px, calc(100% - 88px));
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(36px, 7vw, 100px);
+}
+.section .intro h2 {
+  max-width: 13ch;
+  color: #fffefa;
+  font-size: clamp(2.6rem, 5.2vw, 5.3rem);
+  letter-spacing: -.065em;
+  line-height: .96;
+}
+.intro h2 em {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  color: #9ed8f4;
+}
+.section .intro p {
+  margin-block: 22px;
+  max-width: 42ch;
+  color: #d3deeb;
+}
+.intro ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.intro li::before {
+  content: "✓";
+  margin-right: .65em;
+  color: #9ed8f4;
+}
+.card {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: 16px;
+  background: #fff;
+  color: #0b1830;
+  box-shadow: 12px 14px 0 #2e73ad;
+}
+.garments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(158px, 100%), 1fr));
+  gap: 8px;
+}
+.garments button {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #b9c9d6;
+  border-radius: 8px;
+  background: #fff;
+  color: #0b1830;
+  text-align: left;
+  cursor: pointer;
+}
+.garments button[aria-pressed="true"] { border-color: #0b1830; box-shadow: inset 0 0 0 1px #0b1830; background: #e8f5fb; }
+.garments strong { line-height: 1.3; }
+.garments span, .note { font-size: .82rem; color: #4b5c70; }
+.quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #d6dfe5;
+}
+.quantity label { font-weight: 700; }
+.quantity input {
+  width: 9ch;
+  min-height: 44px;
+  border: 1px solid #899aaa;
+  border-radius: 7px;
+  background: #fff;
+  color: #0b1830;
+  padding: 5px;
+  text-align: center;
+  font-weight: 700;
+}
+.slider { display: block; width: 100%; height: 44px; margin: 3px 0 -7px; accent-color: #286ca2; cursor: pointer; }
+.marks { display: flex; justify-content: space-between; font-size: .75rem; color: #4b5c70; }
+.result {
+  display: grid;
+  align-content: center;
+  margin: 20px 0 14px;
+  padding: 15px 20px;
+  background: #eff7fb;
+  border-radius: 10px;
+  min-height: 128px;
+}
+.result > span { font-size: .85rem; font-weight: 650; color: #384e68; }
+.result strong { font-size: clamp(2rem, 4vw, 3.7rem); line-height: 1.15; letter-spacing: -.055em; }
+.result small { font-size: .95rem; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+.result p { font-size: .94rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.actions .link {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; min-height: 44px; font-size: .9rem; font-weight: 650;
+  text-underline-offset: 3px;
+}
+.card .cta, .layout .fallback {
+  display: inline-flex;
+  min-height: 46px;
+  gap: 18px;
+  justify-content: center;
+  align-items: center;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #0b1830;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.card .cta:hover { background: #234169; }
+.layout .fallback { justify-self: start; color: #0b1830; background: #fff; }
+.card .note { margin-top: 12px; }
+@media (max-width: 760px) {
+  .section { padding-block: 36px; scroll-margin-top: 0; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; width: min(560px, calc(100% - 44px)); }
+  .intro { display: contents; }
+  .intro ul { grid-row: 4; gap: 4px; font-size: .9rem; }
+  .section .intro p { margin: 0; }
+  .card { box-shadow: 7px 8px 0 #2e73ad; padding: 16px; }
+  .quantity { margin-top: 12px; padding-top: 10px; }
+  .result { min-height: 108px; padding: 12px 14px; margin: 12px 0; }
+  .actions { justify-content: center; }
+  .actions > a { width: 100%; }
+  .card .note { margin-top: 4px; }
+}
+@media (max-width: 420px) {
+  .garments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .garments button { padding: 8px; font-size: .88rem; overflow-wrap: anywhere; }
+}

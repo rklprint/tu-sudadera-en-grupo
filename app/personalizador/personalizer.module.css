@@ -1,0 +1,429 @@
+.workspaceHeading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 3vw, 48px);
+  padding-block: 16px;
+}
+
+.workspaceHeading h1 {
+  font-size: clamp(1.9rem, 3vw, 2.8rem);
+  line-height: 1;
+}
+
+.workspaceHeading em {
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+
+.workspaceHeading .stepList {
+  margin: 0;
+}
+
+.workspaceHeading .stepList button {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.zoomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.priceBar {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 16px;
+  margin-bottom: 12px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: white;
+  box-shadow: 0 3px 12px #0b18301a;
+}
+
+.garmentSummary, .groupPrice {
+  display: grid;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.garmentSummary span, .groupPrice span {
+  font-size: 13px;
+}
+
+.garmentSummary span {
+  color: #d3e2ef;
+}
+
+.priceBar .groupPrice {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 4px 0;
+  border: none;
+  text-align: left;
+  line-height: 1.15;
+  color: white;
+  background: transparent;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.groupPrice strong {
+  font-size: 16px;
+}
+
+.groupPrice span {
+  width: fit-content;
+  color: var(--sky);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.priceBar :focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.garmentPreview[class] {
+  top: 76px;
+  padding: 12px;
+}
+
+.garmentPreview .normalCanvas {
+  width: min(100%, max(190px, calc(100svh - 360px)));
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+/* The nine supplied hoodie pairs share a white border. Crop the photo and print together. */
+.normalCanvas :global(.product-preview-frame[data-hoodie-mockup]:has(.product-preview-photo)) {
+  transform: translateY(-6.875%) scale(1.25);
+}
+
+.normalCanvas :global(.product-preview-frame[data-calibrated="true"]:not([data-hoodie-mockup]):has(.product-preview-photo)) {
+  transform: scale(1.08);
+}
+
+.garmentPreview p {
+  margin: 3px auto 0;
+}
+
+.controls :is(button, input, textarea, select, summary) {
+  scroll-margin-block-start: 76px;
+}
+
+.stepTitle > span { margin-bottom: 8px; }
+.garments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.garments button, .garments button[aria-pressed="true"] {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 9px;
+  border-width: 1px;
+  font-size: 15px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.garments button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--ink); }
+.garments small { color: #43576b; }
+.controls .colorTitle { margin-bottom: -10px; }
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.swatches .swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 7px 10px;
+  border: 1px solid #c8d3dc;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.swatch span {
+  flex: 0 0 28px;
+  height: 28px;
+  border: 1px solid #0002;
+  border-radius: 50%;
+}
+
+.swatch[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+  background: #edf7fc;
+  font-weight: 700;
+}
+
+.previousChoices { display: flex; flex-wrap: wrap; gap: 5px; }
+.previousChoices button {
+  min-height: 44px; max-width: 100%; padding: 6px 12px; border: 1px solid #c8d3dc;
+  border-radius: 16px; background: white; color: var(--ink); overflow-wrap: anywhere;
+}
+.previousChoices span { margin-inline-start: 4px; }
+.reviewPhotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.reviewPhotos figure { min-width: 0; margin: 0; padding: 4px; border: 1px solid #c8d3dc; border-radius: 12px; background: white; }
+.reviewPhotos figcaption { padding: 4px 8px; font-size: .85rem; text-align: center; }
+
+.controls .designChoices button {
+  font-size: 14px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.mobileZoom {
+  display: none;
+}
+
+.help {
+  width: fit-content;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.zoomDialog[open] {
+  width: min(760px, calc(100vw - 12px));
+  max-width: calc(100vw - 12px);
+  max-height: calc(100dvh - 12px);
+  padding: 10px;
+  margin: auto;
+  background: #fff;
+  color: var(--ink);
+}
+
+.zoomTools {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+
+.zoomModes {
+  display: flex;
+  gap: 4px;
+}
+
+.zoomModes button {
+  min-height: 44px;
+  padding: 5px 12px;
+  border: 1px solid #c8d3dc;
+  border-radius: 100px;
+  background: white;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+.zoomModes button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: white;
+}
+
+.zoomWindow {
+  width: min(100%, calc(100dvh - 156px));
+  aspect-ratio: 1;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 10px;
+  background: white;
+}
+
+/* Crop the garment and the overlaid artwork as one calibrated square. */
+.zoomDialog[open] .zoomCanvas {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  transform-origin: top left;
+}
+
+.chestCaption {
+  padding: 8px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 3/2) {
+  .zoomDialog[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 32%);
+    gap: 8px;
+    align-items: start;
+  }
+  .zoomWindow {
+    width: min(100%, calc(100dvh - 48px));
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .zoomTools, .chestCaption {
+    grid-column: 2;
+  }
+  .zoomBar, .zoomModes {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 900px) {
+  .workspaceHeading {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-block: 12px;
+  }
+
+  .priceBar .mobileZoom {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--sky);
+    color: var(--ink);
+    border: 0;
+    border-radius: 100px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.stepList button {
+  border-radius: 100px;
+}
+
+.stepList button[aria-current="step"] b {
+  border-color: var(--sky);
+  color: var(--sky);
+}
+
+.compactStep {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .controls .designChoices {
+    grid-template-columns: repeat(auto-fit, minmax(min(116px, 100%), 1fr));
+  }
+
+  .priceBar {
+    gap: 8px;
+    padding: 4px 8px 4px 12px;
+    margin-bottom: 12px;
+  }
+
+  .garmentSummary {
+    display: none;
+  }
+
+  .priceBar .groupPrice {
+    margin: 0 auto 0 0;
+  }
+
+  .garmentPreview[class] {
+    top: 0;
+  }
+
+  .stepList {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .workspaceHeading .stepList button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 44px;
+    padding: 3px 1px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .stepList b {
+    margin: 0;
+  }
+
+  .fullStep {
+    display: none;
+  }
+
+  .compactStep {
+    display: inline;
+  }
+}
+
+@media (max-width: 900px) {
+  .workspace[class] {
+    display: flex; flex-direction: column; align-items: stretch; gap: 14px;
+    --preview-height: clamp(95px, 20svh, 164px);
+  }
+  .workspace .garmentPreview {
+    display: grid; grid-template-columns: minmax(0, var(--preview-height)) minmax(0, 1fr);
+    column-gap: 8px; align-items: center; position: sticky; top: 56px; z-index: 6; padding: 4px 8px;
+    box-shadow: 0 3px 12px #0b183012;
+  }
+  .garmentPreview > :first-child { grid-column: 2; grid-row: 1; align-self: end; flex-wrap: wrap; gap: 2px; }
+  .workspace .normalCanvas { grid-column: 1; grid-row: 1 / 3; width: 100%; }
+  .garmentPreview p { grid-column: 2; grid-row: 2; align-self: start; margin: 0; text-align: left; }
+  .workspace .controls :is(h2, button, input, textarea, select, summary) { scroll-margin-block-start: calc(80px + var(--preview-height)); }
+  .workspace[data-keyboard] .garmentPreview { position: relative; top: 0; }
+  .workspace[data-keyboard] .controls :is(h2, button, input, textarea, select, summary) { scroll-margin-block-start: 72px; }
+  .workspace .controls { gap: 14px; }
+  .stepTitle { display: flex; flex-wrap: wrap-reverse; gap: 6px; justify-content: space-between; align-items: center; flex-direction: row-reverse; }
+  .stepTitle > span { margin: 0; font-size: 10px; }
+  .workspace .stepTitle h2 { font-size: 23px; }
+  .controls .colorTitle { margin-bottom: -4px; }
+  .garments button, .garments button[aria-pressed="true"] { padding: 6px; font-size: 14px; }
+  .controls .designChoices {
+    display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(94px, 22%);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; gap: 6px; padding: 4px;
+  }
+  .controls .designChoices button {
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
+    padding: 5px; text-align: center; scroll-snap-align: start;
+  }
+}
+@media (max-width: 540px), (min-width: 901px) and (max-width: 1080px) {
+  .swatches .swatch {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    padding: 6px 2px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .swatch span { flex-basis: 24px; width: 24px; height: 24px; }
+}
+@media (max-height: 500px) and (max-width: 900px) {
+  .workspace .garmentPreview { position: relative; top: 0; }
+  .workspace .controls :is(h2, button, input, textarea, select, summary) { scroll-margin-block-start: 70px; }
+}
