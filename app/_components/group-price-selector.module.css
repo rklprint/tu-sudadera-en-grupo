@@ -107,6 +107,12 @@
 .result strong { font-size: clamp(2rem, 4vw, 3.7rem); line-height: 1.15; letter-spacing: -.055em; }
 .result small { font-size: .95rem; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
 .result p { font-size: .94rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.actions .link {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; min-height: 44px; font-size: .9rem; font-weight: 650;
+  text-underline-offset: 3px;
+}
 .card .cta, .layout .fallback {
   display: inline-flex;
   min-height: 46px;
@@ -124,10 +130,19 @@
 .layout .fallback { justify-self: start; color: #0b1830; background: #fff; }
 .card .note { margin-top: 12px; }
 @media (max-width: 760px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 28px; width: min(560px, calc(100% - 44px)); }
-  .card { box-shadow: 7px 8px 0 #2e73ad; }
+  .section { padding-block: 36px; scroll-margin-top: 0; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; width: min(560px, calc(100% - 44px)); }
+  .intro { display: contents; }
+  .intro ul { grid-row: 4; gap: 4px; font-size: .9rem; }
+  .section .intro p { margin: 0; }
+  .card { box-shadow: 7px 8px 0 #2e73ad; padding: 16px; }
+  .quantity { margin-top: 12px; padding-top: 10px; }
+  .result { min-height: 108px; padding: 12px 14px; margin: 12px 0; }
+  .actions { justify-content: center; }
+  .actions > a { width: 100%; }
+  .card .note { margin-top: 4px; }
 }
 @media (max-width: 420px) {
   .garments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .garments button { padding: 8px; overflow-wrap: anywhere; }
+  .garments button { padding: 8px; font-size: .88rem; overflow-wrap: anywhere; }
 }

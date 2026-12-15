@@ -34,9 +34,9 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
   const src = side === 'front' ? variant?.frontImage : variant?.backImage;
   const definitiveHoodie = product.slug === 'sudadera-gildan-18500' && isDefinitiveHoodieMockup(src, side);
   const [failed, setFailed] = useState('');
-  const [failedMobilePhoto, setFailedMobilePhoto] = useState('');
+  const [failedPreview, setFailedPreview] = useState('');
   const [loadedPhoto, setLoadedPhoto] = useState<{ src: string; side: typeof side; turned: boolean } | null>(null);
-  const mobilePhoto = src && !fullResolution ? storefrontPhoto(src, side) : undefined;
+  const previewPhoto = src && !fullResolution ? storefrontPhoto(src, side) : undefined;
   const [failedDesign, setFailedDesign] = useState('');
   const [failedFlag, setFailedFlag] = useState('');
   const flag = sleeve && resolveSleeveFlag(sleeve);
@@ -51,7 +51,9 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
     data-turn={loadedPhoto && loadedPhoto.src === src && loadedPhoto.turned || undefined} style={printStyle}>
     {src && failed !== src ? <>
       <picture key={src} className="product-preview-photo">
-        {mobilePhoto && mobilePhoto !== src && mobilePhoto !== failedMobilePhoto && <source media="(max-width: 900px)" srcSet={mobilePhoto} />}
+        {previewPhoto && previewPhoto !== src && previewPhoto !== failedPreview && (
+          <source media="(max-width: 900px), (max-resolution: 1dppx)" srcSet={previewPhoto} />
+        )}
         <Image unoptimized src={src} alt={`${product.model} · ${color.name} · ${side === 'front' ? 'Delante' : 'Espalda'}`}
           width={definitiveHoodie ? 1139 : 2000} height={definitiveHoodie ? 1381 : 2000} loading="eager" onLoad={() => {
             if (animateSideChange) setLoadedPhoto(previous => previous?.src === src ? previous : {
@@ -60,8 +62,8 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
             onLoad();
           }}
           onError={(event) => {
-            if (mobilePhoto && mobilePhoto !== src && event.currentTarget.currentSrc.endsWith(mobilePhoto)) {
-              setFailedMobilePhoto(mobilePhoto);
+            if (previewPhoto && previewPhoto !== src && event.currentTarget.currentSrc.endsWith(previewPhoto)) {
+              setFailedPreview(previewPhoto);
               return;
             }
             setFailed(src);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { BearMark } from "./bear-mark";
+import { MobileMenu } from "./mobile-menu";
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE,
@@ -26,29 +27,21 @@ export function LaunchHeader() {
       <a className={s.skip} href="#contenido">
         Saltar al contenido
       </a>
-      <div className={s.offerStrip}>
-        <span>Precios con IVA incluido</span>
-        <span>Nombre individual incluido</span>
-        <span>Envío conjunto a Península incluido</span>
-      </div>
-      <header className={`${s.header} ${s.wrap}`}>
-        <Link prefetch={false}
-          className={s.brand}
-          href="/"
-        >
-          <BearMark />
-          <span>
-            Tu sudadera<small>en grupo</small>
-          </span>
-          <span className="sr-only">Inicio</span>
-        </Link>
-        <nav className={s.nav} aria-label="Principal">
-          {links}
-        </nav>
-        <details className={s.menu}>
-          <summary>Menú ☰</summary>
-          <nav aria-label="Principal móvil">{links}</nav>
-        </details>
+      <header>
+        <div className={s.offerStrip}>
+          <span>Precios con IVA incluido</span>
+          <span>Nombre individual incluido</span>
+          <span>Envío conjunto a Península incluido</span>
+        </div>
+        <div className={`${s.header} ${s.wrap}`}>
+          <Link prefetch={false} className={s.brand} href="/">
+            <BearMark />
+            <span>Tu sudadera<small>en grupo</small></span>
+            <span className="sr-only">Inicio</span>
+          </Link>
+          <nav className={s.nav} aria-label="Principal">{links}</nav>
+          <MobileMenu>{links}</MobileMenu>
+        </div>
       </header>
     </>
   );
@@ -61,6 +54,8 @@ export function LaunchFooter() {
         <p>Vuestra historia, para llevarla puesta.</p>
       </div>
       <nav aria-label="Contacto y condiciones">
+        <Link prefetch={false} href="/sudaderas-personalizadas">Sudaderas personalizadas</Link>
+        <Link prefetch={false} href="/camisetas-personalizadas">Camisetas personalizadas</Link>
         <Link prefetch={false} href="/precios">Precios de sudaderas y camisetas</Link>
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
         <a href={CONTACT_PHONE_HREF}>{CONTACT_PHONE}</a>

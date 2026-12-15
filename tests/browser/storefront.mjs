@@ -264,10 +264,50 @@ async function checkDesignEntry(page) {
   await page.getByRole('link', { name: /Probar Número 27 en camiseta personalizada/i }).click();
   await page.waitForURL(url => url.pathname === '/personalizador');
   const steps = page.getByRole('list', { name: 'Pasos del personalizador' }).getByRole('button');
+  await page.getByRole('button', { name: 'Número 27', exact: true, pressed: true }).waitFor();
   await steps.nth(0).click();
   await page.getByRole('button', { name: /Camiseta personalizada/, pressed: true }).waitFor();
   await steps.nth(1).click();
   await page.getByRole('button', { name: 'Número 27', exact: true, pressed: true }).waitFor();
+}
+
+async function checkPriceInquiry(page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(origin + '/camisetas-personalizadas');
+  const menu = page.locator('header details');
+  await menu.locator('summary').click();
+  await menu.getByRole('link', { name: 'Diseños' }).focus();
+  await page.keyboard.press('Escape');
+  assert.equal(await menu.evaluate(el => !el.open && el.querySelector('summary') === document.activeElement), true);
+  await menu.locator('summary').click();
+  await page.mouse.click(4, 12);
+  assert.equal(await menu.evaluate(el => el.open), false);
+  await page.getByRole('link', { name: 'Calcular precio del grupo' }).click();
+  const prices = page.locator('#precios');
+  await prices.getByRole('button', { name: /Camiseta personalizada/, pressed: true }).waitFor();
+  await prices.getByRole('spinbutton').fill('120');
+  await prices.getByRole('link', { name: /Pedir presupuesto/ }).click();
+  await page.waitForURL(url => url.pathname === '/presupuesto' && url.searchParams.get('quantity') === '120');
+  await page.waitForLoadState('networkidle');
+  const inquiry = page.getByRole('region', { name: 'Consultar con el equipo' });
+  await page.waitForFunction(() => document.querySelector('main input[type=number]')?.value === '120');
+  const quantity = inquiry.getByRole('spinbutton');
+  await quantity.fill('0');
+  await inquiry.getByRole('alert').waitFor();
+  assert.equal(await inquiry.getByRole('link', { name: /WhatsApp/ }).count(), 0);
+  await quantity.fill('125');
+  await inquiry.getByLabel('Nombre del grupo').fill('Peña A & B');
+  const whatsapp = new URL(await inquiry.locator('a[href*="wa.me"]').getAttribute('href'));
+  const mailto = new URL(await inquiry.locator('a[href^="mailto:"]').getAttribute('href'));
+  const message = whatsapp.searchParams.get('text');
+  assert.equal(mailto.searchParams.get('body'), message);
+  assert.match(message, /Prenda: Camiseta personalizada/);
+  assert.match(message, /Cantidad aproximada: 125/);
+  assert.match(message, /Peña A & B/);
+  assert.doesNotMatch(message, /Color:|Espalda:|Delante:/, 'Una consulta de precio no debe inventar un diseño');
+  await page.getByRole('link', { name: /Calcular precio con IVA/ }).click();
+  await prices.getByRole('button', { name: /Camiseta personalizada/, pressed: true }).waitFor();
+  assert.equal(await prices.getByRole('spinbutton').inputValue(), '125');
 }
 
 async function checkConfigurator(page, engine) {
@@ -334,7 +374,8 @@ async function checkConfigurator(page, engine) {
   await zoom.getByRole('img', { name: 'Gildan 18500 · Azul marino · Espalda' }).waitFor();
   await page.keyboard.press('Escape');
   await zoom.waitFor({ state: 'hidden' });
-  assert.equal(await mobileZoom.evaluate(el => el === document.activeElement), true);
+  // WebKit can hide the dialog one frame before dispatching its close event.
+  await page.waitForFunction(el => el === document.activeElement, await mobileZoom.elementHandle(), { timeout: 1500 });
   assert.equal(await page.locator('textarea').inputValue(), names);
   await view.getByRole('button', { name: /Ampliar/ }).click();
   await zoom.waitFor();
@@ -350,7 +391,8 @@ async function checkConfigurator(page, engine) {
   await zoom.screenshot({ path: output + engine + '-sudadera-completa.png' });
   await page.keyboard.press('Escape');
   await zoom.waitFor({ state: 'hidden' });
-  assert.equal(await view.getByRole('button', { name: /Ampliar/ }).evaluate(el => el === document.activeElement), true);
+  const enlarge = view.getByRole('button', { name: /Ampliar/ });
+  await page.waitForFunction(el => el === document.activeElement, await enlarge.elementHandle(), { timeout: 1500 });
   await steps.nth(2).click();
   await page.getByRole('button', { name: 'Mi logo', exact: true }).click();
   const logo = await page.evaluate(() => {
@@ -377,6 +419,14 @@ async function checkConfigurator(page, engine) {
   assert.match(message, /Número 27/);
   assert.doesNotMatch(message, /PROMOCIÓN|Marcos|Bruno|data:image/i);
   assert.equal(await page.getByRole('button', { name: 'Enviar consulta' }).count(), 0);
+  const saved = await page.evaluate(() => localStorage.getItem('tsg.design.v2'));
+  assert.ok(saved);
+  await page.getByLabel('Cantidad aproximada').fill('37');
+  await page.getByRole('link', { name: 'Modificar idea' }).click();
+  await page.waitForURL(url => url.searchParams.get('edit') === 'consulta');
+  await page.getByRole('region', { name: 'Precio del grupo' }).getByText(/37 prendas/).waitFor();
+  await view.getByRole('img', { name: /Azul marino · Espalda/ }).waitFor();
+  assert.equal(await page.evaluate(() => localStorage.getItem('tsg.design.v2')), saved);
 }
 
 for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
@@ -396,6 +446,7 @@ for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
       await checkGroupPricing(page, width);
     }
     await checkDesignEntry(page);
+    await checkPriceInquiry(page);
     await checkConfigurator(page, engine);
     await checkConsultationRetry(page);
     assert.ok(dataResponses.some(status => status === 200), engine + ' must load same-origin Next page data');

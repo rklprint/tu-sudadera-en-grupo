@@ -75,7 +75,7 @@ export function GarmentLookbook({ product }: { product: CatalogProduct }) {
       {front?.frontImage && (
         <Link prefetch={false} className={`${c.print} ${c.front}`} href={garmentLink(product, front.name) + "&side=front&frontType=name&frontText=CLASE"}
           aria-label={`Probar ${product.name.toLowerCase()} en ${front.name.toLowerCase()} con nombre en el pecho`}>
-          <LookbookPhoto color={front} side="front" ink="white" />
+          <LookbookPhoto color={front} side="front" ink="white" priority />
           <span className={c.caption}>Pecho · {front.name}<b aria-hidden="true">↗</b></span>
         </Link>
       )}

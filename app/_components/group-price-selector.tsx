@@ -12,10 +12,17 @@ const currency = new Intl.NumberFormat("es-ES", {
 });
 const euros = (cents: number) => currency.format(cents / 100);
 
-export function GroupPriceSelector({ products, reference }: { products: readonly PriceProduct[]; reference: boolean }) {
+export function GroupPriceSelector({ products, reference, initialSlug = "", initialQuantity = 25 }: {
+  products: readonly PriceProduct[];
+  reference: boolean;
+  initialSlug?: string;
+  initialQuantity?: number;
+}) {
   const active = products.filter((p) => p.active);
-  const [selectedSlug, setSelectedSlug] = useState("");
-  const [quantityText, setQuantityText] = useState("25");
+  const [selectedSlug, setSelectedSlug] = useState(initialSlug);
+  const [quantityText, setQuantityText] = useState(
+    Number.isInteger(initialQuantity) && initialQuantity >= 1 && initialQuantity <= 10000 ? String(initialQuantity) : "25",
+  );
   const product = active.find((p) => p.slug === selectedSlug) ?? active.find((p) => p.category === "hoodie") ?? active[0];
   const quantity = Number(quantityText);
   const valid = Number.isInteger(quantity) && quantity >= 1 && quantity <= 10000;
@@ -42,7 +49,7 @@ export function GroupPriceSelector({ products, reference }: { products: readonly
       <div className={s.layout}>
         <div className={s.intro}>
           <h2 id="group-price-heading">Calculad el precio <em>de vuestro grupo.</em></h2>
-          <p>Elegid la prenda y cuántas necesitáis. Veréis cuánto paga cada persona y cuánto cuesta el pedido completo.</p>
+          <p>Elegid prenda y cantidad para ver el precio por persona y el total con IVA.</p>
           <ul>
             <li>Estampación en pecho y espalda</li>
             <li>Nombre individual en cada prenda</li>
@@ -85,9 +92,16 @@ export function GroupPriceSelector({ products, reference }: { products: readonly
                 </>
               )}
             </div>
-            {valid && <Link prefetch={false} className={s.cta} href={{ pathname: "/personalizador", query: { productSlug: product.slug, quantity } }}>
-              Personalizar esta prenda <span aria-hidden="true">↗</span>
-            </Link>}
+            {valid && <div className={s.actions}>
+              <Link prefetch={false} className={unitPrice === null ? s.link : s.cta}
+                href={{ pathname: "/personalizador", query: { productSlug: product.slug, quantity } }}>
+                Personalizar esta prenda <span aria-hidden="true">↗</span>
+              </Link>
+              <Link prefetch={false} className={unitPrice === null ? s.cta : s.link}
+                href={{ pathname: "/presupuesto", query: { prenda: product.slug, quantity } }}>
+                Pedir presupuesto <span aria-hidden="true">↗</span>
+              </Link>
+            </div>}
             {reference && <p className={s.note}>Tarifas de referencia. Confirmaremos el precio y la disponibilidad en la propuesta.</p>}
           </div>
         ) : <Link className={s.fallback} href="/presupuesto">Consultar modelos disponibles ↗</Link>}

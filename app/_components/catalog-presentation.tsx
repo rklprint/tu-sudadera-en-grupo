@@ -3,8 +3,7 @@ import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog";
 import { BRAND } from "@/lib/brand";
 import { DEFAULT_EXTRAS, type CatalogDesign } from "@/lib/customization-catalog";
-import { hoodieMockupSwatch } from "@/lib/hoodie-mockups";
-import { storefrontPhoto } from "@/lib/storefront-photo";
+import { storefrontPhoto, storefrontSwatch } from "@/lib/storefront-photo";
 import { fromPrice } from "@/lib/public-catalog";
 import { SizeGuide } from "./size-guide";
 import { supportsLiveDesign } from "@/lib/name-layout";
@@ -53,7 +52,7 @@ export function GarmentCard({ product }: { product: CatalogProduct }) {
           {product.colors.map((variant) => (
             <a key={variant.name} href={garmentLink(product, variant.name)}
               aria-label={`Probar ${item} en ${variant.name.toLowerCase()}`} title={variant.name}>
-              <i style={{ backgroundColor: hoodieMockupSwatch(variant.frontImage, variant.value) }} />
+              <i style={{ backgroundColor: storefrontSwatch(variant) }} />
             </a>
           ))}
         </div>}
@@ -132,7 +131,7 @@ export function DesignGallery({ products, limit, grouped = false }: { products: 
             <h3>{design.name}</h3>
             <div className={gallery.models}>{models.map(product => <Link key={product.slug} prefetch={false}
               aria-label={`Probar ${design.name} en ${product.name.toLowerCase()} ${product.model}`}
-              href={garmentLink(product, coverColor(product)?.name, design.id)}>
+              href={garmentLink(product, coverColor(product)?.name, design.id) + "&step=espalda"}>
               {product.name} ↗
             </Link>)}</div>
           </article>)}
@@ -142,7 +141,7 @@ export function DesignGallery({ products, limit, grouped = false }: { products: 
   }
   return (
     <div className={s.designGrid}>{visible.map(({ design, models: [product] }) => (
-      <Link prefetch={false} className={s.designCard} key={design.id + design.file} href={garmentLink(product, coverColor(product)?.name, design.id)}>
+      <Link prefetch={false} className={s.designCard} key={design.id + design.file} href={garmentLink(product, coverColor(product)?.name, design.id) + "&step=espalda"}>
         <div className={s.designPrint} data-monochrome={design.preview?.recolorable || undefined}>
           <img loading="lazy" decoding="async" src={design.thumbnail || design.file} alt="" width={350} height={350} />
         </div>

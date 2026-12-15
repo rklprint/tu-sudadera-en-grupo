@@ -9,17 +9,19 @@ import {
   DRAFT_KEY,
   draftFromQuery,
   draftSummary,
-  draftInquiryLink,
+  draftInquiry,
   productForDraft,
+  readDraft,
   saveDraft,
   selectionForDraft,
   storedDraft,
   type DesignDraft,
 } from "@/lib/design-draft";
 import { pricingForSelection } from "@/lib/commercial";
-import { hoodieMockupSwatch, isDefinitiveHoodieMockup } from "@/lib/hoodie-mockups";
+import { inquiryWhatsappUrl } from "@/lib/contact";
+import { isDefinitiveHoodieMockup } from "@/lib/hoodie-mockups";
+import { storefrontSwatch } from "@/lib/storefront-photo";
 import { layoutNames, supportsLiveDesign } from "@/lib/name-layout";
-import { storefrontPhoto } from "@/lib/storefront-photo";
 import { prepareLogo } from "@/lib/client-logo";
 import { canPreviewDesign, extraPrice, DEFAULT_EXTRAS } from "@/lib/customization-catalog";
 import { BRAND } from "@/lib/brand";
@@ -108,13 +110,16 @@ export function Personalizer() {
       try {
         if (query.get("edit") === "1")
           editing = storedDraft(localStorage.getItem(DRAFT_KEY));
+        if (query.get("edit") === "consulta")
+          editing = readDraft(JSON.parse(sessionStorage.getItem("tsg.consult.design") || "null"));
       } catch {}
       setDraft(editing || incoming);
       if (query.get("side") === "front") setSide("front");
+      if (query.get("step") === "espalda" && query.has("designStyle")) setStep(1);
       try {
-        setSaved(storedDraft(localStorage.getItem(DRAFT_KEY)));
-        if (!storedDraft(localStorage.getItem(DRAFT_KEY)))
-          localStorage.removeItem(DRAFT_KEY);
+        const savedDraft = storedDraft(localStorage.getItem(DRAFT_KEY));
+        setSaved(savedDraft);
+        if (!savedDraft) localStorage.removeItem(DRAFT_KEY);
         const old = JSON.parse(
           localStorage.getItem("tsg.share.owner") || "null",
         );
@@ -151,7 +156,7 @@ export function Personalizer() {
   }, []);
   const product = productForDraft(draft, catalog);
   const color = product?.colors.find((c) => c.name === draft.color);
-  const fabricLight = color && luminance(hoodieMockupSwatch(color.frontImage, color.value));
+  const fabricLight = color && luminance(storefrontSwatch(color));
   const inkLight = luminance(draft.printColor);
   const lowContrast = fabricLight != null && inkLight != null &&
     (Math.max(fabricLight, inkLight) + 0.05) / (Math.min(fabricLight, inkLight) + 0.05) < 2.5;
@@ -415,7 +420,7 @@ export function Personalizer() {
           </p>
         </aside>
         <section className={`${s.panel} ${editor.controls}`} aria-label={STEPS[step]}>
-          <div>
+          <div className={editor.stepTitle}>
             <span className={s.eyebrow}>Paso {step + 1} de 5</span>
             <h2 ref={heading} tabIndex={-1}>
               {STEPS[step]}
@@ -455,7 +460,7 @@ export function Personalizer() {
           )}
           {step === 0 && (
             <>
-              <div className={s.options} aria-label="Tipo de prenda">
+              <div className={editor.garments} role="group" aria-label="Tipo de prenda">
                 {catalog
                   .filter((p) => p.active)
                   .map((p) => (
@@ -465,14 +470,12 @@ export function Personalizer() {
                       aria-pressed={p.slug === draft.productSlug}
                       onClick={() => chooseProduct(p)}
                     >
-                      {p.name}
-                      <br />
+                      <strong>{p.name}</strong>
                       <small>{p.model}</small>
                     </button>
                   ))}
               </div>
-              {catalogNotice && <p className={s.muted}>{catalogNotice}</p>}
-              <h3>Color · {draft.color}</h3>
+              <h3 className={editor.colorTitle}>Color · {draft.color}</h3>
               <div className={editor.swatches} role="group" aria-label="Color de la prenda">
                 {product?.colors.map((c) => (
                   <button
@@ -488,9 +491,7 @@ export function Personalizer() {
                       });
                     }}
                   >
-                    {c.frontImage
-                      ? <Image unoptimized src={storefrontPhoto(c.frontImage, "front")} width={58} height={58} alt="" />
-                      : <span aria-hidden="true" style={{ background: c.value }} />}
+                    <span aria-hidden="true" style={{ background: storefrontSwatch(c) }} />
                     {c.name}
                   </button>
                 ))}
@@ -501,6 +502,7 @@ export function Personalizer() {
                   otro para continuar.
                 </p>
               )}
+              {catalogNotice && <p className={s.muted}>{catalogNotice}</p>}
               {product && (
                 <SizeGuide model={product.model} sizes={product.sizes} />
               )}
@@ -512,7 +514,7 @@ export function Personalizer() {
           )}
           {step === 1 && (
             <>
-              <div className={`${s.designOptions} ${editor.designChoices}`} aria-label="Diseño de espalda">
+              <div className={`${s.designOptions} ${editor.designChoices}`} role="group" aria-label="Diseño de espalda">
                 {designs.map((d) => (
                   <button
                     className={s.designOption}
@@ -621,11 +623,14 @@ export function Personalizer() {
                   </button>
                 ))}
               </div>
-              {lowContrast && (live || design?.preview?.recolorable) && (
-                <p className={s.notice} role="status">
-                  {inkName} tiene poco contraste sobre {draft.color.toLocaleLowerCase("es")}.
-                  {" "}Prueba otra tinta para que el diseño se lea mejor.
-                </p>
+              {lowContrast && fabricLight != null && (live || design?.preview?.recolorable) && (
+                <div className={s.notice}>
+                  <p role="status">{inkName} tiene poco contraste sobre {draft.color.toLocaleLowerCase("es")}.</p>
+                  <button type="button" className={editor.help}
+                    onClick={() => update({ printColor: fabricLight > .2 ? "#17191d" : "#ffffff" })}>
+                    Probar tinta {fabricLight > .2 ? "negra" : "blanca"}
+                  </button>
+                </div>
               )}
               <button className={editor.help} onClick={consult}>
                 Tengo un diseño propio o necesito ayuda ↗
@@ -981,7 +986,7 @@ export function Personalizer() {
               </button>
               <div className={s.actions}>
                 {product && color && design && <a className={s.secondary} target="_blank" rel="noopener noreferrer"
-                  href={draftInquiryLink(draft, product, String(draft.quantity ?? ""))} data-contact-source="personalizer">
+                  href={inquiryWhatsappUrl(draftInquiry(draft, product, String(draft.quantity ?? "")))} data-contact-source="personalizer">
                   Preparar WhatsApp ↗
                 </a>}
                 <button className={s.secondary} onClick={save}>

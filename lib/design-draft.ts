@@ -1,4 +1,3 @@
-import { inquiryWhatsappUrl } from "./contact";
 import { DEFAULT_CATALOG, type CatalogProduct } from "./catalog";
 import {
   normalizePersonalizerSelection,
@@ -242,10 +241,10 @@ export function draftSummary(d: DesignDraft, product?: CatalogProduct) {
   return `${product?.name || "Prenda"} · ${d.color} · ${d.quantity ?? "cantidad por confirmar"}${d.quantity ? " unidades" : ""} · espalda: ${product?.designs?.find((x) => x.id === d.designStyle)?.name || d.designStyle} · pecho: ${d.frontType === "logo" ? "logo" : d.frontType === "name" ? "nombre" : "coordenadas"}${d.sleeveFlag !== "none" ? " · con personalización en manga" : ""}`;
 }
 
-export function draftInquiryLink(design: DesignDraft | null, product: CatalogProduct | null | undefined,
-  quantity: string, group = "", date = "") {
-  return inquiryWhatsappUrl({
-    product: product?.name || "Por decidir",
+export function draftInquiry(design: DesignDraft | null, product: CatalogProduct | null | undefined,
+  quantity: string, group = "", date = "", interest = "Por decidir") {
+  return {
+    product: product?.name || interest,
     quantity,
     group,
     date,
@@ -262,5 +261,5 @@ export function draftInquiryLink(design: DesignDraft | null, product: CatalogPro
         : ({ spain: "Bandera de España", community: "Bandera autonómica", country: "Bandera de país", custom: "Logo propio" })[design.sleeveFlag]
           + (design.sleeveTechnique === "embroidery" ? " en bordado" : " en DTF"),
     } : undefined,
-  });
+  };
 }

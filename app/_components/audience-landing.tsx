@@ -58,7 +58,9 @@ export async function AudienceLanding({ data }: { data: AudiencePageData }) {
               {editorUrl ? <Link prefetch={false} className={s.button} href={design ? editorUrl : `${editorUrl}&side=front`}>
                 {design ? `Probar «${design.name}»` : "Personalizar esta prenda"} ↗
               </Link> : <Link className={s.button} href="/presupuesto">Consultar disponibilidad ↗</Link>}
-              <Link className={s.secondary} href="/precios#precios">Calcular precio del grupo</Link>
+              <Link className={s.secondary} href={product ? {
+                pathname: "/precios", query: { productSlug: product.slug }, hash: "precios",
+              } : "/precios#precios"}>Calcular precio del grupo</Link>
             </div>
             {product && <Link className={s.heroPriceLink} id={data.garmentKind ? undefined : "tarifas"}
               href={data.garmentKind ? "#tarifas" : "/sudaderas-personalizadas#tarifas"}>

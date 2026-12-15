@@ -90,7 +90,7 @@
   text-transform: uppercase;
 }
 .offerStrip span + span::before { content: "•"; color: var(--sky); padding-right: clamp(18px, 3vw, 48px); }
-@media (max-width: 700px) {
+@media (max-width: 790px) {
   .offerStrip { font-size: .6rem; letter-spacing: .025em; gap: 8px; }
   .offerStrip span + span::before { padding-right: 8px; }
   .offerStrip span:last-child { display: none; }
@@ -817,25 +817,39 @@
   gap: 20px;
 }
 .manualInquiry {
+  display: grid;
+  align-content: start;
+  gap: 20px;
   min-width: 0;
-  padding-block: 12px 28px;
+  padding: clamp(18px, 2.5vw, 32px);
+  background: white;
+  border: 1px solid #d5d5cb;
+  border-radius: 20px;
 }
-.manualInquiry h2 {
-  margin: 0 0 12px;
-  font-size: clamp(24px, 3vw, 36px);
-  line-height: 1.15;
+.manualInquiry .twoCol {
+  grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
+  gap: 14px;
 }
-.manualInquiry > p {
-  max-width: 52ch;
-  line-height: 1.6;
+.manualInquiry .field {
+  min-width: 0;
+  gap: 4px;
 }
-.manualInquiry details {
-  margin-top: 24px;
+.manualInquiry .actions { margin-top: 4px; }
+.manualInquiry select, .manualInquiry input { min-height: 46px; padding: 8px 10px; }
+.formLayout .quoteAside {
+  background: #e4f3fc;
+  border: 1px solid #b9d8e9;
+  gap: 14px;
 }
-.manualInquiry summary {
-  width: fit-content;
-  cursor: pointer;
-  padding-block: 10px;
+.quoteAside h2 { font-size: 28px; }
+.quoteLinks { display: grid; justify-items: start; }
+.quoteLinks a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-underline-offset: 4px; }
+@media (max-width: 540px) {
+  .manualInquiry { gap: 12px; }
+  .manualInquiry .twoCol { gap: 12px; }
+  .manualInquiry .actions { gap: 8px; }
+  .manualInquiry .actions a { width: 100%; padding-inline: 8px; }
+  .formLayout .quoteAside { padding: 20px; }
 }
 .aside {
   background: var(--cream);
@@ -954,10 +968,14 @@
     box-shadow: 0 8px 30px #0b183026;
     border-radius: 12px;
     width: 230px;
+    max-height: calc(100dvh - 116px);
+    overflow-y: auto;
     display: grid;
     gap: 8px;
   }
   .menu a {
+    display: flex;
+    align-items: center;
     min-height: 44px;
     padding: 8px;
     text-decoration: none;

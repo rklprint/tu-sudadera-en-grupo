@@ -20,8 +20,10 @@ const money = new Intl.NumberFormat("es-ES", {
   style: "currency", currency: "EUR", trailingZeroDisplay: "stripIfInteger",
 });
 
-export default async function PricesPage() {
-  const { products, reference } = await publicCatalog();
+export default async function PricesPage({ searchParams }: {
+  searchParams: Promise<{ productSlug?: string; quantity?: string }>;
+}) {
+  const [{ products, reference }, query] = await Promise.all([publicCatalog(), searchParams]);
   const active = products.filter(product => product.active);
   // Split wherever any model changes price, even when their tiers differ.
   const boundaries = new Set([1]);
@@ -66,7 +68,9 @@ export default async function PricesPage() {
             </div> : <Link className={s.secondary} href="/presupuesto">Consultar modelos disponibles ↗</Link>}
           </div>
         </div>
-        <GroupPriceSelector products={active.map(({ slug, active, category, name, model, quoteOnly, priceTiers }) =>
+        <GroupPriceSelector key={JSON.stringify([query.productSlug, query.quantity])}
+          initialSlug={query.productSlug} initialQuantity={Number(query.quantity)}
+          products={active.map(({ slug, active, category, name, model, quoteOnly, priceTiers }) =>
           ({ slug, active, category, name, model, quoteOnly, priceTiers }))} reference={reference} />
         <section className={`${s.wrap} ${p.conditions}`} aria-labelledby="final-price">
           <h2 id="final-price">Qué puede cambiar el presupuesto</h2>

@@ -9,12 +9,14 @@ export function businessContactEvent(link: Pick<URL, "origin" | "pathname" | "pr
   return null;
 }
 
-export function inquiryWhatsappUrl({ product, quantity, group, date, configuration }: {
+type Inquiry = {
   product: string; quantity: string; group: string; date: string; configuration?: WhatsAppConfiguration;
-}) {
+};
+
+export function inquiryMessage({ product, quantity, group, date, configuration }: Inquiry) {
   const amount = Number(quantity);
   const clean = (value: string) => value.replace(/[\r\n\t]+/g, " ").trim().slice(0, 180);
-  const message = [
+  return [
     "Hola TSG, quiero consultar una prenda para mi grupo.",
     `Prenda: ${clean(product) || "Por decidir"}`,
     `Cantidad aproximada: ${Number.isInteger(amount) && amount > 0 && amount <= 10000 ? amount : "Por confirmar"}`,
@@ -29,7 +31,15 @@ export function inquiryWhatsappUrl({ product, quantity, group, date, configurati
       `Manga: ${clean(configuration.sleeve)}`,
     ] : []),
   ].join("\n");
-  return `${BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`;
+}
+
+export function inquiryWhatsappUrl(inquiry: Inquiry) {
+  return `${BUSINESS_WHATSAPP}?text=${encodeURIComponent(inquiryMessage(inquiry))}`;
+}
+
+export function inquiryEmailUrl(inquiry: Inquiry) {
+  const subject = "Presupuesto para nuestro grupo";
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(inquiryMessage(inquiry))}`;
 }
 
 export type WhatsAppConfiguration = {

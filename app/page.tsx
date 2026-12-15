@@ -26,14 +26,14 @@ export default async function Home() {
         <SiteIdentity />
         <section id="inicio" className={`${c.hero} ${s.wrap}`}>
           <div className={c.copy}>
-            <span className={s.eyebrow}>Colegios · viajes de estudios · peñas · amigos</span>
+            <span className={s.eyebrow}>Colegios · viajes · peñas · amigos</span>
             <h1>Sudaderas<br />personalizadas<br /><em>para grupos.</em></h1>
             <p><strong>{BRAND.promise}</strong> Sudaderas y camisetas con un diseño compartido y el nombre de cada persona.</p>
             <div className={c.actions}>
               <Link prefetch={false} className={s.button} href="/personalizador">Ver mi diseño ↗</Link>
               <a className={c.priceLink} href="#precios"><b aria-hidden="true">↓</b><span>Calcular precio<small>Sin dejar tus datos</small></span></a>
             </div>
-            <p className={c.consult}>¿Aún no lo tenéis claro? <Link prefetch={false} href="/presupuesto">Empezar una consulta ↗</Link></p>
+            <p className={c.consult}>¿Tenéis dudas? <Link prefetch={false} href="/presupuesto">Consultar al equipo ↗</Link></p>
           </div>
           {featured && <GarmentLookbook product={featured} />}
         </section>

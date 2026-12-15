@@ -119,9 +119,29 @@
   scroll-margin-block-start: 76px;
 }
 
+.stepTitle > span { margin-bottom: 8px; }
+.garments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.garments button, .garments button[aria-pressed="true"] {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 9px;
+  border-width: 1px;
+  font-size: 15px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.garments button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--ink); }
+.garments small { color: #43576b; }
+.controls .colorTitle { margin-bottom: -10px; }
 .swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -129,10 +149,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 5px 10px;
+  min-height: 52px;
+  padding: 7px 10px;
   border: 1px solid #c8d3dc;
-  border-radius: 100px;
+  border-radius: 12px;
   background: #fff;
   color: var(--ink);
   font-size: 13px;
@@ -142,8 +162,8 @@
 }
 
 .swatch span {
-  flex: 0 0 20px;
-  height: 20px;
+  flex: 0 0 28px;
+  height: 28px;
   border: 1px solid #0002;
   border-radius: 50%;
 }
@@ -155,11 +175,6 @@
   font-weight: 700;
 }
 
-.swatches .swatch {
-  border-radius: 12px;
-  padding: 3px 8px 3px 3px;
-}
-.swatch img { width: 44px; height: 48px; object-fit: cover; border-radius: 8px; }
 .previousChoices { display: flex; flex-wrap: wrap; gap: 5px; }
 .previousChoices button {
   min-height: 44px; max-width: 100%; padding: 6px 12px; border: 1px solid #c8d3dc;
@@ -381,15 +396,32 @@
   .workspace .controls :is(h2, button, input, textarea, select, summary) { scroll-margin-block-start: calc(80px + var(--preview-height)); }
   .workspace[data-keyboard] .garmentPreview { position: relative; top: 0; }
   .workspace[data-keyboard] .controls :is(h2, button, input, textarea, select, summary) { scroll-margin-block-start: 72px; }
-  .controls .swatches, .controls .designChoices {
+  .workspace .controls { gap: 14px; }
+  .stepTitle { display: flex; flex-wrap: wrap-reverse; gap: 6px; justify-content: space-between; align-items: center; flex-direction: row-reverse; }
+  .stepTitle > span { margin: 0; font-size: 10px; }
+  .workspace .stepTitle h2 { font-size: 23px; }
+  .controls .colorTitle { margin-bottom: -4px; }
+  .garments button, .garments button[aria-pressed="true"] { padding: 6px; font-size: 14px; }
+  .controls .designChoices {
     display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(94px, 22%);
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; gap: 6px; padding: 4px;
   }
-  .controls .swatch, .controls .designChoices button {
+  .controls .designChoices button {
     display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
     padding: 5px; text-align: center; scroll-snap-align: start;
   }
-  .swatch img { width: 60px; height: 52px; }
+}
+@media (max-width: 540px), (min-width: 901px) and (max-width: 1080px) {
+  .swatches .swatch {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    padding: 6px 2px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .swatch span { flex-basis: 24px; width: 24px; height: 24px; }
 }
 @media (max-height: 500px) and (max-width: 900px) {
   .workspace .garmentPreview { position: relative; top: 0; }

@@ -7,11 +7,12 @@ import {
   draftFromQuery,
   draftSummary,
   productForDraft,
-  draftInquiryLink,
+  draftInquiry,
   readDraft,
   type DesignDraft,
 } from "@/lib/design-draft";
-import { CONTACT_EMAIL } from "@/lib/contact";
+import { inquiryEmailUrl, inquiryWhatsappUrl } from "@/lib/contact";
+import { DEFAULT_CATALOG } from "@/lib/catalog";
 import { BRAND } from "@/lib/brand";
 import { trackProductEvent } from "@/lib/analytics";
 import s from "../_components/launch.module.css";
@@ -28,6 +29,7 @@ export default function ConsultationPage() {
     [reference, setReference] = useState("");
   const [token, setToken] = useState(""),
     [reset, setReset] = useState(0),
+    [interest, setInterest] = useState(""),
     [quantity, setQuantity] = useState(""),
     [group, setGroup] = useState(""),
     [date, setDate] = useState("");
@@ -43,13 +45,18 @@ export default function ConsultationPage() {
     } catch {
       /* Contact remains usable. */
     }
-    if (query.has("productSlug") || query.has("designStyle"))
+    const fromPrices = query.has("prenda");
+    const chosenProduct = DEFAULT_CATALOG.find((item) => item.slug === query.get("prenda"));
+    if (fromPrices) initial = null;
+    else if (query.has("productSlug") || query.has("designStyle"))
       initial = draftFromQuery(query);
     let active = true;
     queueMicrotask(() => {
       if (active) {
         setDesign(initial);
-        setQuantity(initial?.quantity ? String(initial.quantity) : "");
+        setInterest(chosenProduct?.name || "");
+        const amount = fromPrices ? Number(query.get("quantity")) : initial?.quantity;
+        setQuantity(amount && Number.isInteger(amount) && amount >= 1 && amount <= 10000 ? String(amount) : "");
       }
     });
     requestKey.current = crypto.randomUUID();
@@ -77,6 +84,9 @@ export default function ConsultationPage() {
     setError("");
     setBusy(true);
     const data = new FormData(form.current);
+    if (!design && interest) {
+      data.set("notes", [`Prenda: ${interest}`, data.get("notes")].filter(Boolean).join("\n"));
+    }
     try {
       const response = await fetch("/api/consultas", {
         method: "POST",
@@ -87,7 +97,7 @@ export default function ConsultationPage() {
           privacyAccepted: data.get("privacyAccepted") === "on",
           turnstileToken: token,
           quantity: quantity ? Number(quantity) : null,
-          design,
+          design: currentDesign,
         }),
       });
       const result = await response.json();
@@ -118,13 +128,31 @@ export default function ConsultationPage() {
     }
   }
   const product = design && productForDraft(design);
-  const wa = draftInquiryLink(design, product, quantity, group, date);
-  const contactOptions = (
+  const validQuantity = !quantity || (Number.isInteger(Number(quantity)) && Number(quantity) >= 1 && Number(quantity) <= 10000);
+  const currentDesign = design && { ...design, quantity: quantity && validQuantity ? Number(quantity) : null };
+  const inquiry = draftInquiry(currentDesign, product, quantity, group, date, interest);
+  const selectedProduct = product || DEFAULT_CATALOG.find((item) => item.name === interest);
+  const priceQuery = {
+    productSlug: selectedProduct?.slug,
+    quantity: validQuantity && quantity ? quantity : undefined,
+  };
+  const garmentField = !design && (
+    <label className={s.field}>Prenda
+      <select value={interest} onChange={(event) => setInterest(event.target.value)}>
+        <option value="">Por decidir</option>
+        {DEFAULT_CATALOG.map((item) => <option key={item.slug}>{item.name}</option>)}
+        <option>Sudaderas y camisetas</option>
+      </select>
+    </label>
+  );
+  const contactOptions = !validQuantity ? (
+    <p className={s.error} role="alert">Indica entre 1 y 10.000 prendas o deja la cantidad en blanco.</p>
+  ) : (
     <div className={s.actions}>
-      <a className={s.button} href={wa} target="_blank" rel="noopener noreferrer" data-contact-source="consultation">
+      <a className={s.button} href={inquiryWhatsappUrl(inquiry)} target="_blank" rel="noopener noreferrer" data-contact-source="consultation">
         Preparar mensaje en WhatsApp ↗
       </a>
-      <a className={s.secondary} href={`mailto:${CONTACT_EMAIL}`}>Escribir por email</a>
+      <a className={s.secondary} href={inquiryEmailUrl(inquiry)}>Escribir por email</a>
     </div>
   );
   return (
@@ -132,7 +160,6 @@ export default function ConsultationPage() {
       <LaunchHeader />
       <main id="contenido" className={s.wrap}>
         <div className={s.intro}>
-          <span className={s.eyebrow}>Hablemos de vuestro grupo</span>
           <h1>
             {reference
               ? "Consulta recibida."
@@ -141,7 +168,8 @@ export default function ConsultationPage() {
           <p>
             {reference
               ? "Hemos guardado tu solicitud. Revisaremos los detalles para preparar una propuesta contigo."
-              : "Cuéntanos qué prenda os gusta y cuántos sois. Si todavía estáis decidiendo el diseño o la cantidad, también podemos orientaros."}
+              : ready?.available ? "Cuéntanos vuestra idea y cómo podemos contactar contigo."
+              : "Rellena lo que ya sepas. Podrás revisar el mensaje en WhatsApp o en tu correo antes de enviarlo."}
           </p>
         </div>
         {reference ? (
@@ -173,6 +201,7 @@ export default function ConsultationPage() {
         ) : (
           <div className={s.formLayout}>
             {ready?.available ? <form ref={form} onSubmit={submit} aria-busy={busy}>
+              {garmentField}
               <div className={s.twoCol}>
                 <label className={s.field}>
                   Tu nombre *
@@ -255,7 +284,7 @@ export default function ConsultationPage() {
                 ¿Qué tenéis en mente?
                 <textarea
                   name="notes"
-                  maxLength={3000}
+                  maxLength={!design && interest ? 3000 - interest.length - 9 : 3000}
                   rows={5}
                   placeholder="Prenda, idea de diseño, dudas o detalles que quieras contarnos."
                 />
@@ -324,43 +353,40 @@ export default function ConsultationPage() {
               </small>
             </form> : (
               <section className={s.manualInquiry} aria-label="Consultar con el equipo">
-                <h2>Habla con el equipo</h2>
-                <p>{design
-                  ? "El mensaje incluye la prenda, el color y los acabados que has elegido. Puedes revisarlo en WhatsApp antes de enviarlo."
-                  : "Puedes escribirnos por WhatsApp o por email. En WhatsApp te dejamos un mensaje preparado para que lo revises y añadas tu idea."}</p>
-                {contactOptions}
-                <details>
-                  <summary>Añadir detalles al mensaje</summary>
-                  <label className={s.field}>Nombre del grupo
-                    <input maxLength={120} value={group} onChange={(e) => setGroup(e.target.value)} autoComplete="organization" />
+                {currentDesign && <p className={s.notice}>{draftSummary(currentDesign, product || undefined)}</p>}
+                <div className={s.twoCol}>
+                  {garmentField}
+                  <label className={s.field}>Cantidad aproximada
+                    <input type="number" min={1} max={10000} inputMode="numeric" placeholder="Por confirmar"
+                      aria-invalid={!validQuantity} value={quantity} onChange={(e) => setQuantity(e.target.value)} />
                   </label>
-                  <div className={s.twoCol}>
-                    <label className={s.field}>Cantidad aproximada
-                      <input type="number" min={1} max={10000} inputMode="numeric" placeholder="Por confirmar" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-                    </label>
-                    <label className={s.field}>Fecha del evento
-                      <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-                    </label>
-                  </div>
-                </details>
+                </div>
+                <div className={s.twoCol}>
+                  <label className={s.field}>Nombre del grupo
+                    <input maxLength={120} placeholder="Ej. Promoción 2027" value={group} onChange={(e) => setGroup(e.target.value)} autoComplete="organization" />
+                  </label>
+                  <label className={s.field}>Fecha del evento
+                    <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                  </label>
+                </div>
+                {contactOptions}
               </section>
             )}
-            <aside className={s.aside}>
-              <h2 style={{ fontSize: 28 }}>Tu punto de partida</h2>
-              {design ? (
+            <aside className={`${s.aside} ${s.quoteAside}`}>
+              <h2>{currentDesign ? "Vuestro diseño" : "¿Cuánto cuesta?"}</h2>
+              {currentDesign ? (
                 <>
-                  <p>{draftSummary(design, productForDraft(design))}</p>
+                  {ready?.available && <p>{draftSummary(currentDesign, product || undefined)}</p>}
                   <div className={s.actions}>
                     <Link
-                      href="/personalizador?edit=1"
-                      onClick={() => {
+                      prefetch={false}
+                      href="/personalizador?edit=consulta"
+                      onClick={(event) => {
                         try {
-                          localStorage.setItem(
-                            "tsg.design.v2",
-                            JSON.stringify({ savedAt: Date.now(), design }),
-                          );
+                          sessionStorage.setItem("tsg.consult.design", JSON.stringify(currentDesign));
                         } catch {
-                          /* The existing session copy is retained. */
+                          event.preventDefault();
+                          setError("Activa el almacenamiento de esta pestaña para volver a editar la idea.");
                         }
                       }}
                     >
@@ -370,6 +396,7 @@ export default function ConsultationPage() {
                       type="button"
                       className={s.quiet}
                       onClick={() => {
+                        setInterest(product?.name || "");
                         setDesign(null);
                         try {
                           sessionStorage.removeItem("tsg.consult.design");
@@ -379,7 +406,7 @@ export default function ConsultationPage() {
                       Consultar sin diseño
                     </button>
                   </div>
-                  {design.frontLogo && (
+                  {currentDesign.frontLogo && (
                     <p className={s.muted}>
                       {ready?.available && ready.uploadsAvailable
                         ? "El formulario adjunta tu logo. Si usas WhatsApp, adjúntalo en la conversación."
@@ -388,11 +415,12 @@ export default function ConsultationPage() {
                   )}
                 </>
               ) : (
-                <p>
-                  No has añadido un diseño. Puedes consultar igualmente o{" "}
-                  <Link href="/personalizador">probar el personalizador</Link>.
-                </p>
+                <div className={s.quoteLinks}>
+                  <Link prefetch={false} href={{ pathname: "/precios", query: priceQuery, hash: "precios" }}>Calcular precio con IVA ↗</Link>
+                  <Link prefetch={false} href={{ pathname: "/personalizador", query: priceQuery }}>Probar el personalizador ↗</Link>
+                </div>
               )}
+              {error && !ready?.available && <p role="alert" className={s.error}>{error}</p>}
               <p className={s.muted}>{BRAND.approval}</p>
               <p className={s.muted}>{BRAND.delivery}</p>
               {ready?.available && !error && contactOptions}
