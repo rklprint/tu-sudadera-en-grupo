@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import s from "./launch.module.css";
+import { Menu } from "lucide-react";
 
 export function MobileMenu({ children }: { children: ReactNode }) {
   const menu = useRef<HTMLDetailsElement>(null);
@@ -29,7 +30,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
         event.currentTarget.querySelector("summary")?.focus();
       }
     }}>
-      <summary>Menú <span aria-hidden="true">☰</span></summary>
+      <summary>Menú <Menu aria-hidden="true" size={20} strokeWidth={2} /></summary>
       <nav aria-label="Principal móvil" onClick={(event) => {
         if (menu.current && event.target instanceof Element && event.target.closest("a")) {
           menu.current.open = false;

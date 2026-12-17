@@ -39,9 +39,9 @@ export const DRAFT_LIFETIME = 30 * 24 * 60 * 60 * 1000;
 export const DEFAULT_DRAFT: DesignDraft = {
   version: 2,
   productSlug: "sudadera-gildan-18500",
-  color: "Azul cielo",
+  color: "Azul marino",
   printColor: "#ffffff",
-  designStyle: "x",
+  designStyle: "number27",
   rendering: "live",
   name: "",
   year: "2027",
@@ -138,6 +138,22 @@ export function readDraft(value: unknown): DesignDraft | null {
     quantity: d.quantity ?? null,
   };
 }
+/** Only active fields can leave the tab. Do not send cached text or a discarded image. */
+export function activeDraft(d: DesignDraft): DesignDraft {
+  const design = { ...d };
+  delete design.frontTexts;
+  if (design.frontType !== "logo") design.frontLogo = "";
+  else design.frontText = "";
+  if (design.sleeveFlag === "none" || design.sleeveFlag === "spain") design.sleeveDetail = "";
+  if (design.sleeveFlag === "none") design.sleeveTechnique = "print";
+  if (!["x", "number27", "number10"].includes(design.designStyle)) {
+    design.names = "";
+    design.name = "";
+    design.year = "";
+  }
+  return design;
+}
+
 export function productForDraft(
   draft: DesignDraft,
   products: readonly CatalogProduct[] = DEFAULT_CATALOG,

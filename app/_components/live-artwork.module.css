@@ -1,0 +1,37 @@
+.artwork {
+  display: block;
+  letter-spacing: normal;
+  text-transform: none;
+  word-spacing: normal;
+  font-variant-ligatures: none;
+}
+
+.list {
+  font-family: var(--font-geist-mono, monospace), monospace;
+  font-weight: 800;
+}
+
+.match {
+  fill: #0b1830;
+  stroke: #eaff69;
+  stroke-width: .29em;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .artwork { transition: color 150ms ease; }
+  .list { animation: ink-in 150ms ease-out; }
+  .match { animation: focus-name 380ms ease-out; }
+}
+
+@keyframes ink-in {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}
+
+@keyframes focus-name {
+  from { stroke-width: .6em; }
+  to { stroke-width: .29em; }
+}

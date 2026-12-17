@@ -5,6 +5,8 @@ import { BRAND } from "@/lib/brand";
 import { publicCatalog } from "@/lib/public-catalog";
 import { SITE_URL } from "@/lib/site";
 import { storefrontPhoto } from "@/lib/storefront-photo";
+import { supportsLiveDesign } from "@/lib/name-layout";
+import { LiveArtwork } from "./live-artwork";
 import { audiencePages, type AudiencePageData } from "../_content/audiences";
 import { Breadcrumbs } from "./breadcrumbs";
 import { coverColor, GarmentDetails, garmentLink } from "./catalog-presentation";
@@ -21,6 +23,7 @@ export async function AudienceLanding({ data }: { data: AudiencePageData }) {
     ?? (product && coverColor(product));
   const design = product?.designs?.find((item) => item.active && item.id === data.example.design && item.products.includes(product.slug));
   const editorUrl = product ? garmentLink(product, color?.name, design?.id) : undefined;
+  const live = design && supportsLiveDesign(design.id, design.file);
   const structured = {
     "@context": "https://schema.org",
     "@graph": [
@@ -58,9 +61,9 @@ export async function AudienceLanding({ data }: { data: AudiencePageData }) {
               {editorUrl ? <Link prefetch={false} className={s.button} href={design ? editorUrl : `${editorUrl}&side=front`}>
                 {design ? `Probar «${design.name}»` : "Personalizar esta prenda"} ↗
               </Link> : <Link className={s.button} href="/presupuesto">Consultar disponibilidad ↗</Link>}
-              <Link className={s.secondary} href={product ? {
-                pathname: "/precios", query: { productSlug: product.slug }, hash: "precios",
-              } : "/precios#precios"}>Calcular precio del grupo</Link>
+              <Link className={s.secondary} href={product
+                ? `/precios?productSlug=${encodeURIComponent(product.slug)}#precios`
+                : "/precios#precios"}>Calcular precio del grupo</Link>
             </div>
             {product && <Link className={s.heroPriceLink} id={data.garmentKind ? undefined : "tarifas"}
               href={data.garmentKind ? "#tarifas" : "/sudaderas-personalizadas#tarifas"}>
@@ -76,9 +79,11 @@ export async function AudienceLanding({ data }: { data: AudiencePageData }) {
                 <span>{product.model} · {color.name}</span>
                 {design && <span className={a.sample}>
                   <span className={a.thumb} data-monochrome={design.preview?.recolorable || undefined}>
-                    <Image unoptimized loading="lazy" src={design.thumbnail || design.file} alt="" width={60} height={60} />
+                    {live
+                      ? <LiveArtwork style={design.id} name="NOMBRE" year="2027" names="" color="#fff" />
+                      : <Image unoptimized loading="lazy" src={design.thumbnail || design.file} alt="" width={60} height={60} />}
                   </span>
-                  <span><small>Plantilla de espalda</small>{design.name}</span>
+                  <span><small>{live ? "Nombres de ejemplo" : "Plantilla de espalda"}</small>{design.name}</span>
                 </span>}
               </figcaption>
             </figure>

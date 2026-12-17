@@ -30,8 +30,8 @@ export function resolveSleeveFlag(selection: SleeveSelection) {
 export function sleevePlacement(productSlug: string, src: string | undefined, side: 'front' | 'back') {
   if (productSlug === 'sudadera-gildan-18500' && isDefinitiveHoodieMockup(src, side)) {
     return side === 'back'
-      ? { x: 75, y: 49, width: 4.5, rotation: -14 }
-      : { x: 25, y: 49, width: 4.5, rotation: 14 };
+      ? { x: 73, y: 49, width: 4.5, rotation: -14 }
+      : { x: 27, y: 49, width: 4.5, rotation: 14 };
   }
   if (productSlug === 'camiseta-personalizada' && src && new RegExp(`^/products/camiseta/(granate|azul-cielo|rosa|azul-petroleo|azul-marino|gris|verde-oliva|verde-botella|negro)/${side}\\.webp$`).test(src)) {
     return side === 'back'

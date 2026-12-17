@@ -226,7 +226,7 @@ test("cross-origin, honeypot, body limits and incorrect bot action cannot create
 });
 test("database failure never produces a success; valid logo stays private and preserves names", async () => {
   const body = consultation({
-    design: { ...design, frontLogo: png },
+    design: { ...design, frontType: "logo", frontLogo: png },
     quantity: 25,
   });
   const broken = {
@@ -265,6 +265,22 @@ test("database failure never produces a success; valid logo stays private and pr
     (await request(`/api/admin/consultas/${row.id}/logo`)).response.status,
     403,
   );
+});
+test("discarded logos and cached chest texts never reach storage or a private link", async () => {
+  const inactive = { ...design, frontType: "name", frontText: "A", frontLogo: png, frontTexts: { coordinates: "INACTIVO", name: "A" } };
+  const sent = await request("/api/consultas", { method: "POST", body: consultation({design:inactive}) });
+  assert.equal(sent.response.status, 201);
+  const row = db.query("SELECT logo_key, configuration_json FROM consultations WHERE id=?", sent.data.reference);
+  assert.ok(!row.logo_key);
+  assert.doesNotMatch(row.configuration_json, /INACTIVO|data:image/);
+  const shared = await request("/api/disenos-compartidos", { method: "POST", body: { design: inactive } });
+  assert.equal(shared.response.status, 201);
+  const snapshot = db.query("SELECT configuration_json FROM shared_designs WHERE token=?", shared.data.token);
+  assert.doesNotMatch(snapshot.configuration_json, /INACTIVO|data:image/);
+  const revoked = await request("/api/disenos-compartidos/" + shared.data.token, {
+    method: "DELETE", body: { revokeKey: shared.data.revokeKey },
+  });
+  assert.equal(revoked.data.revoked, true);
 });
 test("shared copy is frozen, token-only, revocable and expires at seven days", async () => {
   const r = await request("/api/disenos-compartidos", {

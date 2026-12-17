@@ -58,11 +58,14 @@ export default function InstagramLanding() {
           className={s.productGrid}
           aria-label="Encuentra lo que has visto en Instagram"
         >
-          <Link className={s.aside} href="/#prendas">
-            Prendas y precios ↗
+          <Link className={s.aside} href="/?utm_source=instagram#inicio">
+            Probar colores ↗
           </Link>
-          <Link className={s.aside} href="/disenos">
-            Diseños de referencia ↗
+          <Link className={s.aside} href="/?utm_source=instagram#precios">
+            Calcular el precio ↗
+          </Link>
+          <Link className={s.aside} href="/?utm_source=instagram#inspiracion">
+            Elegir diseño ↗
           </Link>
           <Link className={s.aside} href="/#como-funciona">
             Cómo pedir ↗

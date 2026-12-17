@@ -4,6 +4,24 @@
 .guide > summary:focus-visible, .guide a:focus-visible { outline: 3px solid #247ab5; outline-offset: 3px; }
 .content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; padding: 4px 18px 0; }
 .measurements { min-width: 0; }
+.guide { container-type: inline-size; }
+.compare { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); align-items: center; padding: 16px; margin: 0 12px 12px; gap: 12px; background: #edf7fb; border-radius: 12px; }
+.compare svg { width: 100%; max-height: 210px; justify-self: center; }
+.compare path { transition: transform 230ms ease; }
+.compare .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.compare label { display: grid; gap: 5px; font-size: .88rem; font-weight: 650; }
+.compare label::before { content: ''; width: 30px; border-bottom: 3px dashed #286993; }
+.compare label + label::before { border-bottom: 3px solid #0b1830; }
+.compare select { width: 100%; min-height: 44px; padding: 4px; background: white; color: #0b1830; font: inherit; border: 1px solid #506880; border-radius: 6px; }
+.compare p { font-size: .92rem; margin-top: 10px; line-height: 1.4; }
+.pair label span { display: block; font-size: .81rem; font-weight: 500; }
+@container (max-width: 480px) {
+  .compare, .content { grid-template-columns: minmax(0, 1fr); }
+  .compare svg { max-height: 145px; }
+  .compare { padding: 12px; }
+  .guide th, .guide td { padding-inline: 3px; font-size: .87rem; }
+}
+@media (prefers-reduced-motion: reduce) { .compare path { transition: none; } }
 .guide table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
 .guide caption { padding: 8px 0 14px; text-align: left; font-weight: 650; font-size: 16px; }
 .guide th, .guide td { padding: 11px 8px; border-bottom: 1px solid #dce4eb; text-align: center; }

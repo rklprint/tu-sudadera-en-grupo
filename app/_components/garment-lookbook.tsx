@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { CatalogColor, CatalogProduct } from "@/lib/catalog";
 import { canPreviewDesign, type CatalogDesign } from "@/lib/customization-catalog";
 import { storefrontPhoto } from "@/lib/storefront-photo";
+import { supportsLiveDesign } from "@/lib/name-layout";
+import { LiveArtwork } from "./live-artwork";
 import { garmentLink } from "./catalog-presentation";
 import { InspirationViewer } from "./inspiration-viewer";
 import { LookbookStage } from "./lookbook-stage";
@@ -18,8 +20,7 @@ function LookbookPhoto({ color, side, design, ink = "#9ed8f4", priority = false 
 }) {
   const src = side === "front" ? color.frontImage : color.backImage;
   if (!src) return null;
-  const maskSource = design?.thumbnail === "/designs/approved/x-thumb.webp"
-    ? "/designs/approved/x-cover.webp" : design?.thumbnail || design?.file;
+  const maskSource = design?.thumbnail || design?.file;
   const mask = maskSource && `url(${JSON.stringify(maskSource)})`;
   return (
     <div className={c.sheet}><div className={c.canvas}>
@@ -30,10 +31,14 @@ function LookbookPhoto({ color, side, design, ink = "#9ed8f4", priority = false 
         position: "absolute", left: design.position.x + "%", top: design.position.y + "%",
         width: design.size.width + "%", height: design.size.height + "%",
       }}>
-        {design.preview?.nameField && <svg className={c.backName} viewBox="0 0 180 42"><text x="90" y="23" textAnchor="middle" dominantBaseline="middle" fill={ink} fontFamily="Arial, sans-serif" fontWeight="900" fontSize="33">PROMO</text></svg>}
-        {design.preview?.recolorable
-          ? <span className={c.ink} style={{ backgroundColor: ink, maskImage: mask, WebkitMaskImage: mask }} />
-          : <img decoding="async" className={c.source} src={design.thumbnail || design.file} alt="" width={320} height={380} />}
+        {supportsLiveDesign(design.id, design.file)
+          ? <LiveArtwork style={design.id} name="PROMO" year="2027" names="" color={ink} />
+          : <>
+            {design.preview?.nameField && <svg className={c.backName} viewBox="0 0 180 42"><text x="90" y="23" textAnchor="middle" dominantBaseline="middle" fill={ink} fontFamily="Arial, sans-serif" fontWeight="900" fontSize="33">PROMO</text></svg>}
+            {design.preview?.recolorable
+              ? <span className={c.ink} style={{ backgroundColor: ink, maskImage: mask, WebkitMaskImage: mask }} />
+              : <img decoding="async" className={c.source} src={design.thumbnail || design.file} alt="" width={320} height={380} />}
+          </>}
       </div>}
       {side === "front" && <svg viewBox="0 0 220 32" className={c.chest} aria-hidden="true"><text x="110" y="16" dominantBaseline="middle" textAnchor="middle" fill={ink} fontWeight="900" fontSize="23" fontFamily="Arial, sans-serif">CLASE</text></svg>}
     </div></div>

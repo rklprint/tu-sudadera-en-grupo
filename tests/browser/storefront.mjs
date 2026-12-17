@@ -14,7 +14,7 @@ const tls = createServer({
   cert: await readFile(join(certDirectory, 'cert.pem')),
 }, (incoming, outgoing) => {
   const upstream = request({
-    hostname: '127.0.0.1', port: 4173, path: incoming.url,
+    hostname: '127.0.0.1', port: Number(process.env.QA_PORT || 4173), path: incoming.url,
     method: incoming.method, headers: {
       ...incoming.headers, 'x-forwarded-proto': 'https',
       'x-forwarded-host': incoming.headers.host, 'x-forwarded-port': '4174',
@@ -28,7 +28,7 @@ const tls = createServer({
 });
 await new Promise((resolve, reject) => tls.once('error', reject).listen(4174, '127.0.0.1', resolve));
 tls.unref();
-const output = 'outputs/qa/';
+const output = process.env.QA_OUTPUT || 'outputs/qa/';
 const colors = {
   'Granate': 'granate', 'Azul cielo': 'azul-cielo', 'Rosa': 'rosa',
   'Azul petróleo': 'azul-petroleo', 'Azul marino': 'azul-marino',
@@ -39,7 +39,7 @@ const routes = ['/', '/personalizador', '/presupuesto', '/disenos', '/precios', 
 const results = [];
 
 async function responsivePages(page, engine) {
-  for (const width of [320, 375, 390, 430, 768, 1280, 1440]) {
+  for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
     for (const path of routes) {
       const response = await page.goto(origin + path);
@@ -167,53 +167,69 @@ async function checkGroupPricing(page, width) {
 async function checkInspiration(page, width) {
   await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // Each size starts as a new group. Other checks in this file share a browser tab.
+  await page.evaluate(() => sessionStorage.removeItem('tsg.studio.session.v1'));
   await page.goto(origin);
-  const stage = page.getByRole('group', { name: 'Ejemplos de personalización' });
-  const frontCard = stage.getByRole('link', { name: /con nombre en el pecho/ });
-  const cardShift = () => frontCard.evaluate(el => getComputedStyle(el).translate);
-  const initialShift = await cardShift();
-  const frontCenter = () => frontCard.evaluate(el => {
-    const box = el.getBoundingClientRect();
-    return box.left + box.width / 2;
-  });
-  const initialCenter = await frontCenter();
+  const hero = page.locator('#inicio');
+  const stage = hero.getByRole('group', { name: 'Ejemplos de personalización' });
+  const alternate = stage.getByRole('button', { name: /Probar otra sudadera/ });
+  const shift = () => alternate.evaluate(el => getComputedStyle(el.parentElement).translate);
+  const initialShift = await shift();
   await page.evaluate(() => window.scrollBy({ top: 220, behavior: 'instant' }));
   await page.waitForFunction(el => parseFloat(el.style.getPropertyValue('--spread')) > 0, await stage.elementHandle());
-  assert.notEqual(await cardShift(), initialShift, 'El frontal descubre la espalda al bajar');
-  if (width === 390) {
-    const box = await stage.boundingBox();
-    assert.ok(await frontCenter() - initialCenter >= box.width * .18, 'El primer gesto en móvil debe separar claramente las prendas');
-    assert.ok(box.y >= 0 && box.y + box.height <= page.viewportSize().height, 'Las dos prendas siguen en pantalla');
-  }
-  const story = page.getByRole('region', { name: 'Un diseño por delante y por detrás' });
-  await story.evaluate(el => window.scrollTo({ top: el.offsetTop - 60, behavior: 'instant' }));
-  const controls = story.getByRole('group', { name: 'Cara del ejemplo' });
-  await controls.getByRole('button', { name: 'Delante', pressed: true }).waitFor();
-  await story.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top + innerHeight * .2, behavior: 'instant' }));
-  await controls.getByRole('button', { name: 'Espalda', pressed: true }).waitFor();
-  await controls.getByRole('button', { name: 'Delante' }).click();
-  // Cross the automatic threshold in both directions after choosing by hand.
-  await story.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top - 60, behavior: 'instant' }));
-  await controls.getByRole('button', { name: 'Delante', pressed: true }).waitFor();
-  await story.evaluate(el => window.scrollBy({ top: el.getBoundingClientRect().top + innerHeight * .2, behavior: 'instant' }));
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  assert.equal(await controls.getByRole('button', { name: 'Delante' }).getAttribute('aria-pressed'), 'true');
-  const link = story.getByRole('link', { name: /Probar este diseño/ });
-  assert.equal(new URL(await link.getAttribute('href'), origin).searchParams.get('side'), 'front');
+  await page.waitForFunction(([el, start]) => getComputedStyle(el.parentElement).translate !== start, [await alternate.elementHandle(), initialShift]);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await hero.getByRole('button', { name: 'Granate', exact: true }).click();
+  await hero.getByRole('button', { name: 'Girar para ver el pecho' }).click();
+  const link = hero.getByRole('link', { name: /Diseñar mi sudadera/ });
+  const choice = new URL(await link.getAttribute('href'), origin);
+  assert.equal(choice.searchParams.get('side'), 'front');
+  assert.equal(choice.searchParams.get('color'), 'Granate');
+  assert.equal(choice.searchParams.get('designStyle'), 'number27');
+  await hero.getByRole('combobox', { name: 'Más colores' }).selectOption({ label: 'Rosa' });
+  const ink = new URL(await link.getAttribute('href'), origin).searchParams.get('printColor');
+  assert.equal(ink, '#17191d');
   await link.click();
-  const view = page.getByRole('complementary', { name: 'Vista de la prenda' });
-  await view.getByRole('img', { name: /Azul marino · Delante/ }).waitFor();
-  await view.getByRole('button', { name: 'Espalda' }).click();
-  await view.getByRole('img', { name: /Nombre sobre el diseño: PROMO/ }).waitFor();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForURL(url => url.pathname === '/personalizador');
+  const preview = page.getByRole('complementary', { name: 'Vista de la prenda' });
+  await preview.getByRole('img', { name: /Rosa · Delante/ }).waitFor();
+  await preview.getByRole('button', { name: 'Espalda', exact: true }).click();
+  await preview.locator('svg[data-example]').waitFor();
   await page.goto(origin);
-  assert.equal(await cardShift(), 'none');
-  await controls.getByRole('button', { name: 'Espalda' }).focus();
-  await page.keyboard.press('Enter');
-  await controls.getByRole('button', { name: 'Espalda', pressed: true }).waitFor();
-  assert.equal(await story.getByRole('figure').count(), 1);
-  assert.equal(await story.locator('figure[data-current="true"]').evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+  const story = page.locator('#como-funciona');
+  const scene = async index => {
+    await story.getByRole('button', { name: new RegExp('^Escena ' + index) }).click();
+    await page.waitForFunction(i => document.querySelector('#como-funciona').dataset.step === String(i), index);
+    assert.equal(await story.locator('article:visible').count(), 1);
+  };
+  await story.evaluate(el => el.scrollIntoView());
+  await scene(1);
+  await scene(2);
+  await story.getByRole('button', { name: 'Verde botella', exact: true }).click();
+  await scene(3);
+  const amount = story.getByRole('spinbutton');
+  assert.equal(await amount.inputValue(), '31');
+  await amount.fill('30');
+  assert.match(await story.getByRole('status').innerText(), /780\s*€/);
+  await story.getByRole('button', { name: 'Añadir una prenda' }).click();
+  assert.match(await story.getByRole('status').innerText(), /775\s*€/);
+  await scene(4);
+  await scene(3);
+  assert.equal(await amount.inputValue(), '31');
+  await scene(2);
+  await story.getByRole('button', { name: 'Verde botella', exact: true, pressed: true }).waitFor();
+  await scene(1);
+  await story.getByRole('link', { name: 'Saltar historia ↓' }).click();
+  await page.waitForURL(url => url.hash === '#inspiracion');
+  assert.equal(await page.locator('#group-price-quantity').inputValue(), '31');
+  await hero.getByRole('button', { name: 'Verde botella', exact: true, pressed: true }).waitFor();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('#como-funciona article'))
+    .every(node => getComputedStyle(node).visibility === 'visible'));
+  assert.equal(await story.locator('article:visible').count(), 4);
+  assert.equal(await shift(), 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => sessionStorage.removeItem('tsg.studio.session.v1'));
 }
 
 async function checkConsultationRetry(page) {
@@ -365,7 +381,32 @@ async function checkConfigurator(page, engine) {
   }
   await page.getByLabel('Nombre sobre el diseño').fill('PROMOCIÓN');
   const names = 'Ana\nMarcos\nMarta\nLeo\nAlba\nHugo\nLucía\nBruno\nInés\nPablo\nNora\nDani';
+  await page.locator('textarea').fill(names + '\nLucía');
+  await page.getByText(/Posibles duplicados.*Lucía/).waitFor();
+  await page.getByRole('button', { name: 'Encuentra tu nombre' }).click();
+  const loupe = page.getByRole('dialog');
+  await loupe.getByRole('searchbox').fill('lucia');
+  await loupe.getByText('2 coincidencias').waitFor();
+  assert.equal(await loupe.locator('svg tspan[class]').count(), 2);
+  await loupe.getByRole('button', { name: 'Cerrar' }).click();
+  await loupe.waitFor({ state: 'hidden' });
   await page.locator('textarea').fill(names);
+  for (const action of ['Cancelar', 'Elegir Granate']) {
+    await view.getByRole('button', { name: 'Comparar colores' }).click();
+    const compare = page.getByRole('dialog', { name: 'Comparar colores' });
+    await compare.getByRole('button', { name: 'B', exact: true }).click();
+    await compare.getByRole('img', { name: /Granate · Espalda/ }).waitFor();
+    await compare.getByRole('img', { name: /PROMOCIÓN.*12 nombres/ }).waitFor();
+    await compare.getByRole('button', { name: action, exact: true }).click();
+    await compare.waitFor({ state: 'hidden' });
+    await view.getByRole('img', { name: action === 'Cancelar' ? /Azul marino · Espalda/ : /Granate · Espalda/ }).waitFor();
+    assert.equal(await page.locator('textarea').inputValue(), names);
+  }
+  await view.getByRole('button', { name: 'Comparar colores' }).click();
+  await loupe.getByRole('button', { name: 'B', exact: true }).click();
+  await loupe.getByRole('button', { name: 'Elegir Azul marino' }).click();
+  await loupe.waitFor({ state: 'hidden' });
+  await view.getByRole('img', { name: /Azul marino · Espalda/ }).waitFor();
   const mobileZoom = page.getByRole('region', { name: 'Precio del grupo' }).getByRole('button', { name: 'Ver prenda', exact: true });
   const buttonBounds = await mobileZoom.boundingBox();
   assert.ok(buttonBounds && buttonBounds.y >= 0 && buttonBounds.y + buttonBounds.height <= page.viewportSize().height, 'Ver prenda sigue visible mientras se introducen nombres');
@@ -407,6 +448,15 @@ async function checkConfigurator(page, engine) {
   await page.getByLabel('Logo del pecho').setInputFiles({ name: 'prueba.png', mimeType: 'image/png', buffer: Buffer.from(logo, 'base64') });
   await view.getByRole('img', { name: /Tu logo en el pecho/ }).waitFor();
   await view.screenshot({ path: output + engine + '-pecho-logo.png' });
+  await page.getByRole('button', { name: 'Nombre / texto', exact: true }).click();
+  assert.equal(await view.getByRole('img', { name: /Tu logo en el pecho/ }).count(), 0);
+  await page.getByLabel('Texto del pecho').fill('GRUPO');
+  await page.getByText('Personalizar la manga').click();
+  await page.getByRole('combobox', { name: 'Detalle' }).selectOption('spain');
+  await page.getByRole('button', { name: 'Ver detalle de manga' }).click();
+  await zoom.getByRole('img', { name: /Bandera de España/ }).waitFor();
+  await zoom.getByRole('button', { name: 'Cerrar' }).click();
+  await zoom.waitFor({ state: 'hidden' });
   await steps.nth(3).click();
   await steps.nth(4).click();
   await page.getByRole('button', { name: /Guardar en este navegador/ }).click();
@@ -421,6 +471,8 @@ async function checkConfigurator(page, engine) {
   assert.equal(await page.getByRole('button', { name: 'Enviar consulta' }).count(), 0);
   const saved = await page.evaluate(() => localStorage.getItem('tsg.design.v2'));
   assert.ok(saved);
+  assert.equal(JSON.parse(saved).design.frontLogo, '');
+  assert.equal(JSON.parse(saved).design.sleeveFlag, 'spain');
   await page.getByLabel('Cantidad aproximada').fill('37');
   await page.getByRole('link', { name: 'Modificar idea' }).click();
   await page.waitForURL(url => url.searchParams.get('edit') === 'consulta');
@@ -430,7 +482,7 @@ async function checkConfigurator(page, engine) {
 }
 
 for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
-  const browser = await browserType.launch();
+  const browser = await browserType.launch(engine === 'chromium' && process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
   try {
     const page = await browser.newPage({ locale: 'es-ES', ignoreHTTPSErrors: true });
     const errors = [];
@@ -451,7 +503,7 @@ for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
     await checkConsultationRetry(page);
     assert.ok(dataResponses.some(status => status === 200), engine + ' must load same-origin Next page data');
     assert.deepEqual(errors, [], engine);
-    console.log(engine + ': ' + (routes.length * 7) + ' combinaciones de página y ancho, precios, selección desde la galería, 36 fotos, 3 diseños, zoom, logo y consulta.');
+    console.log(engine + ': ' + results.filter(test => test.engine === engine).length + ' combinaciones de página y ancho, precios, selección desde la galería, 36 fotos, 3 diseños, zoom, logo y consulta.');
   } finally {
     await browser.close();
     await writeFile(output + 'anchos.json', JSON.stringify(results, null, 2));

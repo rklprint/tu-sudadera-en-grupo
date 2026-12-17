@@ -84,9 +84,13 @@ test("renders every public SEO landing without thin or broken pages", async () =
 
 test("public content is server-rendered and the guided editor has a dedicated route", async () => {
   const home=await (await fetchPath('/')).text();
-  assert.match(home,/Ver mi diseño/);
+  assert.match(home,/Diseñar mi sudadera/);
+  assert.match(home,/aria-label="Color de la sudadera de portada"/);
+  assert.match(home,/designStyle=number27/);
   assert.match(home,/href="#precios"[^>]*>(?:(?!<\/a>)[\s\S])*?Calcular precio/i);
-  assert.match(home,/Lo organizamos contigo/);
+  assert.match(home,/Del chat a la espalda/);
+  assert.match(home,/Conversación de ejemplo/);
+  assert.match(home,/Saltar historia/);
   const priceSelector = home.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<!--[\s\S]*?-->/g, "")
     .match(/<section\b[^>]*\bid="precios"[^>]*>[\s\S]*?<\/section>/i)?.[0];
   assert.ok(priceSelector, "El selector de precios se entrega en el HTML inicial");
@@ -203,7 +207,7 @@ test("missing storage exposes contact fallback and forged receipts never render 
   assert.doesNotMatch(forged, /Solicitud registrada|confirmación por correo/);
   assert.match(forged, /No podemos confirmar la recepción/);
   const instagram = await (await fetchPath("/instagram")).text();
-  assert.match(instagram, /Diseños de referencia/);
+  assert.match(instagram, /href="[^"]*utm_source=instagram#inspiracion"[^>]*>Elegir diseño/);
   assert.match(instagram, /solo se envía cuando pulses Enviar/);
 });
 
@@ -228,6 +232,9 @@ test("occasion guides open their featured hoodie, colour and back design and lin
     assert.ok(links.some((url) => url.pathname === "/precios" && url.hash === "#precios"), slug);
     assert.ok(links.some((url) => url.pathname === "/sudaderas-personalizadas" && url.hash === "#tarifas"), slug);
     assert.match(html, /aria-label="Guías relacionadas"/, slug);
-    assert.ok(html.includes(`/designs/approved/${design}-thumb.webp`), slug);
+    if (["number27", "x", "number10"].includes(design)) {
+      assert.match(html, /<svg[^>]*data-example="true"/, slug);
+      assert.match(html, /Nombres de ejemplo/, slug);
+    } else assert.ok(html.includes(`/designs/approved/${design}-thumb.webp`), slug);
   }
 });

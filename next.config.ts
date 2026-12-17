@@ -42,6 +42,7 @@ const catalogImageFolders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: { inlineCss: true },
   poweredByHeader: false,
   compress: true,
   images: {

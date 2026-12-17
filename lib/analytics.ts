@@ -4,6 +4,12 @@ export const PRODUCT_EVENTS = [
   "site_visit",
   "instagram_visit",
   "homepage_viewed",
+  "hero_interaction",
+  "story_step",
+  "calculator_used",
+  "gallery_selected",
+  "color_compare",
+  "consultation_prepared",
   "personalizador_started",
   "personalizador_step",
   "design_shared",
@@ -39,12 +45,13 @@ type SafeValue = string | number | boolean;
 type SafeProperties = Record<string, SafeValue | null | undefined>;
 
 const PUBLIC_PAGES = new Set([
-  "home", "personalizador", "presupuesto", "disenos", "instagram",
+  "home", "personalizador", "presupuesto", "disenos", "instagram", "precios",
   "sudaderas-personalizadas", "sudaderas-viaje-estudios", "camisetas-personalizadas",
   "sudaderas-colegios-institutos", "sudaderas-penas", "sudaderas-fin-de-curso", "sudaderas-equipos-clubes",
 ]);
 
 const PROPERTY_VALUES: Record<string, readonly string[]> = {
+  design_style: ["x", "number27", "number10", "colegas", "torredonjimeno", "tarragona"],
   product_type: ["hoodie", "tshirt"],
   product_slug: ["sudadera-gildan-18500", "camiseta-personalizada"],
   color: ["Granate", "Azul cielo", "Rosa", "Azul petróleo", "Azul marino", "Gris", "Gris oscuro", "Verde oliva", "Verde botella", "Negro"],
@@ -58,7 +65,7 @@ const PROPERTY_VALUES: Record<string, readonly string[]> = {
   source: [
     "instagram", "direct_or_other", "organic_search", "homepage", "public_page", "footer", "consultation",
     "quick_inquiry", "shared_design", "receipt_unverified", "presupuesto_recibido", "contact_section",
-    "flow_footer", "private_link", "email_edit_link", "participant", "remaining",
+    "flow_footer", "private_link", "email_edit_link", "participant", "remaining", "personalizer",
   ],
 };
 

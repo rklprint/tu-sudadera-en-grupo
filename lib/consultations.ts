@@ -1,4 +1,4 @@
-import { readDraft, type DesignDraft } from "./design-draft";
+import { activeDraft, readDraft, type DesignDraft } from "./design-draft";
 export const CONSULTATION_PRIVACY_VERSION = "2026-11-consultation-v1";
 const clean = (v: unknown, n: number) =>
   typeof v === "string" ? v.trim().slice(0, n) : "";
@@ -51,7 +51,7 @@ export function parseConsultation(value: unknown) {
       new Date(desiredDate).toISOString().slice(0, 10) !== desiredDate)
   )
     throw new Error("Revisa la fecha deseada.");
-  if (design) design = { ...design, quantity };
+  if (design) design = activeDraft({ ...design, quantity });
   return {
     name,
     email,

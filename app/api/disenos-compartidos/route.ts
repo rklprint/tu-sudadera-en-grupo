@@ -1,4 +1,4 @@
-import { readDraft, productForDraft } from "@/lib/design-draft";
+import { activeDraft, readDraft, productForDraft } from "@/lib/design-draft";
 import { readCatalog } from "@/lib/catalog-store";
 import { getSiteRuntimeEnv } from "@/lib/runtime-env";
 import { sharingEnabled } from "@/lib/launch";
@@ -33,7 +33,8 @@ export async function POST(request: Request) {
     if (limited) return limited;
     const body = await readJsonBody<{ design?: unknown }>(request, 400000);
     if ("response" in body) return body.response;
-    const draft = readDraft(body.data?.design);
+    const parsed = readDraft(body.data?.design);
+    const draft = parsed && activeDraft(parsed);
     if (!draft)
       return secureJson(
         { error: "La configuración no es válida." },

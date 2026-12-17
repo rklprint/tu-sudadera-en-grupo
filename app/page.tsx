@@ -1,140 +1,88 @@
-import { GarmentLookbook, InspirationSpread } from "./_components/garment-lookbook";
-import { SiteIdentity } from "./_components/site-identity";
-import { homepageMetadata } from "@/lib/site";
 import Link from "next/link";
-import { coverColor, DesignGallery, GarmentCard } from "./_components/catalog-presentation";
-import { GroupPriceSelector } from "./_components/group-price-selector";
-import c from "./_components/classic-home.module.css";
+import { homepageMetadata } from "@/lib/site";
 import { publicCatalog } from "@/lib/public-catalog";
-import { BRAND, BRAND_FAQS } from "@/lib/brand";
+import { BRAND_FAQS } from "@/lib/brand";
 import { whatsappUrl } from "@/lib/contact";
+import { SiteIdentity } from "./_components/site-identity";
 import { LaunchHeader, LaunchFooter } from "./_components/launch-shell";
 import { LegacyPersonalizerLink } from "./_components/legacy-personalizer-link";
+import { DesignGallery, GarmentCard } from "./_components/catalog-presentation";
+import { GroupPriceSelector } from "./_components/group-price-selector";
+import { SizeGuide } from "./_components/size-guide";
+import { InteractiveHero } from "./_components/interactive-hero";
+import { GroupStory } from "./_components/group-story";
 import s from "./_components/launch.module.css";
+import c from "./_components/premium-home.module.css";
+
 export const dynamic = "force-dynamic";
 export const metadata = homepageMetadata;
+
+const groups = [
+  ["Promociones", "/sudaderas-fin-de-curso"],
+  ["Viajes de estudios", "/sudaderas-viaje-estudios"],
+  ["Peñas", "/sudaderas-penas"],
+  ["Equipos y clubes", "/sudaderas-equipos-clubes"],
+  ["Colegios e institutos", "/sudaderas-colegios-institutos"],
+];
+
 export default async function Home() {
   const { products, reference } = await publicCatalog();
   const activeProducts = products.filter((product) => product.active);
-  const featured = activeProducts.find((p) => p.category === "hoodie" && coverColor(p));
+  const featured = activeProducts.find((product) => product.category === "hoodie"
+    && product.colors.some((color) => color.frontImage && color.backImage));
 
   return (
     <div className={s.site}>
-      <LaunchHeader />
+      <LaunchHeader home />
       <LegacyPersonalizerLink />
-      <main id="contenido">
+      <main id="contenido" className={c.home}>
         <SiteIdentity />
-        <section id="inicio" className={`${c.hero} ${s.wrap}`}>
-          <div className={c.copy}>
-            <span className={s.eyebrow}>Colegios · viajes · peñas · amigos</span>
-            <h1>Sudaderas<br />personalizadas<br /><em>para grupos.</em></h1>
-            <p><strong>{BRAND.promise}</strong> Sudaderas y camisetas con un diseño compartido y el nombre de cada persona.</p>
-            <div className={c.actions}>
-              <Link prefetch={false} className={s.button} href="/personalizador">Ver mi diseño ↗</Link>
-              <a className={c.priceLink} href="#precios"><b aria-hidden="true">↓</b><span>Calcular precio<small>Sin dejar tus datos</small></span></a>
-            </div>
-            <p className={c.consult}>¿Tenéis dudas? <Link prefetch={false} href="/presupuesto">Consultar al equipo ↗</Link></p>
-          </div>
-          {featured && <GarmentLookbook product={featured} />}
-        </section>
+        <InteractiveHero product={featured} />
         <nav className={c.ribbon} aria-label="Sudaderas por tipo de grupo">
-          <div>
-            <Link prefetch={false} href="/sudaderas-colegios-institutos">Colegios e institutos</Link><i aria-hidden="true">✳</i>
-            <Link prefetch={false} href="/sudaderas-fin-de-curso">Fin de curso</Link><i aria-hidden="true">✳</i>
-            <Link prefetch={false} href="/sudaderas-viaje-estudios">Viajes de estudios</Link><i aria-hidden="true">✳</i>
-            <Link prefetch={false} href="/sudaderas-penas">Peñas</Link><i aria-hidden="true">✳</i>
-            <Link prefetch={false} href="/sudaderas-equipos-clubes">Equipos y clubes</Link>
-          </div>
+          {groups.map(([label, href]) => (
+            <Link prefetch={false} key={href} href={href}>{label}</Link>
+          ))}
         </nav>
         <div id="presupuesto">
-          <GroupPriceSelector products={activeProducts.map(({ slug, active, category, name, model, quoteOnly, priceTiers }) =>
-            ({ slug, active, category, name, model, quoteOnly, priceTiers }))} reference={reference} />
+          <GroupPriceSelector products={activeProducts} reference={reference} />
         </div>
-        <section id="prendas" className={`${s.section} ${s.wrap}`}>
-          <div className={s.sectionHead}>
-            <div>
-              <h2>Elegid vuestra prenda.</h2>
+        <GroupStory products={activeProducts} reference={reference} />
+        <section id="inspiracion" aria-labelledby="gallery-heading" className={c.gallery} tabIndex={-1}>
+          <div className={`${s.section} ${s.wrap}`}>
+            <div className={s.sectionHead}>
+              <h2 id="gallery-heading">Un diseño, <em>mil historias.</em></h2>
+              <Link prefetch={false} className={s.secondary} href="/disenos">Ver todos los diseños ↗</Link>
             </div>
-            <p>
-              Elegid un color para verlo en el personalizador o comparad cuánto
-              cuesta cada prenda según el tamaño del grupo.
-            </p>
+            <DesignGallery products={activeProducts} />
           </div>
-          <div className={s.productGrid} data-scroll-reveal>
+        </section>
+        <section id="prendas" aria-labelledby="products-heading" className={`${s.section} ${s.wrap} ${c.products}`}>
+          <div className={s.sectionHead}>
+            <h2 id="products-heading">Elegid vuestra <em>prenda.</em></h2>
+            <p>Un mismo diseño para el grupo, un nombre distinto para cada uno. Probad los colores y elegid dónde estampar vuestra idea.</p>
+          </div>
+          <div className={s.productGrid}>
             {activeProducts.map((p) => <GarmentCard key={p.slug} product={p} />)}
             {!activeProducts.length && <Link prefetch={false} href="/presupuesto">Consultar modelos disponibles ↗</Link>}
           </div>
-          {reference && (
-            <p className={s.muted}>
-              Tarifas de referencia. Confirmaremos disponibilidad y precio al
-              preparar la propuesta.
-            </p>
-          )}
+          {reference && <p className={s.muted}>Tarifas de referencia. Confirmaremos disponibilidad y precio al preparar la propuesta.</p>}
+          <div className={c.finishes}>
+            <div><h3>Pecho</h3><p>Iniciales, coordenadas o vuestro logo. La impresión en DTF hasta A5 está incluida.</p></div>
+            <div><h3>Espalda</h3><p>El año de la promoción, los nombres de la clase o el dibujo de la peña. DTF hasta A3 incluido.</p></div>
+            <div><h3>Manga</h3><p>Añadid una bandera o un logo. Veréis el suplemento o la opción de consultar el bordado en el editor.</p></div>
+          </div>
         </section>
-        <section id="inspiracion" className={s.cream}>
+        {!!activeProducts.length && <section id="tallas" aria-labelledby="sizes-heading" className={c.sizes}>
           <div className={`${s.section} ${s.wrap}`}>
-            <div className={s.sectionHead}>
-              <div>
-                <span className={s.eyebrow}>Una idea para empezar</span>
-                <h2>
-                  Diseños con
-                  <br />
-                  espacio para vosotros.
-                </h2>
-              </div>
-              <Link prefetch={false} className={s.secondary} href="/disenos">
-                Ver diseños ↗
-              </Link>
+            <div>
+              <h2 id="sizes-heading">¿Qué talla <em>me pido?</em></h2>
+              <p>Busca una prenda que te quede bien, extiéndela sobre la mesa y compara su ancho y largo con estas medidas.</p>
             </div>
-            {featured && <InspirationSpread product={featured} />}
-            <DesignGallery products={activeProducts} limit={3} />
-            <p className={s.muted} style={{ marginTop: 24 }}>
-              Podéis probar una plantilla con vuestros nombres y año, o enviarnos
-              la idea que habéis dibujado para el grupo.
-            </p>
+            <div>{activeProducts.map((p) => <SizeGuide key={p.slug} model={p.model} sizes={p.sizes} />)}</div>
           </div>
-        </section>
-        <section id="como-funciona" className={`${s.section} ${s.wrap}`}>
-          <span className={s.eyebrow}>Del primer boceto al grupo</span>
-          <h2>Lo organizamos contigo.</h2>
-          <div className={s.process} data-scroll-reveal>
-            <article>
-              <b>01</b>
-              <h3>Elegid y probad</h3>
-              <p>
-                Explorad la prenda, el color y el diseño. Si aún no sabéis la
-                cantidad, podéis dejarla por confirmar.
-              </p>
-            </article>
-            <article>
-              <b>02</b>
-              <h3>Revisamos la propuesta</h3>
-              <p>
-                Consultamos los detalles, el destino y la fecha. Antes de
-                producir, aprobáis la maqueta, las tallas y el precio.
-              </p>
-            </article>
-            <article>
-              <b>03</b>
-              <h3>A producir y a estrenar</h3>
-              <p>
-                {BRAND.delivery} {BRAND.shipping}
-              </p>
-            </article>
-          </div>
-        </section>
-        <section
-          id="preguntas"
-          className={`${s.section} ${s.wrap} ${s.faqGrid}`}
-        >
-          <div>
-            <span className={s.eyebrow}>Antes de decidir</span>
-            <h2>
-              Las dudas
-              <br />
-              del grupo.
-            </h2>
-          </div>
+        </section>}
+        <section id="preguntas" aria-labelledby="faq-heading" className={`${s.section} ${s.wrap} ${s.faqGrid} ${c.questions}`}>
+          <h2 id="faq-heading">Las dudas <em>del grupo.</em></h2>
           <div className={s.faq}>
             {BRAND_FAQS.map((f) => (
               <details key={f.question}>
@@ -144,25 +92,14 @@ export default async function Home() {
             ))}
           </div>
         </section>
-        <section id="contacto" className={`${s.section} ${s.wrap}`}>
-          <div className={s.contact}>
+        <section id="contacto" className={c.closing}>
+          <div className={s.wrap}>
+            <h2>Vuestra historia, <em>para llevarla puesta.</em></h2>
             <div>
-              <span className={s.eyebrow} style={{ color: "#9ed8f4" }}>
-                No hace falta tenerlo todo decidido
-              </span>
-              <h2>Cuéntanos qué tenéis en mente.</h2>
-              <p>
-                Con una idea y una forma de contactar contigo podemos empezar.
-              </p>
-            </div>
-            <div className={s.fields}>
-              <Link prefetch={false} className={s.button} href="/presupuesto">
-                Consultar presupuesto ↗
-              </Link>
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
-                Prefiero escribir por WhatsApp ↗
-              </a>
-              <small>Abrir WhatsApp no envía el mensaje.</small>
+              <Link prefetch={false} className={c.primary} href="/personalizador">Diseñar mi prenda <span aria-hidden="true">↗</span></Link>
+              <Link prefetch={false} href="/presupuesto">Consultar presupuesto ↗</Link>
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" data-contact-source="contact_section">Hablar por WhatsApp ↗</a>
+              <small>Podrás revisar el mensaje antes de enviarlo.</small>
             </div>
           </div>
         </section>

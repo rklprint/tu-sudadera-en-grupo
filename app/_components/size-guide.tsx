@@ -1,5 +1,6 @@
 import { GILDAN_18500_SIZE_GUIDE, GILDAN_2000_SIZE_GUIDE } from '@/lib/size-guides';
 import styles from './size-guide.module.css';
+import { SizeComparison } from './size-comparison';
 
 export function SizeGuide({ model, sizes }: { model: string; sizes: readonly string[] }) {
   const guide = [GILDAN_18500_SIZE_GUIDE, GILDAN_2000_SIZE_GUIDE].find(item => model.trim().toLowerCase() === item.model.toLowerCase());
@@ -11,6 +12,7 @@ export function SizeGuide({ model, sizes }: { model: string; sizes: readonly str
 
   return <details className={styles.guide}>
     <summary>Guía de tallas · cm <span>{guide.model}</span></summary>
+    {rows.length > 1 && <SizeComparison key={model} rows={rows} shirt={isShirt} />}
     <div className={styles.content}>
       <div className={styles.measurements}>
         <table>

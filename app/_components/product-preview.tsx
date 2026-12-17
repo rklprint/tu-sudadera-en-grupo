@@ -22,20 +22,43 @@ type ProductPreviewOverlay = {
   printColor: string;
   backName?: string;
   frontLogo?: string;
-  live?: { year: string; names: string };
+  live?: { year: string; names: string; highlight?: string };
 };
 
-export function ProductPreview({ product, color, side, design, summary, overlay, sleeve, fullResolution = false, animateSideChange = false, onLoad, onAssetError }: {
+type PreviewProps = {
   product: CatalogProduct; color: CatalogColor; side: 'front' | 'back';
   design?: CatalogDesign; summary: string; overlay: ProductPreviewOverlay; sleeve?: SleeveSelection; fullResolution?: boolean; onLoad: () => void;
   animateSideChange?: boolean; onAssetError: (src: string) => void;
-}) {
+};
+
+function photoFor({ product, color, side }: Pick<PreviewProps, 'product' | 'color' | 'side'>) {
   const variant = product.colors.find(item => item.name === color.name && item.value === color.value);
-  const src = side === 'front' ? variant?.frontImage : variant?.backImage;
+  return side === 'front' ? variant?.frontImage : variant?.backImage;
+}
+
+/** Reuse the last decoded layer until its successor is ready, including during rapid swatch changes. */
+export function ProductPreview(props: PreviewProps) {
+  const [shown, setShown] = useState<PreviewProps | null>(null);
+  const src = photoFor(props);
+  const previous = shown && photoFor(shown);
+  const pending = Boolean(props.animateSideChange && src && previous && src !== previous);
+  if (!props.animateSideChange) return <PreviewLayer {...props} />;
+  return <div style={{ position: 'relative', width: '100%', height: '100%' }} aria-busy={pending}>
+    {pending && shown && <PreviewLayer key={previous} {...shown} overlay={props.overlay} sleeve={props.sleeve}
+      retiring onLoad={() => {}} onAssetError={() => {}} />}
+    <PreviewLayer key={src} {...props} pending={pending} onLoad={() => {
+      setShown(props);
+      props.onLoad();
+    }} turned={pending && shown?.side !== props.side} />
+  </div>;
+}
+
+function PreviewLayer({ product, color, side, design, summary, overlay, sleeve, fullResolution = false, onLoad, onAssetError,
+  retiring, pending, turned }: PreviewProps & { retiring?: boolean; pending?: boolean; turned?: boolean }) {
+  const src = photoFor({ product, color, side });
   const definitiveHoodie = product.slug === 'sudadera-gildan-18500' && isDefinitiveHoodieMockup(src, side);
   const [failed, setFailed] = useState('');
   const [failedPreview, setFailedPreview] = useState('');
-  const [loadedPhoto, setLoadedPhoto] = useState<{ src: string; side: typeof side; turned: boolean } | null>(null);
   const previewPhoto = src && !fullResolution ? storefrontPhoto(src, side) : undefined;
   const [failedDesign, setFailedDesign] = useState('');
   const [failedFlag, setFailedFlag] = useState('');
@@ -47,22 +70,28 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
   const backName = (overlay.backName?.trim() || 'NOMBRE').slice(0, 18).toUpperCase();
   const printStyle = { '--preview-print': overlay.printColor } as CSSProperties;
   return <div className="product-preview-frame" data-calibrated={Boolean(placement)} data-hoodie-mockup={definitiveHoodie || undefined}
-    data-loading-photo={animateSideChange && src && src !== failed && src !== loadedPhoto?.src || undefined}
-    data-turn={loadedPhoto && loadedPhoto.src === src && loadedPhoto.turned || undefined} style={printStyle}>
+    aria-hidden={retiring || undefined} style={{ ...printStyle,
+      ...(retiring ? { position: 'absolute', inset: 0 } : {}),
+      ...(pending ? { opacity: 0 } : {}),
+    }}>
     {src && failed !== src ? <>
       <picture key={src} className="product-preview-photo">
-        {previewPhoto && previewPhoto !== src && previewPhoto !== failedPreview && (
-          <source media="(max-width: 900px), (max-resolution: 1dppx)" srcSet={previewPhoto} />
-        )}
-        <Image unoptimized src={src} alt={`${product.model} · ${color.name} · ${side === 'front' ? 'Delante' : 'Espalda'}`}
-          width={definitiveHoodie ? 1139 : 2000} height={definitiveHoodie ? 1381 : 2000} loading="eager" onLoad={() => {
-            if (animateSideChange) setLoadedPhoto(previous => previous?.src === src ? previous : {
-              src, side, turned: previous !== null && previous.side !== side,
-            });
+        <Image unoptimized src={previewPhoto && previewPhoto !== failedPreview ? previewPhoto : src}
+          fetchPriority={fullResolution ? "auto" : "high"}
+          alt={`${product.model} · ${color.name} · ${side === 'front' ? 'Delante' : 'Espalda'}`}
+          width={definitiveHoodie ? 1139 : 2000} height={definitiveHoodie ? 1381 : 2000} loading="eager" onLoad={(event) => {
+            const frame = event.currentTarget.closest('.product-preview-frame');
+            if (!frame?.isConnected) return;
+            if (pending && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              frame.animate?.(turned
+                ? [{ rotate: 'y -24deg', opacity: .8 }, { rotate: 'y 0deg', opacity: 1 }]
+                : [{ opacity: .7 }, { opacity: 1 }],
+              { duration: turned ? 360 : 280, easing: 'ease-out' });
+            }
             onLoad();
           }}
-          onError={(event) => {
-            if (previewPhoto && previewPhoto !== src && event.currentTarget.currentSrc.endsWith(previewPhoto)) {
+          onError={() => {
+            if (previewPhoto && previewPhoto !== src && failedPreview !== previewPhoto) {
               setFailedPreview(previewPhoto);
               return;
             }
@@ -73,7 +102,7 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
       </picture>
       {visibleDesign && <div className="product-preview-artwork" style={{ position: 'absolute', left: `${design.position.x}%`, top: `${design.position.y}%`, width: `${design.size.width}%`, height: `${design.size.height}%` }}>
         {!live && design.preview?.nameField && <svg className="product-preview-back-name" viewBox="0 0 180 42" role="img" aria-label={`Nombre sobre el diseño: ${backName}`}><FittedPrintText text={backName} x={90} y={21} fontSize={33} maxWidth={176} fill={overlay.printColor} /></svg>}
-        {live && overlay.live ? <LiveArtwork style={design.id} name={overlay.backName || ''} year={overlay.live.year} names={overlay.live.names} color={overlay.printColor} /> : <DesignArtwork src={design.file} label={`${design.name} · diseño de referencia`} color={design.preview?.recolorable ? overlay.printColor : undefined} onError={() => { setFailedDesign(design.file); onAssetError(design.file); }} />}
+        {live && overlay.live ? <LiveArtwork style={design.id} name={overlay.backName || ''} year={overlay.live.year} names={overlay.live.names} highlight={overlay.live.highlight} color={overlay.printColor} /> : <DesignArtwork src={design.file} label={`${design.name} · diseño de referencia`} color={design.preview?.recolorable ? overlay.printColor : undefined} onError={() => { setFailedDesign(design.file); onAssetError(design.file); }} />}
       </div>}
       {side === 'front' && overlay.frontType === 'logo' && overlay.frontLogo && <div className="product-preview-front-logo"><Image unoptimized src={overlay.frontLogo} alt="Tu logo en el pecho · vista orientativa" width={200} height={200} style={{ width: '100%', height: '100%', objectFit: 'contain' }} /></div>}
       {side === 'front' && !visibleDesign && overlay.frontType !== 'logo' && overlay.frontText && (
@@ -96,13 +125,25 @@ export function ProductPreview({ product, color, side, design, summary, overlay,
 }
 
 
-/** Catalog artwork only: no synthetic thumbnail when the file is unavailable. */
-export function DesignThumbnail({ design, enlarged = false, printColor }: { design: CatalogDesign; enlarged?: boolean; printColor?: string }) {
+/** Only approved editable designs share the live renderer. Managed
+ * replacement files and fixed illustrations keep their original assets. */
+export function DesignThumbnail({ design, enlarged = false, printColor, live }: {
+  design: CatalogDesign; enlarged?: boolean; printColor?: string;
+  live?: { name: string; year: string; names: string };
+}) {
   const [failed, setFailed] = useState("");
   const src = enlarged ? design.file : design.thumbnail || design.file;
-  return failed === src
-    ? <span className="design-thumbnail-missing">Imagen pendiente</span>
-    : <span className="design-thumbnail" data-design={design.id} data-tinted={Boolean(printColor && design.preview?.recolorable)} style={printColor === '#17191d' ? { background: '#eee9dc' } : undefined}><DesignArtwork src={src} label={design.name} color={design.preview?.recolorable ? printColor : undefined} onError={() => setFailed(src)} /></span>;
+  const editable = supportsLiveDesign(design.id, design.file);
+  const color = design.preview?.recolorable ? printColor : undefined;
+  if (!editable && failed === src) return <span className="design-thumbnail-missing">Imagen pendiente</span>;
+  return (
+    <span className="design-thumbnail" data-design={design.id} data-tinted={Boolean(color)}
+      style={{ background: color === "#17191d" ? "#f4f0e7" : color || editable ? "#0b1830" : undefined }}>
+      {editable
+        ? <LiveArtwork style={design.id} name={live?.name || ""} year={live?.year ?? "2027"} names={live?.names || ""} color={color || "#fff"} />
+        : <DesignArtwork src={src} label={design.name} color={color} onError={() => setFailed(src)} />}
+    </span>
+  );
 }
 
 /** Reuse the supplied alpha channel; original files and their transparency stay intact. */

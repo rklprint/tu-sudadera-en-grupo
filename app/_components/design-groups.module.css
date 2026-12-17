@@ -1,4 +1,6 @@
 .group { padding-block: 18px 34px; }
+.group .print { padding: 14px; display: grid; grid-template-rows: 172px auto; text-align: center; gap: 6px; }
+.group .print small { color: white; }
 .group h2 { font-size: clamp(1.7rem, 3vw, 2.8rem); max-width: 24ch; }
 .group > p { margin-block: 12px 22px; }
 .group h3 { font-size: 1.15rem; }

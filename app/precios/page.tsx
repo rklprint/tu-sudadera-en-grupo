@@ -70,8 +70,7 @@ export default async function PricesPage({ searchParams }: {
         </div>
         <GroupPriceSelector key={JSON.stringify([query.productSlug, query.quantity])}
           initialSlug={query.productSlug} initialQuantity={Number(query.quantity)}
-          products={active.map(({ slug, active, category, name, model, quoteOnly, priceTiers }) =>
-          ({ slug, active, category, name, model, quoteOnly, priceTiers }))} reference={reference} />
+          products={active} reference={reference} />
         <section className={`${s.wrap} ${p.conditions}`} aria-labelledby="final-price">
           <h2 id="final-price">Qué puede cambiar el presupuesto</h2>
           <div>

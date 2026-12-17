@@ -129,6 +129,20 @@
 .card .cta:hover { background: #234169; }
 .layout .fallback { justify-self: start; color: #0b1830; background: #fff; }
 .card .note { margin-top: 12px; }
+.stepper { display: flex; align-items: center; gap: 5px; }
+.stepper button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #e7f5fc; color: #0b1830; font: 600 1.4rem/1 var(--font-geist-sans), sans-serif; cursor: pointer; }
+.stepper button:disabled { opacity: .44; cursor: default; }
+.stepper button:hover:not(:disabled) { background: #eaff69; }
+.stepper input { width: 7ch; font: 700 1.2rem/1.1 var(--font-geist-mono), monospace; appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { appearance: none; }
+.result .next { margin-top: 10px; padding-top: 10px; border-top: 1px solid #b6d4e5; color: #254964; font-size: .9rem; }
+.result .next strong { font: inherit; font-weight: 750; letter-spacing: normal; color: #0b1830; }
+.quantity { flex-wrap: wrap; }
+.card :focus-visible { outline: 3px solid #1268a0; outline-offset: 3px; }
+@media (max-width: 425px) {
+  .quantity { flex-direction: column; gap: 6px; }
+  .stepper { justify-content: center; width: 100%; gap: 12px; }
+}
 @media (max-width: 760px) {
   .section { padding-block: 36px; scroll-margin-top: 0; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; width: min(560px, calc(100% - 44px)); }

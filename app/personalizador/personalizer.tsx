@@ -1,36 +1,50 @@
 "use client";
-import Image from "next/image";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import Link from "next/link";
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { ArrowLeft, ArrowRight, Bookmark, Check, CircleHelp, Columns2, Expand, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_CATALOG, type CatalogProduct } from "@/lib/catalog";
 import {
   DEFAULT_DRAFT,
   PRINT_INKS,
   DRAFT_KEY,
-  draftFromQuery,
+  activeDraft,
   draftSummary,
   draftInquiry,
   productForDraft,
-  readDraft,
   saveDraft,
   selectionForDraft,
   storedDraft,
   type DesignDraft,
 } from "@/lib/design-draft";
+import {
+  editorDraft, persistEditor, productChange, shareFingerprint, storeConsultation, updateSession,
+} from "@/lib/design-session";
 import { pricingForSelection } from "@/lib/commercial";
 import { inquiryWhatsappUrl } from "@/lib/contact";
 import { isDefinitiveHoodieMockup } from "@/lib/hoodie-mockups";
 import { storefrontSwatch } from "@/lib/storefront-photo";
-import { layoutNames, supportsLiveDesign } from "@/lib/name-layout";
+import { duplicateNames, EXAMPLE_NAMES, layoutNames, matchesName, parseNames, supportsLiveDesign } from "@/lib/name-layout";
+import { resolveSleeveFlag, sleevePlacement } from "@/lib/sleeve-preview";
 import { prepareLogo } from "@/lib/client-logo";
 import { canPreviewDesign, extraPrice, DEFAULT_EXTRAS } from "@/lib/customization-catalog";
 import { BRAND } from "@/lib/brand";
 import { trackProductEvent } from "@/lib/analytics";
-import { ProductPreview } from "../_components/product-preview";
+import { ProductPreview, DesignThumbnail } from "../_components/product-preview";
+import { LiveArtwork } from "../_components/live-artwork";
+import { BearMark } from "../_components/bear-mark";
 import { SizeGuide } from "../_components/size-guide";
 import s from "../_components/launch.module.css";
 import editor from "./personalizer.module.css";
 
+const ColorCompare = lazy(() => import("./color-compare"));
+const QUESTIONS = [
+  "¿Qué vais a llevar?",
+  "¿Qué ponemos detrás?",
+  "¿Y en el pecho?",
+  "¿Cuántos sois?",
+  "Así queda vuestra prenda",
+];
 const STEPS = [
   "Prenda y color",
   "Espalda",
@@ -56,6 +70,7 @@ function luminance(hex: string) {
 export function Personalizer() {
   const router = useRouter();
   const [draft, setDraft] = useState<DesignDraft>({ ...DEFAULT_DRAFT });
+  const [hydrated, setHydrated] = useState(false);
   const [catalog, setCatalog] =
     useState<readonly CatalogProduct[]>(DEFAULT_CATALOG);
   const [saved, setSaved] = useState<DesignDraft | null>(null);
@@ -63,7 +78,10 @@ export function Personalizer() {
   const [returnStep, setReturnStep] = useState<number | null>(null);
   const [side, setSide] = useState<"front" | "back">("back");
   const [zoomed, setZoomed] = useState(false);
-  const [showDetail, setShowDetail] = useState(true);
+  const [zoomMode, setZoomMode] = useState<"garment" | "detail" | "print" | "sleeve">("detail");
+  const [search, setSearch] = useState("");
+  const [comparing, setComparing] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [share, setShare] = useState<{
@@ -71,25 +89,73 @@ export function Personalizer() {
     token: string;
     revokeKey: string;
     expiresAt: number;
+    fingerprint?: string;
   } | null>(null);
+  const [verified, setVerified] = useState<{ draft: DesignDraft; token: string; same: boolean } | null>(null);
   const [sharing, setSharing] = useState(false);
   const [sharingAvailable, setSharingAvailable] = useState(false);
   const [consent, setConsent] = useState(false);
   const [catalogNotice, setCatalogNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const zoomOpener = useRef<HTMLButtonElement>(null);
+  const compareOpener = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const workspace = useRef<HTMLDivElement>(null);
   const logoRequest = useRef(0);
   useEffect(() => {
+    if (hydrated) persistEditor(draft);
+  }, [draft, hydrated]);
+  useEffect(() => {
+    if (!share || step !== 4) return;
+    let active = true;
+    shareFingerprint(draft).then((fingerprint) => {
+      if (active) setVerified({ draft, token: share.token, same: Boolean(fingerprint) && fingerprint === share.fingerprint });
+    }).catch(() => {
+      if (active) setVerified({ draft, token: share.token, same: false });
+    });
+    return () => { active = false; };
+  }, [draft, share, step]);
+  useEffect(() => {
     const viewport = window.visualViewport;
-    if (!viewport) return;
-    function resize() {
-      workspace.current?.toggleAttribute("data-keyboard", viewport!.height < window.innerHeight * 0.76);
-    }
-    resize();
+    const el = workspace.current;
+    if (!viewport || !el) return;
+    let frame = 0;
+    const positionBars = () => {
+      const keyboard = Math.abs(viewport.scale - 1) < .01 && viewport.height < window.innerHeight * .8;
+      el.toggleAttribute("data-keyboard", keyboard);
+      el.style.setProperty("--visible-height", `${viewport.height}px`);
+      el.style.setProperty("--visual-top", `${keyboard ? viewport.offsetTop : 0}px`);
+      const inset = keyboard ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) : 0;
+      el.parentElement?.style.setProperty("--keyboard-bottom", `${inset}px`);
+    };
+    const revealField = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const field = document.activeElement;
+        if (!el.hasAttribute("data-keyboard") || !field?.matches("input,textarea,select") || !el.contains(field)) return;
+        const bounds = field.getBoundingClientRect();
+        const top = viewport.offsetTop + (el.querySelector("aside")?.clientHeight || 0) + 10;
+        const bottom = viewport.offsetTop + viewport.height - (el.nextElementSibling?.clientHeight || 0) - 12;
+        const delta = bounds.top < top || bounds.height > bottom - top
+          ? bounds.top - top : Math.max(0, bounds.bottom - bottom);
+        if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" });
+      });
+    };
+    const resize = () => { positionBars(); revealField(); };
+    const stage = el.querySelector("aside");
+    const transition = (event: TransitionEvent) => { if (event.propertyName === "height") revealField(); };
+    positionBars();
+    el.addEventListener("focusin", revealField);
+    stage?.addEventListener("transitionend", transition);
     viewport.addEventListener("resize", resize);
-    return () => viewport.removeEventListener("resize", resize);
+    viewport.addEventListener("scroll", positionBars);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("focusin", revealField);
+      stage?.removeEventListener("transitionend", transition);
+      viewport.removeEventListener("resize", resize);
+      viewport.removeEventListener("scroll", positionBars);
+    };
   }, []);
   useEffect(() => {
     if (step !== STEPS.length - 1) return;
@@ -105,15 +171,8 @@ export function Personalizer() {
     queueMicrotask(() => {
       if (!active) return;
       const query = new URLSearchParams(location.search);
-      const incoming = draftFromQuery(query);
-      let editing: DesignDraft | null = null;
-      try {
-        if (query.get("edit") === "1")
-          editing = storedDraft(localStorage.getItem(DRAFT_KEY));
-        if (query.get("edit") === "consulta")
-          editing = readDraft(JSON.parse(sessionStorage.getItem("tsg.consult.design") || "null"));
-      } catch {}
-      setDraft(editing || incoming);
+      setDraft(editorDraft(query));
+      setHydrated(true);
       if (query.get("side") === "front") setSide("front");
       if (query.get("step") === "espalda" && query.has("designStyle")) setStep(1);
       try {
@@ -181,6 +240,20 @@ export function Personalizer() {
       draft.rendering === "live",
   );
   const namesLayout = layoutNames(draft.designStyle, draft.names);
+  const example = live && !namesLayout.names.length;
+  const duplicates = duplicateNames(draft.names);
+  const query = search.trim();
+  const searchResults = query
+    ? (example ? parseNames(EXAMPLE_NAMES) : namesLayout.names).filter((name) => matchesName(name, query))
+    : [];
+  const matchCount = searchResults.length;
+  const sleeve = {
+    type: draft.sleeveFlag, detail: draft.sleeveDetail, technique: draft.sleeveTechnique,
+  };
+  const flag = resolveSleeveFlag(sleeve);
+  const sleeveArea = flag && product && color
+    ? sleevePlacement(product.slug, side === "front" ? color.frontImage : color.backImage, side)
+    : undefined;
   const selection = product ? selectionForDraft(draft, product) : null;
   const pricing =
     product && selection && draft.quantity
@@ -200,14 +273,22 @@ export function Personalizer() {
     return cents === null ? "a consultar" : `+${euros(cents)}/prenda`;
   }
   function update(patch: Partial<DesignDraft>) {
+    if (patch.quantity !== undefined) updateSession({ quantity: patch.quantity });
+    if (patch.printColor !== undefined) updateSession({ printColor: patch.printColor });
     setDraft((current) => ({ ...current, ...patch }));
+    setConsent(false);
     if (step === 1) setSide("back");
     if (step === 2) setSide("front");
     setMessage("");
     setError("");
   }
   function chooseProduct(p: CatalogProduct) {
-    update({ productSlug: p.slug });
+    const change = productChange(draft, p);
+    if (!change) {
+      setError("Esta prenda no admite todas tus opciones. Revisa el color, el diseño y los acabados antes de cambiarla. Tu propuesta se conserva.");
+      return;
+    }
+    update(change);
     void trackProductEvent("producto_selected", { product_slug: p.slug });
   }
   function go(index: number, returnTo: number | null = null) {
@@ -228,9 +309,10 @@ export function Personalizer() {
     });
     void trackProductEvent("personalizador_step", { step: index + 1 });
   }
-  function zoom(event: MouseEvent<HTMLButtonElement>) {
+  function zoom(event: MouseEvent<HTMLButtonElement>, mode: typeof zoomMode = "detail") {
     zoomOpener.current = event.currentTarget;
-    setShowDetail(true);
+    setZoomMode(mode);
+    setSearch("");
     setZoomed(true);
     dialog.current?.showModal();
   }
@@ -257,14 +339,13 @@ export function Personalizer() {
     }
   }
   function consult() {
-    try {
-      sessionStorage.setItem("tsg.consult.design", JSON.stringify(draft));
+    if (storeConsultation(draft)) {
       void trackProductEvent("personalizador_completed", {
         product_slug: draft.productSlug,
         quantity: draft.quantity,
       });
       router.push("/presupuesto");
-    } catch {
+    } else {
       setError(
         "Este navegador no permite guardar la configuración. Prueba a habilitar el almacenamiento.",
       );
@@ -275,15 +356,17 @@ export function Personalizer() {
     setSharing(true);
     setError("");
     try {
+      const fingerprint = await shareFingerprint(draft);
       const response = await fetch("/api/disenos-compartidos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ design: draft }),
+        body: JSON.stringify({ design: activeDraft(draft) }),
       });
       const data = await response.json();
       if (!response.ok)
         throw new Error(data.error || "No se ha podido crear el enlace.");
       const item = {
+        fingerprint,
         url: new URL(`/d/${data.token}`, location.origin).href,
         token: data.token,
         revokeKey: data.revokeKey,
@@ -314,28 +397,42 @@ export function Personalizer() {
       });
       if (!r.ok) throw new Error();
       setShare(null);
+      setConsent(false);
       localStorage.removeItem("tsg.share.owner");
       setMessage("Enlace desactivado.");
     } catch {
       setError("No se pudo desactivar el enlace. Vuelve a intentarlo.");
     }
   }
+  function changeSide(next: typeof side) {
+    if (zoomMode === "print" && next === "front") setZoomMode("detail");
+    setSide(next);
+  }
   const sideControls = (
     <div className={s.toggle} role="group" aria-label="Vista de la prenda">
-      <button aria-pressed={side === "front"} onClick={() => setSide("front")}>Delante</button>
-      <button aria-pressed={side === "back"} onClick={() => setSide("back")}>Espalda</button>
+      <button aria-pressed={side === "front"} onClick={() => changeSide("front")}>Delante</button>
+      <button aria-pressed={side === "back"} onClick={() => changeSide("back")}>Espalda</button>
     </div>
   );
-  const renderPreview = (fullResolution = false, previewSide = side) =>
-    product && color ? (
+  const contrastNotice = lowContrast && fabricLight != null && (live || design?.preview?.recolorable) && (
+    <div className={s.notice}>
+      <p role="status">{inkName} tiene poco contraste sobre {draft.color.toLocaleLowerCase("es")}.</p>
+      <button type="button" className={editor.help}
+        onClick={() => update({ printColor: fabricLight > .2 ? "#17191d" : "#ffffff" })}>
+        Probar tinta {fabricLight > .2 ? "negra" : "blanca"}
+      </button>
+    </div>
+  );
+  const renderPreview = (fullResolution = false, previewSide = side, previewColor = color) =>
+    product && previewColor ? (
       <ProductPreview
         animateSideChange
         fullResolution={fullResolution}
         product={product}
-        color={color}
+        color={previewColor}
         side={previewSide}
         design={design}
-        summary={draftSummary(draft, product)}
+        summary={draftSummary({ ...draft, color: previewColor.name }, product)}
         overlay={{
           frontType: draft.frontType,
           frontText: draft.frontText,
@@ -343,13 +440,9 @@ export function Personalizer() {
           printColor: draft.printColor,
           backName: draft.name,
           backLines: [],
-          ...(live ? { live: { year: draft.year, names: draft.names } } : {}),
+          ...(live ? { live: { year: draft.year, names: draft.names, highlight: fullResolution ? query : undefined } } : {}),
         }}
-        sleeve={{
-          type: draft.sleeveFlag,
-          detail: draft.sleeveDetail,
-          technique: draft.sleeveTechnique,
-        }}
+        sleeve={sleeve}
         onLoad={() => {}}
         onAssetError={() =>
           setError(
@@ -364,67 +457,71 @@ export function Personalizer() {
     );
   return (
     <>
-      <div className={editor.workspaceHeading}>
+      <header className={editor.toolbar}>
+        <Link prefetch={false} href="/" aria-label="TSG Studio · Volver al inicio de Tu Sudadera en Grupo" className={editor.wordmark}>
+          <ArrowLeft size={18} /><BearMark /><span>TSG <em>Studio</em></span>
+        </Link>
         <h1>Diseña tu <em>prenda.</em></h1>
-        <ol className={`${s.steps} ${editor.stepList}`} aria-label="Pasos del personalizador">
-          {STEPS.map((label, i) => (
-            <li key={label}>
-              <button
-                className={s.step}
-                aria-current={step === i ? "step" : undefined}
-                onClick={() => go(i)}
-              >
-                <b>{i + 1}</b>
-                <span className={editor.fullStep}>{label}</span>
-                <span className={editor.compactStep}>{COMPACT_STEPS[i]}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <section className={editor.priceBar} aria-label="Precio del grupo">
-        <div className={editor.garmentSummary}>
-          <strong>{product?.name || "Prenda por elegir"}</strong>
-          <span>{draft.color}</span>
+        <div className={editor.toolbarActions}>
+          <button type="button" className={editor.tool} onClick={save} aria-label="Guardar diseño">
+            {saved === draft ? <Check size={18} /> : <Bookmark size={18} />} <span>{saved === draft ? "Guardado" : "Guardar"}</span>
+          </button>
+          <button type="button" className={editor.tool} aria-label="Ayuda" aria-expanded={helpOpen} aria-controls="studio-help" onClick={() => setHelpOpen(!helpOpen)}>
+            <CircleHelp size={18} /><span>Ayuda</span>
+          </button>
         </div>
-        <button
-          type="button"
-          className={editor.groupPrice}
-          aria-describedby="editar-cantidad"
-          onClick={() => go(3)}
-        >
-          <strong aria-live="polite" aria-atomic="true">{unit !== null && draft.quantity !== null
-            ? `${euros(unit * draft.quantity)} en total` : "Precio a consultar"}</strong>
-          <span>{quantityLabel}{unit !== null && ` · ${euros(unit)}/ud.`}</span>
-        </button>
-        <span id="editar-cantidad" className="sr-only">Ver y editar la cantidad del grupo</span>
-        <button className={editor.mobileZoom} aria-haspopup="dialog" onClick={zoom}>
-          Ver prenda
-        </button>
-      </section>
-      <div ref={workspace} className={`${s.config} ${editor.workspace}`}>
-        <aside className={`${s.preview} ${editor.garmentPreview}`} aria-label="Vista de la prenda">
-          <div className={s.previewTop}>
-            {sideControls}
+      </header>
+      <div id="studio-help" hidden={!helpOpen} className={s.notice}>
+        <p>Prueba colores y personaliza las dos caras. Puedes volver a cualquier paso sin perder los cambios. Al guardar, la idea se conserva en este navegador durante 30 días.</p>
+        <button className={editor.help} onClick={consult}>Necesito ayuda con mi diseño ↗</button>
+      </div>
+      <ol className={`${s.steps} ${editor.stepList}`} aria-label="Pasos del personalizador">
+        {STEPS.map((label, i) => (
+          <li key={label} data-state={step === i ? "active" : i < step ? "past" : "next"}>
             <button
-              className={s.quiet}
-              onClick={zoom}
-              aria-haspopup="dialog"
+              className={s.step}
+              aria-current={step === i ? "step" : undefined}
+              onClick={() => go(i, step === 4 && i < 4 ? 4 : null)}
             >
-              Ampliar ↗
+              <b>0{i + 1}</b>
+              <span className={editor.fullStep}>{label}</span>
+              <span className={editor.compactStep}>{COMPACT_STEPS[i]}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div ref={workspace} className={`${s.config} ${editor.workspace}`}>
+        <aside className={`${s.preview} ${editor.garmentPreview}`} aria-label="Vista de la prenda"
+          style={{ "--fabric": color ? storefrontSwatch(color) : "#9ed8f4" } as CSSProperties}>
+          <div className={`${s.previewTop} ${editor.previewTools}`}>
+            {sideControls}
+            <button className={editor.tool} onClick={(event) => zoom(event)} aria-label="Ampliar prenda" aria-haspopup="dialog">
+              <Expand size={18} /><span>Ampliar</span>
             </button>
           </div>
-          <div className={`${s.previewImage} ${editor.normalCanvas}`}>{renderPreview()}</div>
-          <p className={s.previewCaption}>
-            {product?.model || "Prenda"} · {draft.color} · Vista orientativa
-          </p>
+          <div className={`${s.previewImage} ${editor.normalCanvas}`}>
+            {renderPreview()}
+            <button className={editor.tapTarget} tabIndex={-1} aria-label="Ver detalle de la prenda" aria-haspopup="dialog" onClick={(event) => zoom(event)} />
+          </div>
+          <div className={editor.previewFoot}>
+            <p className={s.previewCaption}>
+              <span>{product?.model || "Prenda"} · {draft.color}</span>
+              <small>{example && side === "back" ? "Nombres de ejemplo" : "Vista orientativa"}</small>
+            </p>
+            {color && product && product.colors.length > 1 && (
+              <button ref={compareOpener} className={editor.tool} aria-haspopup="dialog" aria-label="Comparar colores" onClick={() => {
+                setComparing(true);
+                void trackProductEvent("color_compare", { product_slug: draft.productSlug });
+              }}>
+                <Columns2 size={17} /> Comparar<span> colores</span>
+              </button>
+            )}
+          </div>
         </aside>
-        <section className={`${s.panel} ${editor.controls}`} aria-label={STEPS[step]}>
+        <section key={step} className={`${s.panel} ${editor.controls}`} aria-label={STEPS[step]}>
           <div className={editor.stepTitle}>
             <span className={s.eyebrow}>Paso {step + 1} de 5</span>
-            <h2 ref={heading} tabIndex={-1}>
-              {STEPS[step]}
-            </h2>
+            <h2 ref={heading} tabIndex={-1}>{QUESTIONS[step]}</h2>
           </div>
           {step > 0 && (
             <div className={editor.previousChoices} role="group" aria-label="Editar elecciones anteriores">
@@ -435,7 +532,7 @@ export function Personalizer() {
                 ))}
             </div>
           )}
-          {saved && (
+          {saved && saved !== draft && (
             <div className={s.saved}>
               <span>Tienes una idea guardada en este navegador.</span>
               <button className={s.quiet} onClick={() => {
@@ -502,6 +599,7 @@ export function Personalizer() {
                   otro para continuar.
                 </p>
               )}
+              {contrastNotice}
               {catalogNotice && <p className={s.muted}>{catalogNotice}</p>}
               {product && (
                 <SizeGuide model={product.model} sizes={product.sizes} />
@@ -524,13 +622,9 @@ export function Personalizer() {
                       update({ designStyle: d.id, rendering: "live" })
                     }
                   >
-                    <Image
-                      unoptimized
-                      src={d.thumbnail || d.file}
-                      alt=""
-                      width={120}
-                      height={120}
-                    />
+                    <span aria-hidden="true" className={editor.thumbnail}>
+                      <DesignThumbnail design={d} printColor={draft.printColor} live={draft} />
+                    </span>
                     {d.name}
                   </button>
                 ))}
@@ -579,11 +673,20 @@ export function Personalizer() {
                       Un nombre por línea. Puedes completar el listado más adelante.
                     </small>
                   </label>
-                  {namesLayout.names.length > 0 && (
-                    <small className={s.muted}>
-                      {namesLayout.names.length} {namesLayout.names.length === 1 ? "nombre en el listado" : "nombres en el listado"}
-                    </small>
-                  )}
+                  <div className={editor.nameCheck}>
+                    <div role="status">
+                      {example ? <p>Nombres de ejemplo. Al añadir tu lista, se sustituirán todos.</p>
+                        : <p>{namesLayout.names.length} {namesLayout.names.length === 1 ? "nombre en el listado" : "nombres en el listado"}
+                          {draft.quantity !== null && draft.quantity !== namesLayout.names.length && ` · Has indicado ${quantityLabel}.`}</p>}
+                      {duplicates.length > 0 && (
+                        <p>Posibles duplicados · {duplicates.join(", ")}. Conservamos todas las entradas.</p>
+                      )}
+                    </div>
+                    {live && <button className={editor.tool} aria-haspopup="dialog" type="button" onClick={(event) => {
+                      setSide("back");
+                      zoom(event, "print");
+                    }}><Search size={16} /> Encuentra tu nombre</button>}
+                  </div>
                   {namesLayout.needsProof && (
                     <p className={s.notice}>
                       El listado necesita ajuste en la maqueta para leerse bien.
@@ -623,15 +726,7 @@ export function Personalizer() {
                   </button>
                 ))}
               </div>
-              {lowContrast && fabricLight != null && (live || design?.preview?.recolorable) && (
-                <div className={s.notice}>
-                  <p role="status">{inkName} tiene poco contraste sobre {draft.color.toLocaleLowerCase("es")}.</p>
-                  <button type="button" className={editor.help}
-                    onClick={() => update({ printColor: fabricLight > .2 ? "#17191d" : "#ffffff" })}>
-                    Probar tinta {fabricLight > .2 ? "negra" : "blanca"}
-                  </button>
-                </div>
-              )}
+              {contrastNotice}
               <button className={editor.help} onClick={consult}>
                 Tengo un diseño propio o necesito ayuda ↗
               </button>
@@ -645,9 +740,11 @@ export function Personalizer() {
                     className={s.option}
                     key={type}
                     aria-pressed={draft.frontType === type}
-                    onClick={() =>
+                    onClick={() => {
+                      if (type !== "logo") logoRequest.current++;
                       update({
                         frontType: type,
+                        ...(type !== "logo" ? { frontLogo: "" } : {}),
                         frontTexts: {
                           coordinates:
                             draft.frontType === "coordinates"
@@ -668,8 +765,8 @@ export function Personalizer() {
                               : type === "name"
                                 ? draft.frontTexts?.name || ""
                                 : "",
-                      })
-                    }
+                      });
+                    }}
                   >
                     {["Coordenadas", "Nombre / texto", "Mi logo"][i]}
                   </button>
@@ -812,12 +909,15 @@ export function Personalizer() {
                               update({ sleeveDetail: e.target.value })
                             }
                           />
-                          <small>
-                            Montaje pendiente. Te pediremos el archivo al
-                            revisar la propuesta.
-                          </small>
+                          {!flag && <small>Montaje pendiente. Revisaremos el archivo contigo antes de producir.</small>}
                         </label>
                       )}
+                      {sleeveArea && (
+                        <button className={editor.tool} type="button" aria-haspopup="dialog" onClick={(event) => zoom(event, "sleeve")}>
+                          <Expand size={18} /> Ver detalle de manga
+                        </button>
+                      )}
+                      {flag && !sleeveArea && <small>Confirmaremos la posición en la maqueta.</small>}
                     </>
                   )}
                 </div>
@@ -929,6 +1029,7 @@ export function Personalizer() {
                   </figure>
                 ))}
               </div>}
+              {contrastNotice}
               <dl className={s.summary}>
                 {[
                   ["Prenda", product?.name || draft.productSlug],
@@ -967,6 +1068,9 @@ export function Personalizer() {
                       ? "A consultar"
                       : `${euros(unit)} / prenda · IVA incluido`,
                   ],
+                  ...(unit !== null && draft.quantity !== null
+                    ? [["Total del grupo", `${euros(unit * draft.quantity)} · IVA incluido`]]
+                    : []),
                 ].map(([k, v]) => (
                   <div key={k}>
                     <dt>{k}</dt>
@@ -977,13 +1081,6 @@ export function Personalizer() {
               <p className={s.muted}>
                 {BRAND.approval} La consulta no inicia un pago.
               </p>
-              <button
-                className={s.button}
-                disabled={!product || !color || !design}
-                onClick={consult}
-              >
-                Pedir presupuesto ↗
-              </button>
               <div className={s.actions}>
                 {product && color && design && <a className={s.secondary} target="_blank" rel="noopener noreferrer"
                   href={inquiryWhatsappUrl(draftInquiry(draft, product, String(draft.quantity ?? "")))} data-contact-source="personalizer">
@@ -1001,7 +1098,14 @@ export function Personalizer() {
                     con el enlace podrá ver los nombres y el logo incluidos. Tus
                     datos de contacto no se comparten.
                   </p>
-                  {share ? (
+                  {share && (verified?.draft !== draft || verified.token !== share.token || !verified.same) ? (
+                    <>
+                      <p role="status">{verified?.draft !== draft || verified.token !== share.token
+                        ? "Comprobando la versión compartida…"
+                        : "El enlace guardado corresponde a otra versión o no se ha podido comprobar. Desactívalo para compartir esta propuesta."}</p>
+                      <button className={s.quiet} onClick={revoke}>Desactivar enlace</button>
+                    </>
+                  ) : share ? (
                     <>
                       <label className={s.field}>
                         Enlace de la copia compartida
@@ -1073,22 +1177,52 @@ export function Personalizer() {
               </details>}
             </>
           )}
-          <div className={s.panelNav}>
-            <button
-              className={s.quiet}
-              disabled={step === 0}
-              onClick={() => go(step - 1)}
-            >
-              ← Anterior
-            </button>
-            {step < 4 && (
-              <button className={s.button} onClick={() => go(returnStep ?? step + 1)}>
-                {returnStep === null ? "Continuar →" : "Volver a " + STEPS[returnStep] + " →"}
-              </button>
-            )}
-          </div>
+          {step === 4 && (
+            <button type="button" className={editor.help} onClick={() => go(0)}>Seguir editando</button>
+          )}
         </section>
       </div>
+      <section className={editor.priceBar} aria-label="Precio del grupo">
+        <button type="button" className={editor.round} disabled={!step} aria-label="Anterior"
+          onClick={() => go(returnStep ?? step - 1)}><ArrowLeft size={18} /></button>
+        <button type="button" className={editor.groupPrice} aria-describedby="editar-cantidad"
+          onClick={() => go(3, step === 4 ? 4 : null)}>
+          <strong aria-live="polite" aria-atomic="true">
+            {unit === null ? "A consultar" : `${euros(unit)}/ud.`}
+          </strong>
+          <span>{quantityLabel}{unit !== null && draft.quantity !== null &&
+            <span className={editor.total}> · {euros(unit * draft.quantity)} en total · IVA incluido</span>}
+          </span>
+        </button>
+        <span id="editar-cantidad" className="sr-only">Ver y editar la cantidad del grupo</span>
+        <button className={`${editor.round} ${editor.mobileZoom}`} aria-label="Ver prenda" aria-haspopup="dialog" onClick={(event) => zoom(event)}>
+          <Expand size={18} />
+        </button>
+        {step < 4 ? (
+          <button className={editor.primary} onClick={() => go(returnStep ?? step + 1)}
+            disabled={(step === 0 && (!product || !color)) || (step === 1 && !design)}>
+            {returnStep === null ? "Continuar" : "Volver a " + STEPS[returnStep]} <ArrowRight size={18} />
+          </button>
+        ) : (
+          <button className={editor.primary} disabled={!product || !color || !design} onClick={consult}>
+            Pedir presupuesto <ArrowRight size={18} />
+          </button>
+        )}
+      </section>
+      {comparing && product && color && product.colors.length > 1 && (
+        <Suspense fallback={<span role="status">Abriendo comparador…</span>}>
+          <ColorCompare product={product} current={color} initialSide={side} preview={renderPreview} example={example}
+            choose={(chosen) => {
+              update({ color: chosen.name });
+              void trackProductEvent("color_selected", { color: chosen.name });
+            }}
+            dismiss={() => {
+              setComparing(false);
+              compareOpener.current?.focus({ preventScroll: true });
+            }}
+          />
+        </Suspense>
+      )}
       <dialog
         className={`${s.dialog} ${editor.zoomDialog}`}
         ref={dialog}
@@ -1100,30 +1234,51 @@ export function Personalizer() {
       >
         <div className={editor.zoomTools}>
           <div className={editor.zoomBar}>
-          {sideControls}
-          <button
-            className={s.secondary}
-            autoFocus
-            onClick={() => dialog.current?.close()}
-          >
-            Cerrar ✕
-          </button>
+            {sideControls}
+            <button className={editor.round} autoFocus aria-label="Cerrar" onClick={() => dialog.current?.close()}><X size={20} /></button>
           </div>
           <div className={editor.zoomModes} role="group" aria-label="Encuadre de la vista">
-            <button aria-pressed={!showDetail} onClick={() => setShowDetail(false)}>Prenda entera</button>
-            <button aria-pressed={showDetail} onClick={() => setShowDetail(true)}>Detalle del estampado</button>
+            <button aria-pressed={zoomMode === "garment"} onClick={() => setZoomMode("garment")}>Prenda entera</button>
+            <button aria-pressed={zoomMode === "detail"} onClick={() => setZoomMode("detail")}>Estampado</button>
+            {live && <button aria-pressed={zoomMode === "print"} onClick={() => { setSide("back"); setZoomMode("print"); }}>Impresión</button>}
+            {sleeveArea && <button aria-pressed={zoomMode === "sleeve"} onClick={() => setZoomMode("sleeve")}>Manga</button>}
           </div>
+          {zoomed && live && side === "back" && zoomMode !== "sleeve" && (
+            <div className={editor.search}>
+              <label>
+                <Search size={18} />
+                <input type="search" value={search} maxLength={80}
+                  aria-label="Encuentra tu nombre" placeholder="Encuentra tu nombre"
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    if (event.target.value.trim()) setZoomMode("print");
+                  }} />
+              </label>
+              <span role="status">{query
+                ? !matchCount ? "Sin coincidencias" : `${matchCount} ${matchCount === 1 ? "coincidencia" : "coincidencias"}${namesLayout.needsProof && !namesLayout.lines.length ? " en la lista, pendiente de maquetar" : ""}`
+                : example ? "Nombres de ejemplo" : `${namesLayout.names.length} nombres`}
+                {matchCount > 0 && <span className="sr-only"> · {searchResults.join(", ")}</span>}
+              </span>
+            </div>
+          )}
         </div>
         {zoomed && (
           <div className={editor.zoomWindow}>
-            <div className={`${s.previewImage} ${editor.zoomCanvas}`} style={{
-              transform: showDetail && color
-                ? `translate(50%, 50%) scale(${detailScale}) translate(-${focusX}%, -${focusY}%)`
-                : undefined,
-            }}>{renderPreview(true)}</div>
+            {zoomMode === "print" && live ? (
+              <div className={editor.print} style={{ backgroundColor: (inkLight ?? 1) > .3 ? "#0b1830" : "#f4f0e7" }}>
+                <LiveArtwork style={draft.designStyle} name={draft.name} year={draft.year} names={draft.names} color={draft.printColor} highlight={query} />
+              </div>
+            ) : (
+              <div className={`${s.previewImage} ${editor.zoomCanvas}`} style={{
+                transform: zoomMode === "sleeve" && sleeveArea
+                  ? `translate(50%, 50%) scale(7) translate(-${sleeveArea.x}%, -${sleeveArea.y}%)`
+                  : zoomMode === "detail" && color
+                    ? `translate(50%, 50%) scale(${detailScale}) translate(-${focusX}%, -${focusY}%)` : undefined,
+              }}>{renderPreview(true)}</div>
+            )}
           </div>
         )}
-        {zoomed && showDetail && side === "front" && draft.frontType !== "logo" && draft.frontText.length > 28 && (
+        {zoomed && zoomMode === "detail" && side === "front" && draft.frontType !== "logo" && draft.frontText.length > 28 && (
           <p className={editor.chestCaption}>Texto del pecho · {draft.frontText}</p>
         )}
       </dialog>

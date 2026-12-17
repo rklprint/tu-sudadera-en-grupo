@@ -3,31 +3,70 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { CatalogProduct } from "@/lib/catalog";
+import { DEFAULT_DRAFT } from "@/lib/design-draft";
+import { pricingForSelection } from "@/lib/commercial";
+import { trackProductEvent } from "@/lib/analytics";
+import { nextPrice } from "@/lib/next-price";
+import { updateSession, useDesignSession, productChange } from "@/lib/design-session";
 import s from "./group-price-selector.module.css";
-
-type PriceProduct = Pick<CatalogProduct, "slug" | "active" | "name" | "model" | "category" | "priceTiers" | "quoteOnly">;
 
 const currency = new Intl.NumberFormat("es-ES", {
   style: "currency", currency: "EUR", trailingZeroDisplay: "stripIfInteger",
 });
 const euros = (cents: number) => currency.format(cents / 100);
 
-export function GroupPriceSelector({ products, reference, initialSlug = "", initialQuantity = 25 }: {
-  products: readonly PriceProduct[];
+export function GroupPriceSelector({ products, reference, initialSlug = "", initialQuantity }: {
+  products: readonly CatalogProduct[];
   reference: boolean;
   initialSlug?: string;
   initialQuantity?: number;
 }) {
   const active = products.filter((p) => p.active);
-  const [selectedSlug, setSelectedSlug] = useState(initialSlug);
-  const [quantityText, setQuantityText] = useState(
-    Number.isInteger(initialQuantity) && initialQuantity >= 1 && initialQuantity <= 10000 ? String(initialQuantity) : "25",
-  );
+  const session = useDesignSession();
+  const draft = session ?? DEFAULT_DRAFT;
+  const [invalidEntry, setInvalidEntry] = useState<string | null>(null);
+  const [incompatible, setIncompatible] = useState(false);
+  const preset = initialQuantity && Number.isInteger(initialQuantity) && initialQuantity >= 1 && initialQuantity <= 10000 ? initialQuantity : undefined;
+  const selectedSlug = session?.productSlug || initialSlug;
+  const quantityText = invalidEntry ?? String(session ? session.quantity ?? "" : preset ?? DEFAULT_DRAFT.quantity);
+  useEffect(() => {
+    if (initialSlug || preset) updateSession({
+      ...(products.some(item => item.active && item.slug === initialSlug) ? { productSlug: initialSlug } : {}),
+      ...(preset ? { quantity: preset } : {}),
+    });
+  }, [products, initialSlug, preset]);
   const product = active.find((p) => p.slug === selectedSlug) ?? active.find((p) => p.category === "hoodie") ?? active[0];
   const quantity = Number(quantityText);
   const valid = Number.isInteger(quantity) && quantity >= 1 && quantity <= 10000;
   const tier = valid && product?.priceTiers.find((t) => quantity >= t.min && (t.max === null || quantity <= t.max));
-  const unitPrice = tier && !product.quoteOnly ? tier.unitPriceCents : null;
+  const pricing = valid && product ? pricingForSelection(product, quantity, draft) : null;
+  const unitPrice = pricing?.quotedUnitPriceCents ?? null;
+  const next = valid && product ? nextPrice(product, quantity, draft) : null;
+  const pending = invalidEntry === null && session?.quantity === null;
+  const interaction = useRef(false);
+  function changeQuantity(raw: string) {
+    interaction.current = true;
+    const n = Number(raw);
+    if (!Number.isInteger(n) || n < 1 || n > 10000) { setInvalidEntry(raw); return; }
+    setInvalidEntry(null);
+    updateSession({ quantity: n });
+  }
+  function selectProduct(item: CatalogProduct) {
+    const patch = productChange(draft, item);
+    if (!patch && session) { setIncompatible(true); return; }
+    interaction.current = true;
+    setIncompatible(false);
+    updateSession(patch ?? { productSlug: item.slug });
+    void trackProductEvent("producto_selected", { product_slug: item.slug });
+  }
+  useEffect(() => {
+    if (!interaction.current || !valid) return;
+    const timer = setTimeout(() => {
+      interaction.current = false;
+      void trackProductEvent("calculator_used", { product_slug: product?.slug, quantity });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [product?.slug, quantity, valid]);
   const tierLabel = tier ? tier.label : quantity < 5 ? "1–4" : null;
   const price = useRef<HTMLElement>(null);
   const priceBand = valid && product ? [product.slug, tierLabel, unitPrice].join("/") : null;
@@ -39,7 +78,7 @@ export function GroupPriceSelector({ products, reference, initialSlug = "", init
     if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
     const highlight = price.current?.animate?.(
       [{ color: "#246786", transform: "translateY(3px)" }, { color: "#0b1830", transform: "none" }],
-      { duration: 280, easing: "ease-out" },
+      { duration: 220, easing: "ease-out" },
     );
     return () => highlight?.cancel();
   }, [priceBand]);
@@ -61,33 +100,43 @@ export function GroupPriceSelector({ products, reference, initialSlug = "", init
             <div className={s.garments} role="group" aria-label="Prenda">
               {active.map((item) => (
                 <button key={item.slug} type="button" aria-pressed={item.slug === product.slug}
-                  onClick={() => setSelectedSlug(item.slug)}>
+                  onClick={() => selectProduct(item)}>
                   <strong>{item.name}</strong>
                   <span>{item.model}</span>
                 </button>
               ))}
             </div>
+            {incompatible && <p role="alert">Este modelo no admite todas las opciones elegidas. Revisa los acabados en el personalizador.</p>}
             <div className={s.quantity}>
               <label htmlFor="group-price-quantity">Cantidad exacta</label>
+              <div className={s.stepper}>
+              <button type="button" aria-label="Restar una unidad" disabled={!valid || quantity <= 1}
+                onClick={() => changeQuantity(String(quantity - 1))}>−</button>
               <input id="group-price-quantity" type="number" inputMode="numeric" min={1} max={10000} step={1}
-                value={quantityText} aria-invalid={!valid} aria-describedby={valid ? undefined : "group-price-error"}
-                onChange={(event) => setQuantityText(event.currentTarget.value)} />
+                value={quantityText} placeholder="—" aria-invalid={!valid && !pending} aria-describedby={valid || pending ? undefined : "group-price-error"}
+                onChange={(event) => changeQuantity(event.currentTarget.value)} />
+              <button type="button" aria-label="Sumar una unidad" disabled={quantity >= 10000}
+                onClick={() => changeQuantity(String(valid ? quantity + 1 : 1))}>+</button>
+              </div>
             </div>
             <input className={s.slider} type="range" min={1} max={100} step={1}
               aria-label="Ajustar cantidad de prendas" value={valid ? Math.min(quantity, 100) : 1}
               aria-valuetext={valid && quantity >= 100 ? "100 o más prendas" : undefined}
-              onChange={(event) => setQuantityText(event.currentTarget.value)} />
+              onChange={(event) => changeQuantity(event.currentTarget.value)} />
             <div className={s.marks} aria-hidden="true"><span>1</span><span>25</span><span>50</span><span>75</span><span>100+</span></div>
             <div className={s.result} role="status" aria-atomic="true">
-              {!valid ? <p id="group-price-error">Introduce una cantidad entera entre 1 y 10.000 prendas.</p> : (
+              {pending ? <p>Cantidad por confirmar. Introduce una estimación para ver el precio.</p> :
+                !valid ? <p id="group-price-error">Introduce una cantidad entera entre 1 y 10.000 prendas.</p> : (
                 <>
                   <span>{tierLabel ? `Tramo de ${tierLabel} prendas` : `${quantity} prendas`}</span>
                   {unitPrice !== null ? <>
                     <strong ref={price}>{euros(unitPrice)} <small>/ unidad</small></strong>
                     <p>{euros(unitPrice * quantity)} en total · IVA incluido</p>
+                    {!!pricing?.commonExtrasCents && <p>Incluye {euros(pricing.commonExtrasCents)} de extras por prenda.</p>}
+                    {next && <p className={s.next}>Con {next.next} prendas, {euros(next.newUnit)} por persona.{next.difference > 0 && <strong> Ahorráis {euros(next.difference)} en el total del grupo.</strong>}</p>}
                   </> : <>
                     <strong ref={price}>A consultar</strong>
-                    <p>Os prepararemos un precio para esta cantidad.</p>
+                    <p>{pricing?.customPricingRequired ? "El acabado elegido requiere una valoración." : "Os prepararemos un precio para esta cantidad."}</p>
                   </>}
                 </>
               )}

@@ -1,6 +1,6 @@
 type Point = [number, number];
-export type NameLine = { text: string; x: number; y: number; width: number };
-type PrintSlot = Omit<NameLine, "text">;
+type PrintSlot = { x: number; y: number; width: number };
+export type NameLine = PrintSlot & { text: string; members: string[] };
 const shapeHeight = 320;
 const shapes: Record<string, Point[][]> = {
   x: [
@@ -84,128 +84,196 @@ function spansAt(polygons: Point[][], y: number) {
   }, []);
 }
 
-function printableSlots(polygons: Point[][], fontSize: number) {
+// The bundled Geist Mono uses a 600/1000 advance. Reserve 5% for fallback
+// fonts. Non-Latin glyphs may use a different font, with an advance up to 1.4 em.
+function advance(text: string) {
+  let em = 0;
+  for (const glyph of text) em += glyph.codePointAt(0)! <= 0x024f || glyph === "’" ? 0.63 : 1.4;
+  return em;
+}
+
+export function parseNames(input: string): string[] {
+  return input.normalize("NFC").split(/[\r\n,;]+/).map(s => s.trim().replace(/\s+/gu, " ")).filter(Boolean);
+}
+
+function normalizedSearch(value: string) {
+  return value.trim().replace(/\s+/gu, " ").toLocaleLowerCase("es").normalize("NFD").replace(/\p{M}/gu, "");
+}
+
+export function matchesName(name: string, query: string) {
+  const search = normalizedSearch(query);
+  return search !== "" && normalizedSearch(name).includes(search);
+}
+
+export function duplicateNames(input: string): string[] {
+  const seen = new Map<string, string>();
+  const repeated = new Set<string>();
+  for (const name of parseNames(input)) {
+    const key = normalizedSearch(name);
+    if (seen.has(key)) repeated.add(seen.get(key)!);
+    else seen.set(key, name);
+  }
+  return [...repeated];
+}
+
+// Static geometry only. Personal lists never enter a shared cache.
+const slotCache = new Map<string, PrintSlot[]>();
+function printableSlots(style: string, fontSize: number) {
+  const key = style + "/" + fontSize;
+  const previous = slotCache.get(key);
+  if (previous) return previous;
+  const polygons = shapes[style];
   const slots: PrintSlot[] = [];
-  for (let y = fontSize + 4; y < 316; y += fontSize * 1.5) {
-    const top = spansAt(polygons, y - fontSize);
-    const bottom = spansAt(polygons, y + 2);
-    for (const a of top) {
-      for (const b of bottom) {
-        const left = Math.max(a[0], b[0]) + 4;
-        const width = Math.min(a[1], b[1]) - left - 4;
-        if (width > 0) slots.push({ x: left + width / 2, width, y });
-      }
+  const corners = [...new Set(polygons.flat().map(point => point[1]))];
+  const margin = 4;
+  const rows = Math.floor((shapeHeight - 2 * margin) / (fontSize * 1.37));
+  const pitch = (shapeHeight - 2 * margin) / rows;
+  for (let row = 0; row < rows; row++) {
+    const y = margin + (row + 0.5) * pitch + 0.36 * fontSize;
+    const top = y - fontSize;
+    const bottom = y + 0.28 * fontSize;
+    // Intersect the whole row, including both sides of any intervening
+    // vertex. Sampling only the endpoints can cross the hole in the zero.
+    let spans = spansAt(polygons, top);
+    const cuts = corners.filter(h => h > top && h < bottom).flatMap(h => [h - 1e-6, h]);
+    for (const h of [...cuts, bottom]) {
+      const current = spansAt(polygons, h);
+      spans = spans.flatMap(([l, r]) => current.flatMap(([a, b]): [number, number][] => {
+        const left = Math.max(l, a);
+        const right = Math.min(r, b);
+        return right > left ? [[left, right]] : [];
+      }));
+    }
+    for (const [left, right] of spans) {
+      const width = right - left - 2 * margin;
+      if (width > 0) slots.push({ x: (left + right) / 2, width, y });
     }
   }
+  slotCache.set(key, slots);
   return slots;
 }
 
-function evenlySpacedNames(names: string[], slots: PrintSlot[], fontSize: number) {
-  if (names.length > slots.length) return;
-  const lines: NameLine[] = [];
-  let first = 0;
-  for (const [i, name] of names.entries()) {
-    const target = (i + 0.5) * slots.length / names.length - 0.5;
-    const last = slots.length - (names.length - i);
-    const width = [...name].length * fontSize * 0.63;
-    let best = -1;
-    for (let j = first; j <= last; j++) {
-      if (slots[j].width >= width && (best < 0 || Math.abs(j - target) < Math.abs(best - target))) best = j;
-    }
-    if (best < 0) return;
-    lines.push({ text: name, ...slots[best] });
-    first = best + 1;
-  }
-  return lines;
-}
-
-/** Alternate digits or arms while reading from top to bottom. A slot across the
- * middle of the X can serve either arm. Each slot and each name is used once. */
-function balancedNames(names: string[], slots: PrintSlot[], fontSize: number, divider: number) {
-  if (names.length > slots.length) return;
-  const take = names.map(() => new Uint8Array(slots.length));
-  let next = new Float64Array(slots.length + 1);
-  for (let i = names.length - 1; i >= 0; i--) {
-    const targetY = (i + 0.5) * shapeHeight / names.length;
-    const targetBand = Math.floor(targetY * 3 / shapeHeight);
-    const nameWidth = [...names[i]].length * fontSize * 0.63;
-    const cost = new Float64Array(slots.length + 1).fill(Infinity);
-    for (let j = slots.length - 1; j >= 0; j--) {
-      const slot = slots[j];
-      cost[j] = cost[j + 1];
-      const reachesSide = i % 2 === 0 ? slot.x - slot.width / 2 < divider : slot.x + slot.width / 2 > divider;
-      if (!reachesSide || nameWidth > slot.width || Math.floor(slot.y * 3 / shapeHeight) !== targetBand) continue;
-      // Prefer alternate strokes for two slots at the same height, e.g. inside the zero.
-      const strokeBias = (i % 4 < 2 ? slot.x : 360 - slot.x) / 360;
-      const placed = (slot.y - targetY) ** 2 + strokeBias + next[j + 1];
-      if (placed < cost[j]) {
-        cost[j] = placed;
-        take[i][j] = 1;
-      }
-    }
-    next = cost;
-  }
-  if (!Number.isFinite(next[0])) return;
-  const lines: NameLine[] = [];
-  for (let j = 0; j < slots.length && lines.length < names.length; j++) {
-    if (take[lines.length][j]) lines.push({ ...slots[j], text: names[lines.length] });
-  }
-  return lines;
-}
-
-export function layoutNames(
-  style: string,
-  input: string,
-): {
+export type NameLayout = {
   lines: NameLine[];
   fontSize: number;
   needsProof: boolean;
   names: string[];
-} {
-  const names = input
-    .split(/\n|,/)
-    .map((x) => x.trim())
-    .filter(Boolean);
-  const polygons = shapes[style];
-  if (!polygons || !names.length)
-    return { lines: [], fontSize: 12, needsProof: false, names };
-  // Try one whole name per slot for small groups before packing densely. Keep the
-  // division between the two actual digits; the narrow 1 ends well left of centre.
-  const fullSizeSlots = printableSlots(polygons, 16);
-  if (names.length > 1 && names.length <= fullSizeSlots.length) {
-    const divider = style === "number10" ? 125 : 180;
-    for (let fontSize = 16; fontSize >= 8; fontSize--) {
-      const slots = fontSize === 16 ? fullSizeSlots : printableSlots(polygons, fontSize);
-      const lines = balancedNames(names, slots, fontSize, divider);
-      if (lines) return { lines, fontSize, needsProof: false, names };
-    }
-  }
-  // Keep each name intact and fully within the shape at both its top and bottom edge.
-  for (let fontSize = 16; fontSize >= 5; fontSize--) {
-    const slots = printableSlots(polygons, fontSize);
-    const spaced = evenlySpacedNames(names, slots, fontSize);
-    if (spaced) return { lines: spaced, fontSize, needsProof: fontSize < 8, names };
-    const lines: NameLine[] = [];
-    let index = 0;
-    for (const slot of slots) {
-      if (index === names.length) break;
-      let line = "";
-      while (index < names.length) {
-        const next = line ? `${line} · ${names[index]}` : names[index];
-        if ([...next].length * fontSize * 0.63 > slot.width) break;
-        line = next;
-        index++;
+};
+
+// Find a minimum-cost ordered assignment of complete names to rows. A state
+// is the number of people already placed. A row can be skipped, or contain
+// one or several people. Each new name contributes its preferred vertical
+// position; this prevents long lists from pooling at the top of wide digits.
+function distribute(
+  names: string[], widths: number[], slots: PrintSlot[], fontSize: number,
+  divider: number, alternate: boolean,
+): NameLine[] | undefined {
+  const n = names.length;
+  if (alternate && n > slots.length) return;
+  const widthsAvailable = slots.reduce((total, row) => total + row.width, 0);
+  if (widths.reduce((sum, width) => sum + width, 0) * fontSize > widthsAvailable) return;
+  const separator = advance(" · ");
+  const choices: Uint16Array[] = [];
+  let previous = new Float64Array(n + 1).fill(Infinity);
+  previous[0] = 0;
+  for (const slot of slots) {
+    const next = previous.slice();
+    const counts = new Uint16Array(n + 1);
+    choices.push(counts);
+    const available = slot.width / fontSize;
+    const side = slot.x < divider ? 0 : 1;
+    const middle = Math.abs(slot.x - divider) <= slot.width / 2;
+    const y = slot.y - 0.36 * fontSize;
+    for (let i = 0; i < n; i++) {
+      if (!Number.isFinite(previous[i])) continue;
+      const wrongSide = !middle && side !== i % 2;
+      if (alternate && wrongSide) continue;
+      let countWidth = 0;
+      let cost = previous[i];
+      for (let j = i; j < n; j++) {
+        countWidth += widths[j] + (j > i ? separator : 0);
+        if (countWidth > available + 1e-9) break;
+        const target = (j + 0.5) * shapeHeight / n;
+        if (alternate && Math.floor(slot.y * 3 / shapeHeight) !== Math.floor(target * 3 / shapeHeight)) break;
+        // Separate names where possible, and spread them across both strokes
+        // of a zero when the vertical placement is otherwise equivalent.
+        const lateralBias = (j % 4 < 2 ? slot.x : 360 - slot.x) / 360;
+        cost += (y - target) ** 2 + lateralBias + (j > i ? 350 : 0) + (wrongSide ? 45 : 0);
+        if (cost < next[j + 1]) {
+          next[j + 1] = cost;
+          counts[j + 1] = j - i + 1;
+        }
+        if (alternate) break;
       }
-      if (line) lines.push({ text: line, ...slot });
     }
-    if (index === names.length)
-      return { lines, fontSize, needsProof: fontSize < 8, names };
+    previous = next;
   }
-  // Never show a partial list or silently cut a person's name. The entire list remains in the draft.
-  return { lines: [], fontSize: 5, needsProof: true, names };
+  if (!Number.isFinite(previous[n])) return;
+  const lines: NameLine[] = [];
+  let end = n;
+  for (let row = slots.length - 1; row >= 0 && end; row--) {
+    const count = choices[row][end];
+    if (!count) continue;
+    const members = names.slice(end - count, end);
+    lines.push({ ...slots[row], text: members.join(" · "), members });
+    end -= count;
+  }
+  return lines.reverse();
+}
+
+export function layoutNames(style: string, input: string): NameLayout {
+  const names = parseNames(input);
+  if (!Object.hasOwn(shapes, style) || !names.length)
+    return { lines: [], fontSize: 12, needsProof: false, names };
+  const widths = names.map(advance);
+  const divider = style === "number10" ? 125 : 180;
+  const smallGroup = names.length >= 2 && names.length <= 16;
+  const minimum = 5;
+  // Try strict alternation first for small groups. Reserve the general
+  // solver for longer names, which may only fit the widest bars.
+  let fallback: NameLayout | undefined;
+  for (const alternate of smallGroup ? [true, false] : [false]) {
+    for (let fontSize = 16; fontSize >= (alternate ? 12 : minimum); fontSize--) {
+      const slots = printableSlots(style, fontSize);
+      const lines = distribute(names, widths, slots, fontSize, divider, alternate);
+      if (!lines) continue;
+      const result = { lines, fontSize, needsProof: fontSize < 8, names };
+      if (names.length < 5 || alternate) return result;
+      // A mathematically possible fit may use only the top and bottom bars.
+      // Prefer the largest size that covers every third and both digits.
+      const bands = [0, 0, 0];
+      let left = 0;
+      for (const line of lines) {
+        bands[Math.floor(line.y * 3 / shapeHeight)] += line.members.length;
+        if (line.x < divider) left += line.members.length;
+      }
+      const bothDigits = style === "x" || Math.min(left, names.length - left) >= names.length * 0.22;
+      if (bothDigits && Math.min(...bands) >= names.length * 0.15) return result;
+      fallback ??= result;
+    }
+  }
+  if (fallback) return { ...fallback, needsProof: true };
+  // An incomplete list could be mistaken for an approved print. Keep every
+  // original entry in the draft and show only the outline pending review.
+  return { lines: [], fontSize: minimum, needsProof: true, names };
+}
+
+export const EXAMPLE_NAMES = [
+  "LUCÍA", "PABLO", "MARTA", "ÁLEX", "HUGO", "NORA", "JULIA", "DANI", "INÉS",
+  "ALBA", "MARIO", "SARA", "BRUNO", "NOA", "LEO", "NICO", "DIEGO", "IRIA",
+  "ELENA", "AINA", "LUIS", "CARMEN", "JAVI", "PAULA", "LARA", "ROCÍO", "JUAN",
+  "IVÁN", "MAR", "RAÚL", "ANA", "GONZALO", "LOLA", "NURIA", "LÍA", "ERIK",
+].join("\n");
+
+const examples = new Map<string, NameLayout>();
+export function artworkLayout(style: string, input: string) {
+  const personal = layoutNames(style, input);
+  if (personal.names.length || !Object.hasOwn(shapes, style)) return { ...personal, example: false };
+  if (!examples.has(style)) examples.set(style, layoutNames(style, EXAMPLE_NAMES));
+  return { ...examples.get(style)!, example: true };
 }
 export function shapePath(style: string) {
-  return (shapes[style] || shapes.x)
+  return (Object.hasOwn(shapes, style) ? shapes[style] : shapes.x)
     .map((p) => `M${p.map((x) => x.join(",")).join("L")}Z`)
     .join("");
 }
