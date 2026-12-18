@@ -36,8 +36,8 @@ await new Promise((resolve, reject) => tls.once("error", reject).listen(0, "127.
 tls.unref();
 
 const origin = "https://127.0.0.1:" + tls.address().port;
-const sizes = [[320, 568], [375, 667], [390, 844], [430, 932], [768, 1024],
-  [640, 360], [844, 390], [1024, 768], [1280, 720], [1440, 900], [1920, 1080]];
+const sizes = [[320, 568], [360, 800], [375, 667], [390, 844], [430, 932], [768, 1024],
+  [640, 360], [844, 390], [1024, 768], [1280, 720], [1366, 768], [1440, 900], [1920, 1080]];
 const report = [];
 const steps = page => page.getByRole("list", { name: "Pasos del personalizador" }).getByRole("button");
 const btn = (page, name) => page.getByRole("button", { name, exact: true });
@@ -89,7 +89,7 @@ async function photos(page) {
   await view.locator("picture img").evaluate(img => img.decode());
   let release;
   const gate = new Promise(resolve => { release = resolve; });
-  await page.route("**/storefront/*espalda-granate.webp", async route => { await gate; await route.continue(); });
+  await page.route("**/v2/18500/granate/back-*.webp", async route => { await gate; await route.continue(); });
   try {
     await btn(page, "Granate").click();
     await view.locator('[aria-busy="true"]').waitFor();
@@ -100,7 +100,7 @@ async function photos(page) {
   await view.locator("picture img").evaluate(img => img.decode());
   assert.equal(await view.locator("picture img").count(), 1);
   assert.match(await view.locator("picture img").getAttribute("alt"), /Rosa/);
-  await page.route("**/*espalda-verde-botella.webp", route => route.abort());
+  await page.route("**/v2/18500/verde-botella/back-*.webp", route => route.abort());
   await btn(page, "Verde botella").click();
   await view.getByText(/Imagen de esta variante pendiente/).waitFor();
   await btn(page, "Azul marino").click();
@@ -147,7 +147,7 @@ async function mockShare(page) {
 }
 
 try {
-  await mkdir("outputs/premium", { recursive: true });
+  await mkdir("outputs/motion", { recursive: true });
   for (const [engine, browserType] of Object.entries({ chromium, webkit })) {
     const browser = await browserType.launch(engine === "chromium" && process.env.CHROME_PATH
       ? { executablePath: process.env.CHROME_PATH } : {});
@@ -164,7 +164,7 @@ try {
       }
       report.push(result);
       console.log(engine, result.matrix.length, "distribuciones, carga de fotos y enlaces simulados correctos");
-      await writeFile("outputs/premium/estudio.json", JSON.stringify(report, null, 2));
+      await writeFile("outputs/motion/estudio.json", JSON.stringify(report, null, 2));
     } finally { await browser.close(); }
   }
 } finally { tls.close(); }

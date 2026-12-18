@@ -44,3 +44,11 @@
   .guide th, .guide td { padding: 10px 5px; }
   .guide .source { padding: 14px 12px; }
 }
+.guide[open] { border-color: #9ab4c8; }
+.guide tbody tr:hover { background-color: #f0f9b9; }
+.compare select:focus-visible { outline: 3px solid #247ab5; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .guide[open] > :is(.content, .compare) { animation: reveal .24s ease-out; }
+  .guide, .guide tbody tr, .compare select { transition: background-color .16s ease, border-color .16s ease; }
+}
+@keyframes reveal { from { opacity: .5; transform: translateY(6px); } }

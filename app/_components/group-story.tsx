@@ -1,85 +1,113 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { trackProductEvent } from "@/lib/analytics";
+import { storefrontColorName } from "@/lib/storefront-photo";
 import { BRAND } from "@/lib/brand";
 import type { CatalogProduct } from "@/lib/catalog";
 import { pricingForSelection } from "@/lib/commercial";
 import { DEFAULT_DRAFT } from "@/lib/design-draft";
 import { updateSession, useDesignSession, useInkChosen, useQuantityChosen } from "@/lib/design-session";
 import { BearMark } from "./bear-mark";
-import { DemoHoodie, DemoPalette, demoColors, demoDesign, demoInk, demoLink } from "./demo-hoodie";
+import { DemoHoodie, DemoPalette, demoColors, demoDesign, demoInk } from "./demo-hoodie";
 import home from "./premium-home.module.css";
 import s from "./group-story.module.css";
 
 const chapters = [
-  ["Todo empieza", "en el grupo."],
-  ["Vuestra idea", "cobra vida."],
-  ["Hacemos", "cuentas."],
-  ["Ahora os toca", "a vosotros."],
+  ["La", "idea.", "Todo empieza con una pregunta en el grupo. La primera propuesta ya está sobre la mesa."],
+  ["La", "nuestra.", "Elegid el color y mirad cómo se reparten los nombres dentro del diseño."],
+  ["Las", "cuentas.", "Cambiad la cantidad para saber cuánto pone cada uno y cuánto paga el grupo."],
+  ["El", "pedido.", "Revisad juntos el diseño antes de dar el visto bueno. Después, nos encargamos del resto."],
 ];
 
 const euros = new Intl.NumberFormat("es-ES", {
   style: "currency", currency: "EUR", trailingZeroDisplay: "stripIfInteger",
 });
+const exampleQuantity = 35;
 
-// One scroll position controls both columns. No wheel/touch interception,
-// timers advancing scenes, or independent state for the speech bubbles.
+// A single conversation moves behind the fixed phone header. Its offset is
+// the measured end of the current chapter, so it is reversible even after a
+// font swap, a resize or an extra line in the price. No nested scroll area.
 function useStoryProgress() {
   const section = useRef<HTMLElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
   const [chapter, setChapter] = useState(0);
 
   useEffect(() => {
     const root = section.current;
     const frame = viewport.current;
-    if (!root || !frame || !window.IntersectionObserver) return;
+    const list = thread.current;
+    const clip = list?.parentElement;
+    if (!root || !frame || !list || !clip) return;
+    const panels = Array.from(list.children) as HTMLElement[];
+    const headings = Array.from(frame.querySelectorAll("article"));
     const visited = new Set<number>();
     let raf = 0;
-    let active = false;
+    let active = !window.IntersectionObserver;
     let last = -1;
-    function draw() {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const draw = () => {
       raf = 0;
-      if (!active || !root || !frame) return;
+      const moving = active && !document.hidden;
+      if (root.hasAttribute("data-playing") !== moving) root.toggleAttribute("data-playing", moving);
+      if (!moving) return;
       const rect = root.getBoundingClientRect();
+      const position = getComputedStyle(frame);
+      const sticky = position.position === "sticky";
+      const top = parseFloat(position.top) || 0;
       let next = 0;
-      if (getComputedStyle(frame).position === "sticky") {
+      if (sticky) {
         const travel = Math.max(1, rect.height - frame.offsetHeight);
-        const t = Math.max(0, Math.min(1, -rect.top / travel));
-        next = Math.round(t * (chapters.length - 1));
+        const t = Math.max(0, Math.min(1, (top - rect.top) / travel));
+        next = Math.round(t * (panels.length - 1));
       } else {
-        const center = window.innerHeight * .5;
-        frame.querySelectorAll("article").forEach((panel, index) => {
-          if (panel.getBoundingClientRect().top <= center) next = index;
+        headings.forEach((panel, i) => {
+          if (panel.getBoundingClientRect().top <= window.innerHeight * .5) next = i;
         });
       }
+      const target = panels[next];
+      const offset = sticky ? Math.max(0, target.offsetTop + target.offsetHeight - clip.clientHeight) : 0;
+      const translation = -offset + "px";
+      if (list.style.getPropertyValue("--shift") !== translation) list.style.setProperty("--shift", translation);
       if (last !== next) {
+        root.toggleAttribute("data-reverse", next < last);
         setChapter(next);
         last = next;
+      }
+      for (const [i, panel] of panels.entries()) {
+        // Only the active chapter can receive focus behind the clipping mask.
+        if (panel.inert !== (sticky && i !== next)) panel.inert = sticky && i !== next;
       }
       if (rect.top <= window.innerHeight * .65 && rect.bottom >= window.innerHeight * .35 && !visited.has(next)) {
         visited.add(next);
         void trackProductEvent("story_step", { step: next + 1 });
       }
-    }
+    };
     function schedule() {
-      if (active && !raf) raf = requestAnimationFrame(draw);
+      if (!raf) raf = requestAnimationFrame(draw);
     }
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer = window.IntersectionObserver && new IntersectionObserver(([entry]) => {
       active = entry.isIntersecting;
       schedule();
     });
-    observer.observe(root);
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    observer?.observe(root);
+    const resize = new ResizeObserver(schedule);
+    [clip, ...panels].forEach(el => resize.observe(el));
     motion.addEventListener("change", schedule);
-    window.addEventListener("scroll", schedule, { passive: true });
+    document.addEventListener("visibilitychange", schedule);
+    const scroll = () => { if (active) schedule(); };
+    window.addEventListener("scroll", scroll, { passive: true });
     window.addEventListener("resize", schedule);
+    schedule();
     return () => {
       cancelAnimationFrame(raf);
-      observer.disconnect();
+      observer?.disconnect();
+      resize.disconnect();
       motion.removeEventListener("change", schedule);
-      window.removeEventListener("scroll", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+      window.removeEventListener("scroll", scroll);
       window.removeEventListener("resize", schedule);
     };
   }, []);
@@ -88,15 +116,16 @@ function useStoryProgress() {
     const root = section.current;
     const frame = viewport.current;
     if (!root || !frame) return;
+    const top = parseFloat(getComputedStyle(frame).top) || 0;
     const travel = root.offsetHeight - frame.offsetHeight;
-    window.scrollBy({ top: root.getBoundingClientRect().top + travel * index / (chapters.length - 1), behavior: "instant" });
+    window.scrollBy({ top: root.getBoundingClientRect().top - top + travel * index / (chapters.length - 1), behavior: "instant" });
   }
-  return { section, viewport, chapter, jump };
+  return { section, viewport, thread, chapter, jump };
 }
 
 function Bubble({ by, children }: { by: string; children: ReactNode }) {
   return (
-    <div className={s.bubble} data-reply={by === "TSG" || undefined}>
+    <div className={s.bubble} data-reply={by === "TSG" || by === "Lucía" || undefined}>
       <strong>{by}</strong>
       {children}
     </div>
@@ -107,7 +136,7 @@ function StoryPrice({ product, reference }: { product: CatalogProduct; reference
   const draft = useDesignSession();
   const chosen = useQuantityChosen();
   const [invalidEntry, setInvalidEntry] = useState<string | null>(null);
-  const quantity = chosen && draft ? draft.quantity : 31;
+  const quantity = chosen && draft ? draft.quantity : exampleQuantity;
   const amount = invalidEntry ?? String(quantity ?? "");
   const price = quantity && invalidEntry === null ? pricingForSelection(product, quantity, draft ?? DEFAULT_DRAFT) : null;
   const unit = price?.quotedUnitPriceCents;
@@ -125,8 +154,8 @@ function StoryPrice({ product, reference }: { product: CatalogProduct; reference
 
   return (
     <>
-      <Bubble by="Lucía">{quantity ? `Al final somos ${quantity}. ¿A cuánto salimos?` : "Aún no sabemos cuántos somos. ¿Podemos probar?"}</Bubble>
-      <Bubble by="TSG">Podéis calcularlo aquí mismo.</Bubble>
+      <Bubble by="Pablo">{quantity ? `¿Y cuánto nos sale si somos ${quantity}?` : "Aún no sabemos cuántos somos. ¿Podemos probar?"}</Bubble>
+      <Bubble by="TSG">Probad con vuestra cantidad.</Bubble>
       <div className={s.bill}>
         <label htmlFor="story-quantity">{product.name} · Unidades</label>
         <div className={s.stepper}>
@@ -142,9 +171,9 @@ function StoryPrice({ product, reference }: { product: CatalogProduct; reference
         <div role="status" aria-atomic="true">
           {invalidEntry !== null ? "Escribe un número entero entre 1 y 10.000." : !quantity
             ? "Cantidad por confirmar" : unit == null ? "Presupuesto a medida" : <>
-              <strong>{euros.format(unit / 100)} <span>por persona</span></strong>
-              <p>{euros.format(unit * quantity / 100)} en total · IVA incluido</p>
-              {!!price?.commonExtrasCents && <small>Incluye los extras seleccionados</small>}
+              <strong key={unit}>{euros.format(unit / 100)} <span>por persona</span></strong>
+              <p key={quantity}>{euros.format(unit * quantity / 100)} en total · IVA incluido</p>
+              {!!price?.commonExtrasCents && <small>Incluye {euros.format(price.commonExtrasCents / 100)} de extras por prenda</small>}
             </>}
         </div>
         {reference && <small>Tarifa de referencia</small>}
@@ -154,33 +183,52 @@ function StoryPrice({ product, reference }: { product: CatalogProduct; reference
 }
 
 export function GroupStory({ products, reference }: { products: readonly CatalogProduct[]; reference: boolean }) {
-  const { section, viewport, chapter, jump } = useStoryProgress();
+  const { section, viewport, thread, chapter, jump } = useStoryProgress();
   const draft = useDesignSession();
   const customInk = useInkChosen() ? draft?.printColor : undefined;
   const chosen = useQuantityChosen();
   const product = products.find((item) => item.slug === draft?.productSlug)
     ?? products.find((item) => item.category === "hoodie") ?? products[0];
   const colors = demoColors(product);
-  const selected = colors.find((item) => item.name === draft?.color) ?? colors[0];
+  const first = colors.find(c => c.slug === "azul-marino") ?? colors[0];
+  const selected = colors.find((item) => item.name === draft?.color) ?? first;
   const garment = product?.category === "tshirt" ? "camiseta" : "sudadera";
   const nameDesign = demoDesign(product);
-  const preview = product && selected && <div className={s.sample}>
-    <DemoHoodie product={product} color={selected} customInk={customInk} />
-    {nameDesign && <span>Nombres de ejemplo</span>}
-  </div>;
-  const href = demoLink(product, selected, "back", customInk);
+  const finalDesign = product?.designs?.find(item => item.active && item.products.includes(product.slug) && item.id === draft?.designStyle) ?? nameDesign;
+  const params = new URLSearchParams({ side: "back" });
+  if (product) params.set("productSlug", product.slug);
+  if (selected) params.set("color", selected.name);
+  if (finalDesign && draft?.rendering !== "reference") params.set("designStyle", finalDesign.id);
+  if (!chosen) params.set("quantity", String(exampleQuantity));
+  else params.set("quantity", String(draft?.quantity ?? "pending"));
+  const preview = (scene: 0 | 1 | 3) => {
+    const color = scene === 0 ? first : selected;
+    if (!product || !color) return null;
+    const example = scene === 0 || !draft?.names.trim();
+    const design = scene === 3 ? finalDesign : nameDesign;
+    return <div className={s.sample} data-scene={scene}>
+      <DemoHoodie product={product} color={color} customInk={scene === 0 ? demoInk(color) : customInk}
+        design={design} name={scene === 0 ? "LUCÍA" : draft?.name || "NOMBRE"}
+        year={scene === 0 ? "2027" : draft?.year ?? "2027"} names={scene === 0 ? "" : draft?.names} />
+      <div>
+        <span>{storefrontColorName(color)}</span>
+        {design?.personalizable && <small>{example ? "Nombres de ejemplo" : "Vuestros nombres"}</small>}
+      </div>
+      {scene === 0 && <span className={s.reaction} aria-hidden="true">❤️</span>}
+    </div>;
+  };
   const steps = [
     <>
-      <Bubble by="Lucía">¿Y si hacemos una {garment} para la graduación? 👀</Bubble>
-      <Bubble by="Pablo">¡Con los nombres de toda la clase detrás!</Bubble>
-      <Bubble by="Marta">Esperad, mirad esto.</Bubble>
-      {preview}
+      <Bubble by="Marta">¿Y si hacemos {garment}s para la graduación?</Bubble>
+      <Bubble by="Álex">Pero que sean bonitas, por favor 😂</Bubble>
+      <Bubble by="Lucía">Esperad, que he preparado una.</Bubble>
+      {preview(0)}
     </>,
     <>
-      <Bubble by="Pablo">{nameDesign ? "¿Y si hacemos el 27 con nuestros nombres?" : "¿Y si probamos otro color?"}</Bubble>
-      {selected && <Bubble by="Lucía">En {selected.name.toLowerCase()} puede quedar increíble.</Bubble>}
-      <Bubble by="TSG">Probad estos colores.</Bubble>
-      {preview}
+      <Bubble by="Pablo">¿Y si ponemos los nombres de toda la clase?</Bubble>
+      <Bubble by="Lucía">{nameDesign ? "Mirad cómo queda el 27." : "Mirad esta combinación."}</Bubble>
+      {preview(1)}
+      <Bubble by="Marta">¿La probamos en granate?</Bubble>
       {selected && <DemoPalette colors={colors} selected={selected} label="Color en la conversación"
         onSelect={(color) => {
           updateSession({ color: color.name }, demoInk(color));
@@ -189,17 +237,18 @@ export function GroupStory({ products, reference }: { products: readonly Catalog
     </>,
     product ? <StoryPrice product={product} reference={reference} /> : <Bubble by="TSG">Consultad los modelos disponibles con nuestro equipo.</Bubble>,
     <>
-      <Bubble by="TSG">Lo organizamos contigo.</Bubble>
+      <Bubble by="TSG">¿Os gusta? Así preparamos el pedido.</Bubble>
       <ol className={s.order}>
-        <li>Revisáis la maqueta.</li>
+        <li>Preparamos la maqueta y la revisáis.</li>
         <li>Confirmáis cantidades y tallas.</li>
-        <li>Aprobáis el diseño y el precio.</li>
+        <li>Aprobáis el diseño y el importe.</li>
         <li>Completáis el pago acordado.</li>
         <li>Producimos y enviamos el pedido.</li>
       </ol>
       <p className={s.delivery}>{BRAND.delivery}</p>
-      <Link prefetch={false} href={!chosen && product && selected ? href + "&quantity=31" : href} className={home.primary}>
-        Diseñad vuestra {garment} <span aria-hidden="true">↗</span>
+      {preview(3)}
+      <Link prefetch={false} href={"/personalizador?" + params} className={home.primary}>
+        Continuar en Studio <span aria-hidden="true">↗</span>
       </Link>
     </>,
   ];
@@ -211,30 +260,39 @@ export function GroupStory({ products, reference }: { products: readonly Catalog
           <div className={s.bar}>
             <h2>Del chat a la espalda</h2>
             <div className={s.progress} role="group" aria-label="Escenas de la conversación">
-              {chapters.map(([a, b], i) => <button key={a} type="button" aria-label={`Escena ${i + 1}. ${a} ${b}`}
+              {chapters.map(([a, b], i) => <button key={i} type="button" aria-label={`Escena ${i + 1}. ${a} ${b}`}
                 aria-current={i === chapter ? "step" : undefined} onClick={() => jump(i)}>{i + 1}</button>)}
             </div>
             <Link prefetch={false} href="#inspiracion">Saltar historia ↓</Link>
           </div>
           <div className={s.panels}>
-            {chapters.map(([a, b], i) => (
-              <article key={a} data-active={chapter === i || undefined}>
-                <div className={s.text}>
+            <div className={s.captions}>
+              {chapters.map(([a, b, intro], i) => (
+                <article key={i} className={s.text} data-active={chapter === i || undefined}
+                  style={{ "--row": i + 2, "--mobile": i * 2 + 2 } as CSSProperties}>
                   <span className={s.count}>0{i + 1} / 04</span>
                   <h3>{a} <em>{b}</em></h3>
+                  <p>{intro}</p>
+                </article>
+              ))}
+            </div>
+            <div className={s.chat}>
+              <div className={s.status}>
+                <BearMark />
+                <div><strong>Promo 27 🎓</strong><small>Conversación de ejemplo</small></div>
+              </div>
+              <div className={s.window}>
+                <div className={s.thread} ref={thread}>
+                  {steps.map((step, i) => (
+                    <div className={s.block} key={i} data-position={chapter === i ? "active" : chapter > i ? "past" : "future"}
+                      style={{ "--row": i + 2, "--mobile": i * 2 + 3 } as CSSProperties}>
+                      <span className={s.typing} aria-hidden="true"><i /><i /><i /></span>
+                      {step}
+                    </div>
+                  ))}
                 </div>
-                <div className={s.chat}>
-                  <div className={s.status}>
-                    <BearMark />
-                    <div><strong>Promo 27 🎓</strong><small>Conversación de ejemplo</small></div>
-                  </div>
-                  <div className={s.thread}>
-                    {steps[i]}
-                    {i === 0 && <span className={s.typing} aria-hidden="true"><i /><i /><i /></span>}
-                  </div>
-                </div>
-              </article>
-            ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

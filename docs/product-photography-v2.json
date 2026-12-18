@@ -1,0 +1,1245 @@
+{
+  "version": 2,
+  "sourceRevision": "512cfc0",
+  "method": "Cuatro matrices retocadas con ImageGen desde archivos de TSG. Registro común y coloración sRGB mediante Sharp. Las muestras textiles siguen pendientes.",
+  "sources": [
+    "https://online.flippingbook.com/view/137657560/6/",
+    "https://online.flippingbook.com/view/137657560/7/",
+    "https://online.flippingbook.com/view/137657560/8/",
+    "https://www.shirtspace.com/gildan-color-guide",
+    "https://www.t-shirtsdirect.co.uk/uploads/cms/18500.pdf",
+    "https://www.pencarrie.com/catalogue/products/GD02/specsheet"
+  ],
+  "profiles": [
+    {
+      "key": "18500-front",
+      "source": "gildan-18500/definitive/sudadera-frontal-lazo-azul-petroleo.webp",
+      "sourceSHA256": "0fc7872c317f8c614cd6604844ff5a5a1379edf72ec99db1e66fcf4a74706b58",
+      "masterSHA256": "95fd0a9c75ab64d31e09fae49a63e54890807bdc7241f4d07230d6fd09a1cf55",
+      "maskSHA256": "487f23f18d17612c7b3bfc4292c7fb479ca06d8fc41e74a2cf7ef5be75f13822",
+      "originalPixels": 1254,
+      "visible": [
+        1750,
+        1780
+      ],
+      "mid": 81,
+      "registration": [
+        45,
+        26,
+        1198,
+        1215
+      ]
+    },
+    {
+      "key": "18500-back",
+      "source": "gildan-18500/definitive/sudadera-espalda-azul-marino.webp",
+      "sourceSHA256": "55264fceb0fe02fe1c1ca3b11b87adbf9d9e0625c60298a9cff51f4ced307aa7",
+      "masterSHA256": "5edd2698e82849ce76b75825d8e283a34bc44436c02bdea4f25b4caddbd4180a",
+      "maskSHA256": "85895bca0d6c118bbf134c3c7bc7ef26875b669617d1bfed69fa717a22b5a9ee",
+      "originalPixels": 1254,
+      "visible": [
+        1750,
+        1780
+      ],
+      "mid": 84,
+      "registration": [
+        39,
+        63,
+        1213,
+        1206
+      ]
+    },
+    {
+      "key": "2000-front",
+      "source": "camiseta/azul-petroleo/front.webp",
+      "sourceSHA256": "2d804c2004f2c136bd6fedf5debd87ee7acd07fa45c3aecf51316840badff77d",
+      "masterSHA256": "3ab6a9eac98c18622c59f58d7e20f3471def612e55485f7a9c32f0fd9b29a017",
+      "maskSHA256": "ea453c8038f4eded82d983f31067647f306ae99cc05654e7912de5ae9d5b4edf",
+      "originalPixels": 1254,
+      "visible": [
+        1656,
+        1780
+      ],
+      "mid": 98,
+      "registration": [
+        119,
+        91,
+        1134,
+        1181
+      ]
+    },
+    {
+      "key": "2000-back",
+      "source": "camiseta/azul-petroleo/back.webp",
+      "sourceSHA256": "dd0fad81d6762bab17f79e6c971f88b4215c770e139b81cb7f8093e50f471f69",
+      "masterSHA256": "169f09349ca389d57e3299040d412e988b9ab0c2016a8c51fb4b64fdc4477d6e",
+      "maskSHA256": "e3bc7afd9f53b88056389083d4605f9f6c493f01e9ad883b545a3f4adb13d3f1",
+      "originalPixels": 1254,
+      "visible": [
+        1656,
+        1780
+      ],
+      "mid": 98,
+      "registration": [
+        151,
+        116,
+        1099,
+        1136
+      ]
+    }
+  ],
+  "records": [
+    {
+      "slug": "azul-marino",
+      "label": "Azul marino",
+      "name": "Navy",
+      "code": "032",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#263147",
+      "model": "18500",
+      "side": "front",
+      "swatch": "#263147",
+      "masterBytes": 2381759,
+      "masterSHA256": "f546f1abe989682e0bbe23a8e6b8fd1429d79a9690ef71c1aa87f21bb31f9e4f",
+      "files": {
+        "320": {
+          "bytes": 10398,
+          "sha256": "7a3c46fc5ca312161f66d467f3b108f4c7b2c14b27fd119e5ed6c644a1eadf31"
+        },
+        "800": {
+          "bytes": 37984,
+          "sha256": "5ea4e311584df7374d7c18618558ce56a7ae4b733ee8a3f595f71698394fa34e"
+        },
+        "1200": {
+          "bytes": 110166,
+          "sha256": "13244cda46dd04e99ef33ccf00c5becfb7a383372463414e3da8b496f2be29bf"
+        },
+        "2000": {
+          "bytes": 414460,
+          "sha256": "c900118383bead95c50dcb6fb177931bfa8c2b09e64d6ea52411a634994541c1"
+        }
+      }
+    },
+    {
+      "slug": "verde-botella",
+      "label": "Verde botella",
+      "name": "Forest Green",
+      "code": "033",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#273b33",
+      "model": "18500",
+      "side": "front",
+      "swatch": "#273b33",
+      "masterBytes": 2327592,
+      "masterSHA256": "ac30860035b62a23ff570a388267c6fae17755b67ff8b825cf7b9e1099a953a5",
+      "files": {
+        "320": {
+          "bytes": 10200,
+          "sha256": "c6f56ac848fb59b21274a1dcfb319ebff5dadbfe505ef72efe82d76caf4cddc9"
+        },
+        "800": {
+          "bytes": 37122,
+          "sha256": "bf058eaad6de9614ec7a0c68181094ebd6a90d1a9300a86406d5a166b6b585e4"
+        },
+        "1200": {
+          "bytes": 107718,
+          "sha256": "e8a7452c703c7e2133fd9976989471bb938cf6e0c01b8509364c0bb67a35496a"
+        },
+        "2000": {
+          "bytes": 405104,
+          "sha256": "feca5faf4d5ae6b1a659f8cdd5cb9bb6a7ebd600e521fce0df658855fcc75634"
+        }
+      }
+    },
+    {
+      "slug": "rosa",
+      "label": "Rosa",
+      "name": "Light Pink",
+      "code": "020",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#e4c6d4",
+      "model": "18500",
+      "side": "front",
+      "swatch": "#e3c5d3",
+      "masterBytes": 2517058,
+      "masterSHA256": "fe5e5021707d84385f527803bf1c1bd6800782571950a699e14585c054aa8c87",
+      "files": {
+        "320": {
+          "bytes": 11392,
+          "sha256": "5faa57700b83d475badb118f5055e7d95db75d4ded9481b0f952d3112c248ebf"
+        },
+        "800": {
+          "bytes": 41858,
+          "sha256": "12ad23fe3310bc1ad0f6edb83d5cca2800c29c5b812911b3289ef84fb0bb9970"
+        },
+        "1200": {
+          "bytes": 130862,
+          "sha256": "20823946973076865b21eb099a3d65e53227307ba4dab3ce9a3f4aafe638b82d"
+        },
+        "2000": {
+          "bytes": 468656,
+          "sha256": "5421b4dad68fa8b50328bac24beff97db6081a3d9434f800fcc24b4075a4cd55"
+        }
+      }
+    },
+    {
+      "slug": "negro",
+      "label": "Negro",
+      "name": "Black",
+      "code": "036",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#25282a",
+      "model": "18500",
+      "side": "front",
+      "swatch": "#25282a",
+      "masterBytes": 2181064,
+      "masterSHA256": "f5df1111f6eebd28c1a42902823c3aac654c6fe47c107a1622352cc8a652fae6",
+      "files": {
+        "320": {
+          "bytes": 9370,
+          "sha256": "a48cde6f3ac473e588051c5bef3e90b3909b627393a4d333de06f8ab6bcbff76"
+        },
+        "800": {
+          "bytes": 33506,
+          "sha256": "67251ef55f649a32619e8018fe996ec6f0d6a0eefa2edc4e8324c20727a085af"
+        },
+        "1200": {
+          "bytes": 101718,
+          "sha256": "4dcac758c425515cf5ca6de212bf650ad0a75ea5198d6c01f3b9ba6ffded8aa0"
+        },
+        "2000": {
+          "bytes": 411526,
+          "sha256": "ac2c2671101c384c84b4e3eea57bbdf7363f5063289832956f196d54e3751cb8"
+        }
+      }
+    },
+    {
+      "slug": "azul-cielo",
+      "label": "Azul cielo",
+      "name": "Light Blue",
+      "code": "069",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#a4c8e1",
+      "model": "18500",
+      "side": "front",
+      "swatch": "#a4c7e0",
+      "masterBytes": 2534071,
+      "masterSHA256": "92b11d9d7b518de98a8bcd76a440db0754544047b795e4788e35bbb1caa9a12f",
+      "files": {
+        "320": {
+          "bytes": 11856,
+          "sha256": "4eb425fde1837d05fafd96f3301c23ccf47ea9db2f4b4a660ee4b6ed92785a67"
+        },
+        "800": {
+          "bytes": 43838,
+          "sha256": "4fe71cf2f1f6082efddce21c9cfb4c96bf08d899de166a9678828402769d85ca"
+        },
+        "1200": {
+          "bytes": 127422,
+          "sha256": "be907aeb81d625abd2c6b050a36f267908373eaa0ddc1c06d64c234e6cd4ca04"
+        },
+        "2000": {
+          "bytes": 482486,
+          "sha256": "5b9688a7247c35edffc5e4bc99e75904bcfb50a3249d071276771ae8d034e5b0"
+        }
+      }
+    },
+    {
+      "slug": "granate",
+      "label": "Granate",
+      "name": "Garnet",
+      "code": "219",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#7d2935",
+      "model": "18500",
+      "side": "front",
+      "swatch": "#7d2935",
+      "masterBytes": 2429551,
+      "masterSHA256": "074e45ab940e5a6a0a8cf5d307ab246302082dda77c88b02a2d8e340f6280e97",
+      "files": {
+        "320": {
+          "bytes": 11298,
+          "sha256": "74063c8607510ea8ec9dfa3e3e8f889575a34457e9d847ffb43ce9334436eb25"
+        },
+        "800": {
+          "bytes": 41822,
+          "sha256": "3ba216fc26ef390274748c2c5ed8c036f800c0606ddd499d756b5e8ee7c1ff7e"
+        },
+        "1200": {
+          "bytes": 119478,
+          "sha256": "c03c31f3d26b83f10140cf0400dee600e0f9c04eff0d912c9f010aa92e22d047"
+        },
+        "2000": {
+          "bytes": 459122,
+          "sha256": "f79ef21d5ddfd05e9750a862a05cd0c49507c39f7ee0a6c36941e205f59fe382"
+        }
+      }
+    },
+    {
+      "slug": "azul-petroleo",
+      "label": "Azul petróleo",
+      "name": "Indigo Blue",
+      "code": "080",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#486d87",
+      "model": "18500",
+      "side": "front",
+      "swatch": "#486d87",
+      "masterBytes": 2438671,
+      "masterSHA256": "fa962e8fd1ce53e2ef07f1d9d1f7e5c1f6afa3f28eb501d699f959a4839f14ed",
+      "files": {
+        "320": {
+          "bytes": 11546,
+          "sha256": "e44554747da4f6668195ed859d3f9352979181534f3cd68411cb6a1b9759bfb5"
+        },
+        "800": {
+          "bytes": 41514,
+          "sha256": "7375f72e3d97c5426d9d724768b08bd6b0c8f0d8ca0a712bfd188001c61cc83c"
+        },
+        "1200": {
+          "bytes": 116528,
+          "sha256": "5f4a482aa3cd778e7a32e73f9e80674d6b3fd4da7de779d5a1e79d3f0fdbd601"
+        },
+        "2000": {
+          "bytes": 432030,
+          "sha256": "689c09185e37ce093f7dbfe93bcf286ac852f0343f639319119dd4d36758a0d3"
+        }
+      }
+    },
+    {
+      "slug": "gris",
+      "label": "Gris oscuro",
+      "name": "Charcoal",
+      "code": "042",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#66676c",
+      "model": "18500",
+      "side": "front",
+      "swatch": "#66676c",
+      "masterBytes": 2239590,
+      "masterSHA256": "3535f41c4083411059ff48b87b6c600979a86fdd6bd67aa9338b35174715b72b",
+      "files": {
+        "320": {
+          "bytes": 10272,
+          "sha256": "cfe7db74b81e890fce072d77b14b0a77d757a87fad85bc388e67bced2d1f7d98"
+        },
+        "800": {
+          "bytes": 36604,
+          "sha256": "23e0bbc55260c088de5614436ff0676b21689a9e1eddf6c93e636295b7299c94"
+        },
+        "1200": {
+          "bytes": 106006,
+          "sha256": "190b9fd031196a3913a23ea6d3f24567e2349e5ac0caec68316c6551b6bb3cc3"
+        },
+        "2000": {
+          "bytes": 405258,
+          "sha256": "b2601d19c6f9203a6939e84aa0d3d3e02e6a1efa66fbfc9123c0ce969fbf07e9"
+        }
+      }
+    },
+    {
+      "slug": "verde-oliva",
+      "label": "Verde oliva",
+      "name": "Military Green",
+      "code": "106",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#5e7461",
+      "model": "18500",
+      "side": "front",
+      "swatch": "#5e7461",
+      "masterBytes": 2356322,
+      "masterSHA256": "352f1157fb17dd3a4cbcc1198dea8daa09804a2cd355c2a4691d0ac0af31e638",
+      "files": {
+        "320": {
+          "bytes": 10986,
+          "sha256": "5506e11cb849aa256f8ea3ac0bb02fbfcb7d7f1e718c2a056b79745843aa084b"
+        },
+        "800": {
+          "bytes": 38690,
+          "sha256": "36e24f1e80723bb4d0ba8a1e60a81a874f4abcf67bc53c101ed8a0d581cae6a9"
+        },
+        "1200": {
+          "bytes": 111836,
+          "sha256": "42fe2e385d46624d72f8c23e2143a8512d3844fb659612576e45b36fb8bf61c4"
+        },
+        "2000": {
+          "bytes": 414306,
+          "sha256": "e9ae29660405f345ac3cd3f934cc977bc5d44e7fc330a00f1827509779b57256"
+        }
+      }
+    },
+    {
+      "slug": "azul-marino",
+      "label": "Azul marino",
+      "name": "Navy",
+      "code": "032",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#263147",
+      "model": "18500",
+      "side": "back",
+      "swatch": "#273248",
+      "masterBytes": 2436913,
+      "masterSHA256": "aa314b1a766f2c50714b31465f17daacd377b3a45fe4a2bffee13236acfa52d9",
+      "files": {
+        "320": {
+          "bytes": 9806,
+          "sha256": "7c580cf88d8445e11ca711220aef14f7b8cd0e7555f59fd2392eabec1edb2fc3"
+        },
+        "800": {
+          "bytes": 37084,
+          "sha256": "f1e66d629fbe3a4d7baabb776d75ad42cd7ecdb8f1334c22240cfce03b8bb61a"
+        },
+        "1200": {
+          "bytes": 127018,
+          "sha256": "8f41f903e508b74e3a61c47dc630273e640a027311d62b461a36668f85ae3454"
+        },
+        "2000": {
+          "bytes": 475202,
+          "sha256": "390949e492da41ccf5916af815500958585b0700de5e5046f53c63d8785c2021"
+        }
+      }
+    },
+    {
+      "slug": "verde-botella",
+      "label": "Verde botella",
+      "name": "Forest Green",
+      "code": "033",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#273b33",
+      "model": "18500",
+      "side": "back",
+      "swatch": "#283c34",
+      "masterBytes": 2381244,
+      "masterSHA256": "b2910fca21ba04e14ba65b3e515121e014e222dfdbda474d286a01e907b6228f",
+      "files": {
+        "320": {
+          "bytes": 9772,
+          "sha256": "117f32a4d23058220a1b1fc73bde5404150b613fffe1a3622876b364153d469e"
+        },
+        "800": {
+          "bytes": 35930,
+          "sha256": "707ec24b94e1393e6c8f58d41b50826a10c556bd998eb9be985dc6c8178429c4"
+        },
+        "1200": {
+          "bytes": 125484,
+          "sha256": "48c4f9750f0d6da67259f9df479e49d53ca89c054ac573e692434a49dd4461e1"
+        },
+        "2000": {
+          "bytes": 467758,
+          "sha256": "edc615ccea7f74c25409ed7ad9b77b5351ac30c2fa000753eaff31e18c7f356b"
+        }
+      }
+    },
+    {
+      "slug": "rosa",
+      "label": "Rosa",
+      "name": "Light Pink",
+      "code": "020",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#e4c6d4",
+      "model": "18500",
+      "side": "back",
+      "swatch": "#e4c6d4",
+      "masterBytes": 2551609,
+      "masterSHA256": "21c473c535240d2371a7677af19f5849c64663e2fc55108051f0214e74d0a63a",
+      "files": {
+        "320": {
+          "bytes": 10456,
+          "sha256": "01dcebc5f4c5d194af3d18907557ce6ed7bbb99613a35ed4b0d041ca3988c3b9"
+        },
+        "800": {
+          "bytes": 42136,
+          "sha256": "a6efd678ded87f0e8e32bad542fecda5b50d2ebe76a73df9df500e112d82e755"
+        },
+        "1200": {
+          "bytes": 138838,
+          "sha256": "ad09204f04c98777973099df1132cc3f9370ac5f81b0ea71ab91dbd08c1cac89"
+        },
+        "2000": {
+          "bytes": 503638,
+          "sha256": "2e288e239e5e85f0e56a94b254950d7ccb8a9183ea51c66149261f307500cf83"
+        }
+      }
+    },
+    {
+      "slug": "negro",
+      "label": "Negro",
+      "name": "Black",
+      "code": "036",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#25282a",
+      "model": "18500",
+      "side": "back",
+      "swatch": "#26292b",
+      "masterBytes": 2259600,
+      "masterSHA256": "f8167586da3a0aa5531bebfaee60edf9f39f359e70dae396e4d645a1e9bb7d42",
+      "files": {
+        "320": {
+          "bytes": 8820,
+          "sha256": "f7f6770bc1cca5010cd066b08fad7fa9237f52c6531d04cc13a173806b5d3bb7"
+        },
+        "800": {
+          "bytes": 33708,
+          "sha256": "f6ed7ea2bfc5a6a392058c3be4fddd2bbeb5f738e3c71a6ae8b3d20a5d149b49"
+        },
+        "1200": {
+          "bytes": 118468,
+          "sha256": "b197083d40c131c10db0531e0d33f9b93212c7aa6a8400c1f693acb38c8a7aba"
+        },
+        "2000": {
+          "bytes": 454956,
+          "sha256": "eaaaddd274406c0415fb4962db81fc3dc786c0147c804b553067ed43dceb7448"
+        }
+      }
+    },
+    {
+      "slug": "azul-cielo",
+      "label": "Azul cielo",
+      "name": "Light Blue",
+      "code": "069",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#a4c8e1",
+      "model": "18500",
+      "side": "back",
+      "swatch": "#a4c8e1",
+      "masterBytes": 2573348,
+      "masterSHA256": "96f843e5577d7d9808d6a34dc49d2bf06f3c6b6a0ba53f270779396e41456210",
+      "files": {
+        "320": {
+          "bytes": 11056,
+          "sha256": "ae7ffd384a6923646277f82fbdd8763f95c457a9b94c1eb8fdd39c43dd52f45d"
+        },
+        "800": {
+          "bytes": 44152,
+          "sha256": "f26f17528a0aa6ed0a79476894f8a6e0c43a5bd153dbada3a2ee291164240bb7"
+        },
+        "1200": {
+          "bytes": 142818,
+          "sha256": "6a31693ba1cda4fd5da7a50fbb28da7d9ded8d214239dc8a2cf3fb3d53a6c48f"
+        },
+        "2000": {
+          "bytes": 518526,
+          "sha256": "d74ec8b9a6a02bbcbe4799d7845289589e959999ea1721e7a4924ca446b221a8"
+        }
+      }
+    },
+    {
+      "slug": "granate",
+      "label": "Granate",
+      "name": "Garnet",
+      "code": "219",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#7d2935",
+      "model": "18500",
+      "side": "back",
+      "swatch": "#7d2a36",
+      "masterBytes": 2486320,
+      "masterSHA256": "b56ea8533118a4a3981799dec7a052454057d1f819b837463afc7b920b132289",
+      "files": {
+        "320": {
+          "bytes": 10696,
+          "sha256": "9da3d50ccb93a49b8d2bd8b2240ecb081a911331d1b7d8a79bc8c5d40828fe66"
+        },
+        "800": {
+          "bytes": 40270,
+          "sha256": "f9f7ba8d8e867ae7478f12ec950de55ea4c9e42d4d9827b5aa3fa3f9dae6f1f4"
+        },
+        "1200": {
+          "bytes": 135498,
+          "sha256": "ac7460af391789d8751b2322e92faa32741ca4268c21dfc23de3ff21d02697c9"
+        },
+        "2000": {
+          "bytes": 503574,
+          "sha256": "89344d140737b856cacf53290e4b7cc0a0e3d002662ff32e234801e954dc406f"
+        }
+      }
+    },
+    {
+      "slug": "azul-petroleo",
+      "label": "Azul petróleo",
+      "name": "Indigo Blue",
+      "code": "080",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#486d87",
+      "model": "18500",
+      "side": "back",
+      "swatch": "#496d87",
+      "masterBytes": 2490905,
+      "masterSHA256": "f2de225f4dfb21fb7a314ebfee1895633a0c75b48459e02168d0e0d55f3a9054",
+      "files": {
+        "320": {
+          "bytes": 10900,
+          "sha256": "31ca863b559693640a1b06dd9ed42ad8f36651abfba54c354cfa4114dae224fa"
+        },
+        "800": {
+          "bytes": 39944,
+          "sha256": "3b0588483bfd77809ac675c996d923a9be7eba7477df2291cc7d57c22ca30d66"
+        },
+        "1200": {
+          "bytes": 130574,
+          "sha256": "e06399dfd7d3e07c3e3221178b066bccf30e86aac765759b8f5f7fd61771a39c"
+        },
+        "2000": {
+          "bytes": 472316,
+          "sha256": "7445619cf890b3c76566255c94086d217a0d1a86c292a01cac9977be645d7935"
+        }
+      }
+    },
+    {
+      "slug": "gris",
+      "label": "Gris oscuro",
+      "name": "Charcoal",
+      "code": "042",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#66676c",
+      "model": "18500",
+      "side": "back",
+      "swatch": "#66676c",
+      "masterBytes": 2265995,
+      "masterSHA256": "819cd83b819f1451c9522ab2407840332ee6fee6f46ba7bce3d31afabb2c106c",
+      "files": {
+        "320": {
+          "bytes": 9798,
+          "sha256": "73c128596381495cb364267179dad3d7c406a33b6bb1b2d9e26f053dc0d77f6d"
+        },
+        "800": {
+          "bytes": 35876,
+          "sha256": "a14694ff0f117172bcb681717a024171d1e41f8afc0e16c255ece7e38e2fe890"
+        },
+        "1200": {
+          "bytes": 119930,
+          "sha256": "ae2f52637e36050d8258023e55940a5b87d801ead04276f3590ad0f061aeab2f"
+        },
+        "2000": {
+          "bytes": 446654,
+          "sha256": "501328dc17ef47fdcb043b8d21fdf3cf7c4508f8cc8e31643d35da2593d94188"
+        }
+      }
+    },
+    {
+      "slug": "verde-oliva",
+      "label": "Verde oliva",
+      "name": "Military Green",
+      "code": "106",
+      "status": "referencia confirmada por TSG",
+      "physicalProof": false,
+      "midpoint": "#5e7461",
+      "model": "18500",
+      "side": "back",
+      "swatch": "#5e7461",
+      "masterBytes": 2402573,
+      "masterSHA256": "7014962d8655febe8f4d6e3a5ed1549fc09658539995b7ae933e4107ca64dca7",
+      "files": {
+        "320": {
+          "bytes": 10480,
+          "sha256": "85a1e808849b45991a86049fd4cdcd108ea1be969fc2ea8876667290c766afaf"
+        },
+        "800": {
+          "bytes": 37950,
+          "sha256": "47921e280ac1304bb53f9e2cb0e430104d6d2933600ca188f04e9319541b58a7"
+        },
+        "1200": {
+          "bytes": 126488,
+          "sha256": "da28033599528d6513d52735bc9b939d51bf2cd36dd5b004cc594f4a7f5e7600"
+        },
+        "2000": {
+          "bytes": 450116,
+          "sha256": "bfca142766cf9febcc31976d67987f1fd0c1aa0b5971f36f2d4ae924e82213ed"
+        }
+      }
+    },
+    {
+      "slug": "azul-marino",
+      "label": "Azul marino",
+      "name": "Navy",
+      "code": "032",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#1c2f47",
+      "model": "2000",
+      "side": "front",
+      "swatch": "#1c2f47",
+      "masterBytes": 1814146,
+      "masterSHA256": "5158ea7a79ea05d1ca7f62942f40caec67cbb894439b0e7381122a17fdaabac5",
+      "files": {
+        "320": {
+          "bytes": 8186,
+          "sha256": "1d19e08d217d38d614733ca84b9d84b52cdcf9677b8ea5358bf437b59efdd3c1"
+        },
+        "800": {
+          "bytes": 29420,
+          "sha256": "ac377c306f2cd210ce13ebd474a3b9a09962ef6048bd103f78fcd22a473d9795"
+        },
+        "1200": {
+          "bytes": 77978,
+          "sha256": "93de53f6a7eb47cd414829b850e6ac21fdf654b7a1f9036dcdedea97b8ccf804"
+        },
+        "2000": {
+          "bytes": 272724,
+          "sha256": "a99efec7eb4375bf7d9957589b63b40613a31e4eea6f7d5c5befb394eb18aacc"
+        }
+      }
+    },
+    {
+      "slug": "verde-botella",
+      "label": "Verde botella",
+      "name": "Forest Green",
+      "code": "033",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#253d2f",
+      "model": "2000",
+      "side": "front",
+      "swatch": "#253d2f",
+      "masterBytes": 1783752,
+      "masterSHA256": "1ed701f3289a7420def0d86175ecfefb0fa0a4e22144dffbc7a3af12e59dcdaa",
+      "files": {
+        "320": {
+          "bytes": 8134,
+          "sha256": "9c2b3627081cb0d6272b2e427187b311c2a67b4027d82fe7d4b84595c7ba6ba5"
+        },
+        "800": {
+          "bytes": 29548,
+          "sha256": "ddd0d7a0d43be2ee433e2d908ce02aedac7c5ff450d6f3b270eb816f598fd399"
+        },
+        "1200": {
+          "bytes": 77294,
+          "sha256": "ff4ac9034882b97ef1dd0c84c2f10dd9a2d2f711757cbd60912a8b76f55b7f03"
+        },
+        "2000": {
+          "bytes": 273174,
+          "sha256": "a67f60d57f5696e0a707098fa8f77e44e691bb49c1b476ea46b2e19f5fe6619d"
+        }
+      }
+    },
+    {
+      "slug": "rosa",
+      "label": "Rosa",
+      "name": "Light Pink",
+      "code": "020",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#ebc3d7",
+      "model": "2000",
+      "side": "front",
+      "swatch": "#ebc3d7",
+      "masterBytes": 1890967,
+      "masterSHA256": "1a1181bd10baa018ccb69bedface1a2413a169b97579f49f3a49fc244ccc6ba8",
+      "files": {
+        "320": {
+          "bytes": 8346,
+          "sha256": "14dfb93718d232ada92428f79a71106d38f73b137e6620b42725feab29d1992d"
+        },
+        "800": {
+          "bytes": 30752,
+          "sha256": "83d811e21b715daa4a1d3b71e84907004f37cf43c7623105f7d37ba02a6089de"
+        },
+        "1200": {
+          "bytes": 80676,
+          "sha256": "30b3014c4a9ededead8448454cf3451b0b78e236dfc5e04518e64f3f2750ea0d"
+        },
+        "2000": {
+          "bytes": 282792,
+          "sha256": "217f10e61602cc0cc490fa0944fe7cab7ce03ce618eabe57b1675739f841f96e"
+        }
+      }
+    },
+    {
+      "slug": "negro",
+      "label": "Negro",
+      "name": "Black",
+      "code": "036",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#242629",
+      "model": "2000",
+      "side": "front",
+      "swatch": "#242629",
+      "masterBytes": 1669243,
+      "masterSHA256": "a4e8b656d48571f1758278f2622c1fef7ec023d3b1fd183b7aa8b479100400a3",
+      "files": {
+        "320": {
+          "bytes": 7114,
+          "sha256": "92151e6deab05277e8a244466c35b4b9ec5023cbbc55b18f96880254c805c35c"
+        },
+        "800": {
+          "bytes": 26502,
+          "sha256": "2e1c4142fb9bf5c2d8ba4ec16e0031995270032971d993b0a0d9db5ca87cb57e"
+        },
+        "1200": {
+          "bytes": 71836,
+          "sha256": "de6c4caef2ece79c5327fe090d7af8d66c3abbf97c095aff79ec7ceaa28b43f3"
+        },
+        "2000": {
+          "bytes": 268416,
+          "sha256": "03291ccad56eb61528edc9fbe69bba6384624804b97fe52975958d90e23bbe61"
+        }
+      }
+    },
+    {
+      "slug": "azul-cielo",
+      "label": "Azul cielo",
+      "name": "Light Blue",
+      "code": "069",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#accce4",
+      "model": "2000",
+      "side": "front",
+      "swatch": "#accce4",
+      "masterBytes": 1867204,
+      "masterSHA256": "ed1fb3a83f2c81839bfa2ed0d9bfdac0c9caf5e9a8e814af32c23cff6cfe69a4",
+      "files": {
+        "320": {
+          "bytes": 8854,
+          "sha256": "fdb0cf8f4e14eb58b7726183264efc001be4befdf50b2b3149057ab62eefe42f"
+        },
+        "800": {
+          "bytes": 31892,
+          "sha256": "f10c84e5366d88b603ac0273c6d3903af47d745aebfb3cf58900929c0bed2025"
+        },
+        "1200": {
+          "bytes": 83524,
+          "sha256": "1719123110520eb014df0ceece2835a8630af3391339158de8134a9c131d0b49"
+        },
+        "2000": {
+          "bytes": 291096,
+          "sha256": "6d4d4cf56535fc26af5dd1b36371a558ed19d83b2149e5d47bab511f4607c48c"
+        }
+      }
+    },
+    {
+      "slug": "granate",
+      "label": "Granate",
+      "name": "Maroon",
+      "code": "083",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#541e3c",
+      "model": "2000",
+      "side": "front",
+      "swatch": "#541e3c",
+      "masterBytes": 1842845,
+      "masterSHA256": "c73f750ce3541e7e9f1fedd2d02501f9210d422f0bc709b84bf97842a78f020a",
+      "files": {
+        "320": {
+          "bytes": 8414,
+          "sha256": "069161b486aaa8898cbc0074af27c6116d1a8c0042c5e9923b07404f11b13ee8"
+        },
+        "800": {
+          "bytes": 31026,
+          "sha256": "292f2c374e12dbf825f5132d10539c5fd81a56563de14b809064861014daefac"
+        },
+        "1200": {
+          "bytes": 82562,
+          "sha256": "0d9a3878d7e0df64059ecd13563bb85de8da06a63199746195e9b3287e9743ca"
+        },
+        "2000": {
+          "bytes": 285864,
+          "sha256": "e61e9ca84c02e395ce7649bf634c57e0f325876d331a89deb00da1e2f35ac211"
+        }
+      }
+    },
+    {
+      "slug": "azul-petroleo",
+      "label": "Azul petróleo",
+      "name": "Indigo Blue",
+      "code": "080",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#4b6b84",
+      "model": "2000",
+      "side": "front",
+      "swatch": "#4b6b84",
+      "masterBytes": 1833477,
+      "masterSHA256": "589a5a4a8c6e697917809f5293c22882a6aeef6ceb07e6067bfe30d348b3cdf6",
+      "files": {
+        "320": {
+          "bytes": 8786,
+          "sha256": "bc9a3788376ff5ef116d63d7c3514742627172baeebdc973cd93fb7ccfe62b18"
+        },
+        "800": {
+          "bytes": 30958,
+          "sha256": "5113297217af2286d81b1d946adf1bac03ea6f3331f603df9fe53413f5ceaac0"
+        },
+        "1200": {
+          "bytes": 81296,
+          "sha256": "1acc52c2175884a737374a7b5b59ab683eb1448d214cfae8417249b77e61a169"
+        },
+        "2000": {
+          "bytes": 266326,
+          "sha256": "0036939468d27cd79ae14bd67a92fea328a6151fea7bf3002646b28cbf1c32ee"
+        }
+      }
+    },
+    {
+      "slug": "gris",
+      "label": "Gris oscuro",
+      "name": "Charcoal",
+      "code": "042",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#6c6c70",
+      "model": "2000",
+      "side": "front",
+      "swatch": "#6c6c70",
+      "masterBytes": 1620177,
+      "masterSHA256": "a1b5af2515091a9442772ea435cbbe7ebba0530f64ef57fc8d1099e119f9f7f8",
+      "files": {
+        "320": {
+          "bytes": 7670,
+          "sha256": "f2b5d85c8c048e551e25f562e3b5e64412be9f99bd27e59510e4a8bde20d37cf"
+        },
+        "800": {
+          "bytes": 27288,
+          "sha256": "bd95fe1137a1ed9043df6a8bb68c264c1a20619c04942d40ee34106643b7cf47"
+        },
+        "1200": {
+          "bytes": 73162,
+          "sha256": "019c2dada37df5ce919634a11fbfb6d93397a27e30d903488488d790def67824"
+        },
+        "2000": {
+          "bytes": 251932,
+          "sha256": "8c9b33352f10512c2c4eeaff54784ab6a4df218370e41f8735351205f0073c12"
+        }
+      }
+    },
+    {
+      "slug": "verde-oliva",
+      "label": "Verde oliva",
+      "name": "Military Green",
+      "code": "106",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#5b705b",
+      "model": "2000",
+      "side": "front",
+      "swatch": "#5b705b",
+      "masterBytes": 1741100,
+      "masterSHA256": "615c38d69593bdd983faf33cd44ddfc5860e0f4fb206584f0c0313487c700cef",
+      "files": {
+        "320": {
+          "bytes": 8316,
+          "sha256": "bd3c99bf68bb0c43a88109c5bfb7516df07338882b9474cca2ad839067f2f20b"
+        },
+        "800": {
+          "bytes": 29602,
+          "sha256": "71456c8bba38826f99ae8eab41209bfbaa4814db1787d6d10793e4358b175095"
+        },
+        "1200": {
+          "bytes": 77112,
+          "sha256": "17c2123f5054911de22a577e61d591121cf6e6620acb083669ae3e1efca22b1e"
+        },
+        "2000": {
+          "bytes": 256696,
+          "sha256": "ea9884072725598c7a33a93345c3020aa720f327b7d7b98bc83810a7fa6e363a"
+        }
+      }
+    },
+    {
+      "slug": "azul-marino",
+      "label": "Azul marino",
+      "name": "Navy",
+      "code": "032",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#1c2f47",
+      "model": "2000",
+      "side": "back",
+      "swatch": "#1c2f47",
+      "masterBytes": 1860569,
+      "masterSHA256": "8b28d134f90640aab9b2a1bdee40defac86e1b7b7c45053c83641d62d162099b",
+      "files": {
+        "320": {
+          "bytes": 8090,
+          "sha256": "4815a23b5c8d7772231326cd252c8ea044c8c609a5f1ae352a8c309b97d1d34e"
+        },
+        "800": {
+          "bytes": 32880,
+          "sha256": "b636c41b02e1f30ea4b2daa42e383ed08a7a1b531dc3425da077d16f46325c53"
+        },
+        "1200": {
+          "bytes": 91074,
+          "sha256": "d1a87fabda44da3d05622e0a11fddca71375b0bf424be82fc1da525f3f12d45c"
+        },
+        "2000": {
+          "bytes": 310514,
+          "sha256": "43fd9001c9dd78795a207513474c836b524682f533e8f38987a365d44fec3de8"
+        }
+      }
+    },
+    {
+      "slug": "verde-botella",
+      "label": "Verde botella",
+      "name": "Forest Green",
+      "code": "033",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#253d2f",
+      "model": "2000",
+      "side": "back",
+      "swatch": "#253d2f",
+      "masterBytes": 1836755,
+      "masterSHA256": "28af9bc996964e9ffbdfae4e9a15566c577d6c96c53e313b3bfde648c9ec2d92",
+      "files": {
+        "320": {
+          "bytes": 7908,
+          "sha256": "eeb14406d810d2b914d78237c2a1052d49b4b1d172aa7000c7c1c124a9ea7658"
+        },
+        "800": {
+          "bytes": 32452,
+          "sha256": "c05c84b437b8c8b17cc5cbd70a14f9d80d2c80420e11c99f76cff2bbe53a576a"
+        },
+        "1200": {
+          "bytes": 90580,
+          "sha256": "81d24ec6e36ef94a24e9735c2e596d1e3617262b7c619737cb370c9539c3505d"
+        },
+        "2000": {
+          "bytes": 312562,
+          "sha256": "d3aa6816c5769993faf4fd7333173905b126daf0f1c7ceddbc70043cbd3ffe47"
+        }
+      }
+    },
+    {
+      "slug": "rosa",
+      "label": "Rosa",
+      "name": "Light Pink",
+      "code": "020",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#ebc3d7",
+      "model": "2000",
+      "side": "back",
+      "swatch": "#eac2d6",
+      "masterBytes": 1961519,
+      "masterSHA256": "4efdefe9ee8c2059d0cab7f2e40b44525a9684376daa072da13dda5e2fdd1130",
+      "files": {
+        "320": {
+          "bytes": 8170,
+          "sha256": "f6bd703aafd11288d0b40c3898613b5a0d10ca57892e3325e696139af6cf70bd"
+        },
+        "800": {
+          "bytes": 34564,
+          "sha256": "7b3382fc16a1cc3b6bad886be5278767e7f8240f26fb9d90551e3982e41abc26"
+        },
+        "1200": {
+          "bytes": 93566,
+          "sha256": "bc7bdef33bfe8229474c6c67292f64c73dffb6d19de20a55a045610e797595f8"
+        },
+        "2000": {
+          "bytes": 318366,
+          "sha256": "17bb3d873904969e25af781867992fdce6abeccab6289cfe50a56b185caaff86"
+        }
+      }
+    },
+    {
+      "slug": "negro",
+      "label": "Negro",
+      "name": "Black",
+      "code": "036",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#242629",
+      "model": "2000",
+      "side": "back",
+      "swatch": "#242629",
+      "masterBytes": 1715180,
+      "masterSHA256": "ffcdae3e1bb360b048c14f682cbfd3916932331ecb8620fb6e86a0947f753154",
+      "files": {
+        "320": {
+          "bytes": 7130,
+          "sha256": "b65008a9d24115d27ab7e66dfc8475c00b650c9dd3c97b40a0ed71adc9ae841c"
+        },
+        "800": {
+          "bytes": 29842,
+          "sha256": "20f74f7b5d319d3f76d2aefcf3573beb2b9dbdccfafe9cb64f566cebe196d974"
+        },
+        "1200": {
+          "bytes": 84964,
+          "sha256": "bcfc39430929bc0c7ecf357594b600c5ef6a6597ecd5077535f284a8d9187592"
+        },
+        "2000": {
+          "bytes": 302952,
+          "sha256": "aae05c4f4e752769970d07037bc629c18a2192a473cacc9bd8f12de2199e701c"
+        }
+      }
+    },
+    {
+      "slug": "azul-cielo",
+      "label": "Azul cielo",
+      "name": "Light Blue",
+      "code": "069",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#accce4",
+      "model": "2000",
+      "side": "back",
+      "swatch": "#accbe3",
+      "masterBytes": 1931741,
+      "masterSHA256": "79ce22340c90c8268af601d4ac7cb7a3b65fd23e67c36b997d2ada5374bb8bef",
+      "files": {
+        "320": {
+          "bytes": 8564,
+          "sha256": "1613947b357a9cccc43f832f495b29312241ec720d195b5df3e39aed9bcd67d5"
+        },
+        "800": {
+          "bytes": 34840,
+          "sha256": "c4b306df8fd2d395190a6019ac4577807a7fb193727eaf772b703b70ee6eef43"
+        },
+        "1200": {
+          "bytes": 95316,
+          "sha256": "3b35847b2a5ace9aebee12596784da177697da844c095ee21b8be4de9d5002c7"
+        },
+        "2000": {
+          "bytes": 323916,
+          "sha256": "de7e653268e9547c3f0de1381b93a32ad3e54ff9c36e134ff71101505fbdb8f9"
+        }
+      }
+    },
+    {
+      "slug": "granate",
+      "label": "Granate",
+      "name": "Maroon",
+      "code": "083",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#541e3c",
+      "model": "2000",
+      "side": "back",
+      "swatch": "#541e3c",
+      "masterBytes": 1897114,
+      "masterSHA256": "d9e818388b482f422a1aae089d1ffff56c0db68c0b2d8a9f631cbfb6a7de0723",
+      "files": {
+        "320": {
+          "bytes": 8192,
+          "sha256": "0ea7e21c27eeecb728c6d84490325dcf433db5562a6c0aa9050b1400b5ff1a38"
+        },
+        "800": {
+          "bytes": 34244,
+          "sha256": "7f98c30303deb307b2292a59595a0ecf427a75caf40386baf3c0783bada5d6d2"
+        },
+        "1200": {
+          "bytes": 95490,
+          "sha256": "e53b0003c7756b73ee47992d649d8cab151be3227e3985976d076c651b8ebdc0"
+        },
+        "2000": {
+          "bytes": 328056,
+          "sha256": "4e4ca9b4d5f23686ef26ed031ada5841c8f23e2526e1c607b3576cd01434a10d"
+        }
+      }
+    },
+    {
+      "slug": "azul-petroleo",
+      "label": "Azul petróleo",
+      "name": "Indigo Blue",
+      "code": "080",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#4b6b84",
+      "model": "2000",
+      "side": "back",
+      "swatch": "#4b6b84",
+      "masterBytes": 1899349,
+      "masterSHA256": "df7eeff7ae46e3ec6f10f70ec31f139c7cec59c4bba8b6ed889ab105079ce24f",
+      "files": {
+        "320": {
+          "bytes": 8570,
+          "sha256": "843136c9f2aee5c7acbd492f0d7029cabdafba0aec6617e4bd8da87f65f13d80"
+        },
+        "800": {
+          "bytes": 34072,
+          "sha256": "501483ca61e3fc6e97dde64bc7ba3927fd6601993df65e4285e929d8cea07dcc"
+        },
+        "1200": {
+          "bytes": 93738,
+          "sha256": "52e69971f305b39be91e54c2f77c17cfd12500e274d8f37d3b9a0c1803b76717"
+        },
+        "2000": {
+          "bytes": 304918,
+          "sha256": "4f1300123f5d43c3bdfc43c002ca36677c417d60c3af923484a51151628736cc"
+        }
+      }
+    },
+    {
+      "slug": "gris",
+      "label": "Gris oscuro",
+      "name": "Charcoal",
+      "code": "042",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#6c6c70",
+      "model": "2000",
+      "side": "back",
+      "swatch": "#6c6c70",
+      "masterBytes": 1672310,
+      "masterSHA256": "09be992373eceb5427454a8e0827d7fe94cf7db54fcb2a8b12cc0105becbfb04",
+      "files": {
+        "320": {
+          "bytes": 7594,
+          "sha256": "79e4e28cef910880d8ea7e9a18abd7f63858ed70dc627bcf1554cef184cb4ee2"
+        },
+        "800": {
+          "bytes": 30048,
+          "sha256": "1b6a9e3f87b84d25c29d05369858677ed7403cff756956d64e608f74d9ac5178"
+        },
+        "1200": {
+          "bytes": 86016,
+          "sha256": "e95fa03949f059daaf76189eb9c162d473fb3294667a70883fc59c905f05b328"
+        },
+        "2000": {
+          "bytes": 285936,
+          "sha256": "517c08e20e12fc076ba6ccd26aeafb3141e2fe8a17708d19f4b4260dab76b4b0"
+        }
+      }
+    },
+    {
+      "slug": "verde-oliva",
+      "label": "Verde oliva",
+      "name": "Military Green",
+      "code": "106",
+      "status": "candidato sin confirmar",
+      "physicalProof": false,
+      "midpoint": "#5b705b",
+      "model": "2000",
+      "side": "back",
+      "swatch": "#5b705b",
+      "masterBytes": 1799393,
+      "masterSHA256": "3154951a3db60cd69e757b8333368d38f5df854704b9575264f6bd6d573e679f",
+      "files": {
+        "320": {
+          "bytes": 8200,
+          "sha256": "f64be90de3d4c30097480e1d9e94924a0e86839f9960c39bb37512faf5ae9265"
+        },
+        "800": {
+          "bytes": 31874,
+          "sha256": "5d107dd8edd999f5f2ed4d1b778526f1e892315b71ba640844f0adeb620f16df"
+        },
+        "1200": {
+          "bytes": 89510,
+          "sha256": "dd907cd508463c0c840bab69eab4b66bf555dc3210ddc9870e222634750b7284"
+        },
+        "2000": {
+          "bytes": 292862,
+          "sha256": "14c1cae24ee24c6358f1349347e0e0b78e7f683c7d8fdf658f5f7e07a62d9719"
+        }
+      }
+    }
+  ]
+}

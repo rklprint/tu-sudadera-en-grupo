@@ -1,6 +1,6 @@
 import { CORE_COLORS, TSHIRT_COLORS } from "@/lib/catalog";
 import { designsForProduct } from "@/lib/approved-designs";
-import { currentHoodieMockup } from "@/lib/hoodie-mockups";
+import { currentProductPhotos } from "@/lib/garment-profile";
 import { DEFAULT_EXTRAS, publicAssetPath, validateDesigns, type CatalogDesign } from "@/lib/customization-catalog";
 import { ensureQuoteSchema } from "@/db";
 import type { CatalogColor, CatalogPriceTier, CatalogProduct } from "@/lib/catalog";
@@ -101,17 +101,18 @@ export async function readCatalog(includeInactive = false): Promise<ManagedCatal
       seoTitle: product.seo_title,
       seoDescription: product.seo_description,
       sizes: sizeRows.filter((size: (typeof sizeRows)[number]) => size.product_id === product.id).map((size: (typeof sizeRows)[number]) => size.name),
-      colors: colorRows.filter((color: (typeof colorRows)[number]) => color.product_id === product.id).map((color: (typeof colorRows)[number]) => ({ name: color.name, value: color.hex, ...(() => {
+      colors: colorRows.filter(color => color.product_id === product.id).map(color => {
         const match = images.find(image => image.name === color.name);
         const defaults = product.slug === "sudadera-gildan-18500" && product.model === "Gildan 18500" ? CORE_COLORS : product.slug === "camiseta-personalizada" && product.model === "Gildan 2000" ? TSHIRT_COLORS : [];
         const original = defaults.find(image => image.name === color.name && image.value === color.hex);
-        const image = match ?? original;
-        const isHoodie = product.slug === 'sudadera-gildan-18500' && product.model === 'Gildan 18500';
-        return image ? { slug: image.slug, assetKey: image.assetKey,
-          frontImage: isHoodie ? currentHoodieMockup(image.frontImage, 'front') : image.frontImage,
-          backImage: isHoodie ? currentHoodieMockup(image.backImage, 'back') : image.backImage,
-        } : {};
-      })() })),
+        if (!match) return original ?? { name: color.name, value: color.hex };
+        const managed = {
+          name: color.name, value: color.hex, slug: match.slug, assetKey: match.assetKey,
+          frontImage: match.frontImage, backImage: match.backImage,
+        };
+        if (includeInactive || (match.value && match.value !== color.hex)) return managed;
+        return currentProductPhotos(product, managed, original);
+      }),
       priceTiers,
     };
   });

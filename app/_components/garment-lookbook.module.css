@@ -1,0 +1,38 @@
+.lookbook {
+  display: grid;
+  position: relative;
+  justify-items: center;
+  align-content: center;
+  background: #f3f7f8;
+  padding: 8px 10px 14px;
+}
+.photo { display: block; width: min(100%, 350px); aspect-ratio: 1; }
+.lookbook[data-hero] .photo { width: min(100%, clamp(300px, 36vw, 458px)); }
+.lookbook .photo img { height: 100%; }
+.turn {
+  min-height: 44px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .86rem;
+  font-weight: 650;
+  border: 1px solid #0b183030;
+  border-radius: 999px;
+  color: #0b1830;
+  background: white;
+  cursor: pointer;
+}
+.error { max-width: 90%; margin-block: 4px; font-size: .84rem; }
+@media (hover: hover) {
+  .turn:hover { background: #eaff69; }
+  .turn:hover svg { rotate: 32deg; }
+  .card a:hover i { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .turn, .turn svg, .card a, .card a i { transition: transform 160ms ease-out, rotate 160ms ease-out, background-color 160ms; }
+  .turn:active, .card a:active { transition-duration: 90ms; transform: scale(.97); }
+  .specs details[open] > dl { animation: reveal .24s ease-out; }
+}
+.specs { scroll-margin-top: var(--tsg-header, 60px); }
+@keyframes reveal { from { opacity: .6; transform: translateY(4px); } }

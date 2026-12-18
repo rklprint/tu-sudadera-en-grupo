@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeftRight, Check, X } from "lucide-react";
 import type { CatalogColor, CatalogProduct } from "@/lib/catalog";
-import { storefrontSwatch } from "@/lib/storefront-photo";
+import { storefrontColorName, storefrontSwatch } from "@/lib/storefront-photo";
 import s from "../_components/launch.module.css";
 import studio from "./personalizer.module.css";
 
@@ -56,7 +56,7 @@ export default function ColorCompare({ product, current, initialSide, preview, c
                 const choice = product.colors.find((c) => c.name === event.target.value);
                 if (choice) setColors(colors.map((c, i) => i === index ? choice : c));
               }}>
-                {product.colors.map(c => <option key={c.name} disabled={colors[1 - index].name === c.name}>{c.name}</option>)}
+                {product.colors.map(c => <option key={c.name} value={c.name} disabled={colors[1 - index].name === c.name}>{storefrontColorName(c)}</option>)}
               </select>
             </label>
             <div className={`${s.previewImage} ${studio.normalCanvas}`}
@@ -75,7 +75,7 @@ export default function ColorCompare({ product, current, initialSide, preview, c
               }}
             >{preview(false, side, option)}</div>
             <button className={studio.primary} onClick={() => { choose(option); close(); }}>
-              <Check size={18} /> Elegir {option.name}
+              <Check size={18} /> Elegir {storefrontColorName(option)}
             </button>
           </div>;
         })}

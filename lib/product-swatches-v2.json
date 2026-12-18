@@ -1,0 +1,24 @@
+{
+  "2000": {
+    "azul-marino": "#1c2f47",
+    "verde-botella": "#253d2f",
+    "rosa": "#ebc3d7",
+    "negro": "#242629",
+    "azul-cielo": "#accce4",
+    "granate": "#541e3c",
+    "azul-petroleo": "#4b6b84",
+    "gris": "#6c6c70",
+    "verde-oliva": "#5b705b"
+  },
+  "18500": {
+    "azul-marino": "#263147",
+    "verde-botella": "#273b33",
+    "rosa": "#e3c5d3",
+    "negro": "#25282a",
+    "azul-cielo": "#a4c7e0",
+    "granate": "#7d2935",
+    "azul-petroleo": "#486d87",
+    "gris": "#66676c",
+    "verde-oliva": "#5e7461"
+  }
+}

@@ -3,8 +3,10 @@ import Link from "next/link";
 import type { CatalogProduct } from "@/lib/catalog";
 import { BRAND } from "@/lib/brand";
 import { DEFAULT_EXTRAS, type CatalogDesign } from "@/lib/customization-catalog";
-import { storefrontPhoto, storefrontSwatch } from "@/lib/storefront-photo";
+import { storefrontColorName, storefrontSwatch } from "@/lib/storefront-photo";
 import { fromPrice } from "@/lib/public-catalog";
+import { GarmentLookbook } from "./garment-lookbook";
+import book from "./garment-lookbook.module.css";
 import { SizeGuide } from "./size-guide";
 import { DesignShowcase } from "./design-showcase";
 import { LiveArtwork } from "./live-artwork";
@@ -35,12 +37,9 @@ export function GarmentCard({ product }: { product: CatalogProduct }) {
   const hoodie = product.category === "hoodie";
   const item = hoodie ? "sudadera" : "camiseta";
   return (
-    <article className={s.productCard}>
+    <article className={`${s.productCard} ${book.card}`}>
       {color?.frontImage && (
-        <Link prefetch={false} className={s.productPhoto} href={garmentLink(product, color.name)}>
-          <img loading="lazy" decoding="async" src={storefrontPhoto(color.frontImage, "front")} alt={`${product.name} en ${color.name.toLowerCase()}`}
-            width={hoodie ? 1139 : 2000} height={hoodie ? 1381 : 2000} />
-        </Link>
+        <GarmentLookbook product={product} color={color} href={garmentLink(product, color.name)} />
       )}
       <div className={s.productInfo}>
         <header>
@@ -53,7 +52,7 @@ export function GarmentCard({ product }: { product: CatalogProduct }) {
         {product.colors.length > 0 && <div className={s.swatches} aria-label={`Colores de ${product.model}`}>
           {product.colors.map((variant) => (
             <Link prefetch={false} key={variant.name} href={garmentLink(product, variant.name)}
-              aria-label={`Probar ${item} en ${variant.name.toLowerCase()}`} title={variant.name}>
+              aria-label={`Probar ${item} en ${storefrontColorName(variant).toLowerCase()}`} title={storefrontColorName(variant)}>
               <i style={{ backgroundColor: storefrontSwatch(variant) }} />
             </Link>
           ))}
@@ -70,7 +69,7 @@ export function GarmentDetails({ product, reference }: { product: CatalogProduct
   const extras = (product.extras ?? DEFAULT_EXTRAS).filter((e) => e.active && e.products.includes(product.slug));
   const positions = { front: "pecho", back: "espalda", sleeve: "manga", other: "otra zona" };
   return (
-    <section id="tarifas" className={`${s.section} ${s.wrap} ${s.specs}`}>
+    <section id="tarifas" className={`${s.section} ${s.wrap} ${s.specs} ${book.specs}`}>
       <div>
         <span className={s.eyebrow}>{product.model}</span>
         <h2>Precios y tallas</h2>

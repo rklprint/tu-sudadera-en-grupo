@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import test from "node:test";
 import { CORE_COLORS, TSHIRT_COLORS } from "../lib/catalog";
 import { currentHoodieMockup, HOODIE_MOCKUPS, hoodieMockupPath } from '../lib/hoodie-mockups';
+import { storefrontPhoto } from "../lib/storefront-photo";
 
 function readWebpDimensions(buffer: Buffer) {
   assert.equal(buffer.subarray(0, 4).toString("ascii"), "RIFF");
@@ -38,11 +39,17 @@ test(`cada color activo de ${product} tiene frontal y espalda web coherentes`, (
     frontImages.add(color.frontImage);
     backImages.add(color.backImage);
 
-    for (const [side, image] of [["frontal", color.frontImage], ["espalda", color.backImage]] as const) {
-      const absolutePath = resolve(process.cwd(), "public", image.slice(1));
-      const bytes = readFileSync(absolutePath);
-      const expected = product === 'Gildan 18500' ? { width: 1139, height: 1381 } : { width: 2000, height: 2000 };
-      assert.deepEqual(readWebpDimensions(bytes), expected, `${color.name}: ${side} tiene dimensiones incorrectas`);
+    for (const [side, image] of [["front", color.frontImage], ["back", color.backImage]] as const) {
+      for (const size of [320, 800, 1200, 2000] as const) {
+        const path = storefrontPhoto(image, side, size);
+        const model = product === "Gildan 18500" ? "18500" : "2000";
+        assert.equal(path, `/products/v2/${model}/${color.slug}/${side}-${size}.webp`);
+        const bytes = readFileSync(resolve("public", path.slice(1)));
+        assert.deepEqual(readWebpDimensions(bytes), { width: size, height: size }, path);
+        const alpha = bytes.subarray(12, 16).toString("ascii") === "VP8L"
+          ? bytes.readUInt32LE(21) & (1 << 28) : bytes[20] & 16;
+        assert.ok(alpha, `Falta la transparencia de ${path}`);
+      }
     }
   }
 });
@@ -53,8 +60,11 @@ test('definitive hoodie colors match the owner files byte for byte, including le
   assert.equal(manifest.length, 18);
   for (const pair of HOODIE_MOCKUPS) for (const side of ['front', 'back'] as const) {
     const image = hoodieMockupPath(pair.file, side);
-    const color = CORE_COLORS.find(color => color.slug === pair.slug)!;
-    assert.equal(color[side === 'front' ? 'frontImage' : 'backImage'], image);
+    assert.deepEqual(readWebpDimensions(readFileSync(resolve("public", image.slice(1)))), { width: 1139, height: 1381 });
+    const shirt = `/products/camiseta/${pair.slug}/${side}.webp`;
+    assert.deepEqual(readWebpDimensions(readFileSync(resolve("public", shirt.slice(1)))), { width: 2000, height: 2000 });
+    assert.equal(storefrontPhoto(image, side), image.replace("/definitive/", "/storefront/"));
+    assert.equal(storefrontPhoto(shirt, side), shirt.replace("/camiseta/", "/camiseta/storefront/"));
     const source = manifest.find((item: { color: string; side: string }) => item.color === pair.slug && item.side === side);
     assert.equal(source.path, image);
     assert.equal(createHash('sha256').update(readFileSync(resolve('public', image.slice(1)))).digest('hex'), source.sha256);

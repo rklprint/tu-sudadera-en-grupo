@@ -2,7 +2,7 @@
   background: #0b1830;
   color: #fffefa;
   padding: clamp(52px, 7vw, 104px) 0;
-  scroll-margin-top: 20px;
+  scroll-margin-top: var(--tsg-header, 60px);
 }
 .layout {
   width: min(1180px, calc(100% - 88px));
@@ -45,7 +45,7 @@
 .card {
   min-width: 0;
   padding: clamp(20px, 3vw, 40px);
-  border-radius: 16px;
+  border-radius: 24px;
   background: #fff;
   color: #0b1830;
   box-shadow: 12px 14px 0 #2e73ad;
@@ -62,7 +62,7 @@
   min-height: 48px;
   padding: 10px 14px;
   border: 1px solid #b9c9d6;
-  border-radius: 8px;
+  border-radius: 14px;
   background: #fff;
   color: #0b1830;
   text-align: left;
@@ -97,7 +97,7 @@
 .result {
   display: grid;
   align-content: center;
-  margin: 20px 0 14px;
+  margin: 4px 0 14px;
   padding: 15px 20px;
   background: #eff7fb;
   border-radius: 10px;
@@ -144,14 +144,14 @@
   .stepper { justify-content: center; width: 100%; gap: 12px; }
 }
 @media (max-width: 760px) {
-  .section { padding-block: 36px; scroll-margin-top: 0; }
+  .section { padding-block: 36px;  }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; width: min(560px, calc(100% - 44px)); }
   .intro { display: contents; }
   .intro ul { grid-row: 4; gap: 4px; font-size: .9rem; }
   .section .intro p { margin: 0; }
   .card { box-shadow: 7px 8px 0 #2e73ad; padding: 16px; }
   .quantity { margin-top: 12px; padding-top: 10px; }
-  .result { min-height: 108px; padding: 12px 14px; margin: 12px 0; }
+  .result { min-height: 108px; padding: 12px 14px; margin: 4px 0 12px; }
   .actions { justify-content: center; }
   .actions > a { width: 100%; }
   .card .note { margin-top: 4px; }
@@ -159,4 +159,38 @@
 @media (max-width: 420px) {
   .garments { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .garments button { padding: 8px; font-size: .88rem; overflow-wrap: anywhere; }
+}
+.unknown {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #224f73;
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.result { font-variant-numeric: tabular-nums; }
+.result > span { justify-self: start; border-radius: 1em; }
+.result .total { font-weight: 625; }
+@media (hover: hover) {
+  .card .cta:hover { transform: translateY(-2px); }
+  .card .actions a:hover span { transform: translate(2px, -2px); }
+  .garments button:hover { border-color: #0b1830; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .result .total { animation: priceIn 220ms ease-out; }
+  .result > span { animation: bandIn 220ms ease-out; }
+  .card button, .card .cta, .actions a span {
+    transition: transform 160ms ease-out, background-color 160ms, box-shadow 160ms, border-color 160ms;
+  }
+  .card button:not(:disabled):active, .card .cta:active { transition-duration: 90ms; transform: scale(.96); }
+}
+@keyframes priceIn {
+  from { opacity: .73; transform: translateY(3px); }
+}
+@keyframes bandIn {
+  from { background-color: #eaff69; box-shadow: 0 0 0 4px #eaff69; }
 }

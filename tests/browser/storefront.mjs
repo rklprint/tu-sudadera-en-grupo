@@ -39,7 +39,7 @@ const routes = ['/', '/personalizador', '/presupuesto', '/disenos', '/precios', 
 const results = [];
 
 async function responsivePages(page, engine) {
-  for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
+  for (const width of [320, 360, 375, 390, 430, 768, 1024, 1280, 1366, 1440, 1920]) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
     for (const path of routes) {
       const response = await page.goto(origin + path);
@@ -172,6 +172,7 @@ async function checkInspiration(page, width) {
   await page.goto(origin);
   const hero = page.locator('#inicio');
   const stage = hero.getByRole('group', { name: 'Ejemplos de personalización' });
+  await hero.getByRole('button', { name: 'Pausar presentación' }).click();
   const alternate = stage.getByRole('button', { name: /Probar otra sudadera/ });
   const shift = () => alternate.evaluate(el => getComputedStyle(el.parentElement).translate);
   const initialShift = await shift();
@@ -181,7 +182,7 @@ async function checkInspiration(page, width) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await hero.getByRole('button', { name: 'Granate', exact: true }).click();
   await hero.getByRole('button', { name: 'Girar para ver el pecho' }).click();
-  const link = hero.getByRole('link', { name: /Diseñar mi sudadera/ });
+  const link = hero.getByRole('link', { name: /Probar este diseño/ });
   const choice = new URL(await link.getAttribute('href'), origin);
   assert.equal(choice.searchParams.get('side'), 'front');
   assert.equal(choice.searchParams.get('color'), 'Granate');
@@ -200,6 +201,14 @@ async function checkInspiration(page, width) {
   const scene = async index => {
     await story.getByRole('button', { name: new RegExp('^Escena ' + index) }).click();
     await page.waitForFunction(i => document.querySelector('#como-funciona').dataset.step === String(i), index);
+    // Let the new message reach its final position before a focus() can cause
+    // WebKit to scroll an input that is still behind the chat header.
+    await story.evaluate(async el => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.all(el.getAnimations({subtree:true})
+        .filter(a => a.effect?.getTiming().iterations !== Infinity)
+        .map(a => a.finished.catch(() => {})));
+    });
     assert.equal(await story.locator('article:visible').count(), 1);
   };
   await story.evaluate(el => el.scrollIntoView());
@@ -208,7 +217,7 @@ async function checkInspiration(page, width) {
   await story.getByRole('button', { name: 'Verde botella', exact: true }).click();
   await scene(3);
   const amount = story.getByRole('spinbutton');
-  assert.equal(await amount.inputValue(), '31');
+  assert.equal(await amount.inputValue(), '35');
   await amount.fill('30');
   assert.match(await story.getByRole('status').innerText(), /780\s*€/);
   await story.getByRole('button', { name: 'Añadir una prenda' }).click();
@@ -346,14 +355,9 @@ async function checkConfigurator(page, engine) {
         await garment.waitFor();
         await garment.evaluate(img => img.decode());
         const path = await garment.evaluate(img => new URL(img.currentSrc).pathname);
-        assert.ok(path.includes('/storefront/'), path);
-        if (model === '18500') {
-          const prefix = side === 'Delante' ? 'frontal-lazo' : 'espalda';
-          assert.ok(path.endsWith('sudadera-' + prefix + '-' + file + '.webp'), path);
-        } else {
-          const folder = file === 'gris-oscuro' ? 'gris' : file;
-          assert.equal(path, '/products/camiseta/storefront/' + folder + '/' + (side === 'Delante' ? 'front' : 'back') + '.webp');
-        }
+        const folder = file === 'gris-oscuro' ? 'gris' : file;
+        const prefix = '/products/v2/' + model + '/' + folder + '/' + (side === 'Delante' ? 'front' : 'back');
+        assert.ok([prefix + '-800.webp', prefix + '-1200.webp'].includes(path), path);
         imagePaths.add(path);
       }
     }
@@ -369,7 +373,8 @@ async function checkConfigurator(page, engine) {
     await page.getByLabel('Nombre sobre el diseño').fill(wideName);
     await page.getByLabel('Año o promoción').fill('2027');
     await page.locator('textarea').fill('Ana\nLuis\nMaría José');
-    const art = view.locator('.product-preview-artwork svg[role="img"]');
+    await view.locator('.product-preview-stack[aria-busy="false"]').first().waitFor();
+    const art = view.locator('.product-preview-frame:not([data-outgoing]) .product-preview-artwork svg[role="img"]');
     await art.waitFor();
     assert.match(await art.getAttribute('aria-label'), /2027.*3 nombres/);
     const inside = await art.evaluate(svg => {
@@ -422,11 +427,19 @@ async function checkConfigurator(page, engine) {
   await zoom.waitFor();
   const detailedPhoto = zoom.getByRole('img', { name: 'Gildan 18500 · Azul marino · Espalda' });
   await detailedPhoto.evaluate(img => img.decode());
-  assert.ok((await detailedPhoto.evaluate(img => new URL(img.currentSrc).pathname)).includes('/definitive/'));
+  const settleZoom = () => zoom.evaluate(async el => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await Promise.all(el.getAnimations({subtree:true})
+      .filter(anim => anim.effect?.getTiming().iterations !== Infinity)
+      .map(anim => anim.finished.catch(() => {})));
+  });
+  await settleZoom();
+  assert.equal(await detailedPhoto.evaluate(img => new URL(img.currentSrc).pathname), '/products/v2/18500/azul-marino/back-2000.webp');
   const bounds = await zoom.locator('.product-preview-frame').boundingBox();
   assert.ok(Math.abs(bounds.width - bounds.height) < 2, JSON.stringify(bounds));
   await zoom.screenshot({ path: output + engine + '-espalda-27.png' });
   await zoom.getByRole('button', { name: 'Prenda entera' }).click();
+  await settleZoom();
   const full = await zoom.locator('.product-preview-frame').boundingBox();
   assert.ok(bounds.width > full.width * 1.5, 'El detalle amplía el estampado');
   await zoom.screenshot({ path: output + engine + '-sudadera-completa.png' });

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const [base, label] = process.argv.slice(2);
 if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(base) || !/^[a-z-]+$/.test(label)) throw Error('Use a local URL and a report name.');
-const output = 'outputs/premium/' + label;
+const output = 'outputs/motion/' + label;
 fs.mkdirSync(output, { recursive: true });
 const cli = path.resolve(process.env.QA_TOOLS || 'node_modules', 'lighthouse/cli/index.js');
 const runs = [];

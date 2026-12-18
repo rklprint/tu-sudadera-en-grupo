@@ -1,4 +1,5 @@
 import { isDefinitiveHoodieMockup } from './hoodie-mockups';
+import { profileSleeve } from './garment-profile';
 
 export type SleeveSelection = {
   type: 'none' | 'spain' | 'community' | 'country' | 'custom';
@@ -28,6 +29,8 @@ export function resolveSleeveFlag(selection: SleeveSelection) {
 // Calibrated for the existing normalized Gildan image pairs only.
 // The same physical sleeve is on opposite sides when the garment turns.
 export function sleevePlacement(productSlug: string, src: string | undefined, side: 'front' | 'back') {
+  const calibrated = profileSleeve(productSlug, src, side);
+  if (calibrated) return calibrated;
   if (productSlug === 'sudadera-gildan-18500' && isDefinitiveHoodieMockup(src, side)) {
     return side === 'back'
       ? { x: 73, y: 49, width: 4.5, rotation: -14 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { homepageMetadata } from "@/lib/site";
 import { publicCatalog } from "@/lib/public-catalog";
+import { storefrontPhoto } from "@/lib/storefront-photo";
 import { BRAND_FAQS } from "@/lib/brand";
 import { whatsappUrl } from "@/lib/contact";
 import { SiteIdentity } from "./_components/site-identity";
@@ -10,6 +11,7 @@ import { DesignGallery, GarmentCard } from "./_components/catalog-presentation";
 import { GroupPriceSelector } from "./_components/group-price-selector";
 import { SizeGuide } from "./_components/size-guide";
 import { InteractiveHero } from "./_components/interactive-hero";
+import { GroupRibbon } from "./_components/group-ribbon";
 import { GroupStory } from "./_components/group-story";
 import s from "./_components/launch.module.css";
 import c from "./_components/premium-home.module.css";
@@ -17,32 +19,25 @@ import c from "./_components/premium-home.module.css";
 export const dynamic = "force-dynamic";
 export const metadata = homepageMetadata;
 
-const groups = [
-  ["Promociones", "/sudaderas-fin-de-curso"],
-  ["Viajes de estudios", "/sudaderas-viaje-estudios"],
-  ["Peñas", "/sudaderas-penas"],
-  ["Equipos y clubes", "/sudaderas-equipos-clubes"],
-  ["Colegios e institutos", "/sudaderas-colegios-institutos"],
-];
-
 export default async function Home() {
   const { products, reference } = await publicCatalog();
   const activeProducts = products.filter((product) => product.active);
   const featured = activeProducts.find((product) => product.category === "hoodie"
     && product.colors.some((color) => color.frontImage && color.backImage));
+  const first = featured?.colors.find(color => color.slug === "azul-marino" && color.frontImage && color.backImage)?.backImage;
+  const small = first && storefrontPhoto(first, "back");
+  const large = first && storefrontPhoto(first, "back", 1200);
 
   return (
     <div className={s.site}>
+      {small && <link rel="preload" as="image" fetchPriority="high" href={small} media={large !== small ? "(width < 1024px)" : undefined} />}
+      {large && large !== small && <link rel="preload" as="image" fetchPriority="high" href={large} media="(min-width: 1024px)" />}
       <LaunchHeader home />
       <LegacyPersonalizerLink />
       <main id="contenido" className={c.home}>
         <SiteIdentity />
         <InteractiveHero product={featured} />
-        <nav className={c.ribbon} aria-label="Sudaderas por tipo de grupo">
-          {groups.map(([label, href]) => (
-            <Link prefetch={false} key={href} href={href}>{label}</Link>
-          ))}
-        </nav>
+        <GroupRibbon />
         <div id="presupuesto">
           <GroupPriceSelector products={activeProducts} reference={reference} />
         </div>

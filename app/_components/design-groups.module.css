@@ -6,3 +6,9 @@
 .group h3 { font-size: 1.15rem; }
 .models { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
 .models a { display: inline-flex; min-height: 44px; align-items: center; text-underline-offset: 3px; font-size: .88rem; font-weight: 650; }
+.models a:focus-visible { outline: 3px solid #247ab5; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .models a { transition: transform 160ms ease-out; }
+  .models a:hover { transform: translateY(-2px); }
+  .models a:active { transition-duration: 90ms; transform: scale(.97); }
+}

@@ -83,8 +83,12 @@
 .normalCanvas :global(.product-preview-frame[data-hoodie-mockup]:has(.product-preview-photo)) {
   transform: translateY(-6.875%) scale(1.25);
 }
-.normalCanvas :global(.product-preview-frame[data-calibrated="true"]:not([data-hoodie-mockup]):has(.product-preview-photo)) {
+.normalCanvas :global(.product-preview-frame[data-calibrated="true"]:not([data-hoodie-mockup],[data-profile]):has(.product-preview-photo)) {
   transform: scale(1.08);
+}
+.studio .normalCanvas:has(:global([data-profile="v2"])) { mix-blend-mode: normal; }
+.normalCanvas :global(.product-preview-frame[data-profile="v2"] .product-preview-photo) {
+  filter: drop-shadow(0 5px 5px #0b18301a);
 }
 .normalCanvas :global(.product-preview-empty) { min-height: 0; height: 100%; }
 .tapTarget { position: absolute; inset: 0; z-index: 5; border: 0; background: transparent; width: 100%; }
@@ -180,7 +184,9 @@
 .variant .primary { width: 100%; }
 .comparePair .variant .normalCanvas { width: min(100%, max(170px, calc(100dvh - 386px))); max-height: none; margin: auto; touch-action: pan-y pinch-zoom; }
 @media (prefers-reduced-motion: no-preference) {
-  .controls, .compare[open], .variant[data-active="true"], .zoomWindow { animation: studio-in .26s ease-out; }
+  .controls, .compare[open], .variant[data-active="true"], .zoomWindow { animation: studio-in .24s ease-out; }
+  .zoomCanvas { transition: transform .28s cubic-bezier(.22,.62,.22,1); }
+  .zoomCanvas:has(:global(.product-preview-stack[aria-busy="true"])) { transition: none; }
   .workspace button, .priceBar button, .toolbar button { transition: background .15s, box-shadow .15s, border-color .15s, transform .15s; }
   .workspace button:active, .priceBar button:active, .toolbar button:active { transform: scale(.98); }
   .swatch[aria-pressed="true"] span { animation: confirm .16s ease-out; }

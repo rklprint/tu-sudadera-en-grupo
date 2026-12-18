@@ -36,13 +36,13 @@ const nonProductionHeaders = isPreviewEnvironment()
   ? [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" }]
   : [];
 const catalogImageFolders = [
+  "/products/v2",
   "/products/gildan-18500/storefront",
   "/products/camiseta/storefront",
   "/designs/approved",
 ];
 
 const nextConfig: NextConfig = {
-  experimental: { inlineCss: true },
   poweredByHeader: false,
   compress: true,
   images: {

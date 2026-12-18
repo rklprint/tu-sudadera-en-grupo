@@ -15,6 +15,12 @@ export function FittedPrintText({
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
+    // The sample names and years fit even at one em per Latin character.
+    // Avoid forcing layout for every small SVG on the initial storefront.
+    if (/^[A-Za-zÀ-ÿ0-9 ]+$/.test(text) && text.length * fontSize * 1.1 <= maxWidth) {
+      node.style.removeProperty("font-size");
+      return;
+    }
     node.style.fontSize = `${fontSize}px`;
     const width = node.getComputedTextLength();
     if (width > maxWidth)

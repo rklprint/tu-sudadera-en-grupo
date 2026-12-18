@@ -1,5 +1,7 @@
 # Camiseta Gildan 2000 Ultra Cotton
 
+La [serie de presentación v2](TSG-PREMIUM-MOTION.md) conserva las tarifas de esta ficha. Para el lienzo nuevo se aplican [las guías de Studio](STUDIO-CALIBRATION-V2.md). Las medidas de montaje que figuran más abajo corresponden a la serie histórica.
+
 Confirmación del titular, 16 de septiembre de 2026. Modelo contrastado en [Falk&Ross](https://www.falk-ross.eu/es/Productos/Camisetas/Camiseta-adulto-Ultra.html), referencia de proveedor 2000, artículo 102.09. Medidas de prenda extendida en cm del [catálogo europeo Gildan 2025](https://online.flippingbook.com/view/330927628), tabla 2000/2400: S 46×71, M 51×74, L 56×76, XL 61×79, 2XL 66×81, 3XL 71×84. Se mantiene el surtido S–3XL; disponibilidad por color/talla a confirmar antes de producir.
 
 Tarifa facilitada por el titular, IVA incluido: 5–10: 15 €; 11–20: 13 €; 21–30: 11 €; 31–40: 9,50 €; 41–50: 9 €; 51–75: 8,50 €; 76–99: 8 €; 100+: consultar. Base igual que sudaderas: prenda, DTF pecho/espalda, nombre y envío conjunto a Península. Mismos suplementos, incluidos manga DTF +1 € y bandera bordada +2 €. No se vuelve a sumar IVA.

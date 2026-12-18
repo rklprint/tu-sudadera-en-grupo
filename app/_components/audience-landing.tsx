@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { BRAND } from "@/lib/brand";
 import { publicCatalog } from "@/lib/public-catalog";
 import { SITE_URL } from "@/lib/site";
-import { storefrontPhoto } from "@/lib/storefront-photo";
+import { GarmentLookbook } from "./garment-lookbook";
+import { storefrontColorName } from "@/lib/storefront-photo";
 import { supportsLiveDesign } from "@/lib/name-layout";
 import { LiveArtwork } from "./live-artwork";
 import { audiencePages, type AudiencePageData } from "../_content/audiences";
@@ -72,11 +73,9 @@ export async function AudienceLanding({ data }: { data: AudiencePageData }) {
           </div>
           {product && color?.frontImage && (
             <figure className={`${s.audiencePhoto} ${a.photo}`}>
-              <Image unoptimized priority src={storefrontPhoto(color.frontImage, "front")}
-                alt={`${product.name} en ${color.name.toLocaleLowerCase("es")}, vista delantera`}
-                width={product.category === "hoodie" ? 1139 : 2000} height={product.category === "hoodie" ? 1381 : 2000} />
+              <GarmentLookbook product={product} color={color} design={design} priority />
               <figcaption className={a.caption}>
-                <span>{product.model} · {color.name}</span>
+                <span>{product.model} · {storefrontColorName(color)}</span>
                 {design && <span className={a.sample}>
                   <span className={a.thumb} data-monochrome={design.preview?.recolorable || undefined}>
                     {live

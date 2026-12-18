@@ -8,9 +8,11 @@ import { trackProductEvent } from "./analytics";
 
 // One per browser tab. Deliberately excludes all the contact form fields.
 const SESSION_KEY = "tsg.studio.session.v1";
+const ORIGINAL_KEY = "tsg.studio.original.v1";
 const CONSULT_KEY = "tsg.consult.design";
 type Session = { draft: DesignDraft; quantityChosen: boolean; inkChosen: boolean };
 let state: Session | null | undefined;
+let original: Session | null | undefined;
 let consultation: DesignDraft | null | undefined;
 const listeners = new Set<() => void>();
 function subscribe(listener: () => void) {
@@ -18,25 +20,51 @@ function subscribe(listener: () => void) {
   function restore(e: PageTransitionEvent) {
     if (!e.persisted) return;
     state = undefined;
+    original = undefined;
     consultation = undefined;
     listener();
   }
   window.addEventListener("pageshow", restore);
   return () => { listeners.delete(listener); window.removeEventListener("pageshow", restore); };
 }
-function session() {
-  if (typeof window === "undefined") return null;
-  if (state !== undefined) return state;
+function readSession(key: string) {
   try {
-    const raw = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    const raw = JSON.parse(sessionStorage.getItem(key) || "null");
     const draft = readDraft(raw?.draft);
-    state = draft ? {
+    return draft ? {
       draft,
       quantityChosen: raw.quantityChosen === true || draft.quantity === null,
       inkChosen: raw.inkChosen === true || (raw.inkChosen === undefined && draft.printColor !== DEFAULT_DRAFT.printColor),
     } : null;
-  } catch { state = null; }
+  } catch { return null; }
+}
+function session() {
+  if (typeof window === "undefined") return null;
+  if (state === undefined) state = readSession(SESSION_KEY);
   return state;
+}
+function savedOriginal() {
+  if (typeof window === "undefined") return null;
+  if (original === undefined) original = readSession(ORIGINAL_KEY);
+  return original;
+}
+export function hasPersonalDesign(draft: DesignDraft | null, inkChosen: boolean) {
+  return Boolean(draft && (inkChosen || draft.rendering === "reference" || draft.names || draft.name ||
+    draft.year !== DEFAULT_DRAFT.year || draft.frontLogo || draft.frontType !== DEFAULT_DRAFT.frontType ||
+    draft.frontText !== DEFAULT_DRAFT.frontText || draft.frontTexts?.name ||
+    (draft.frontTexts && draft.frontTexts.coordinates !== DEFAULT_DRAFT.frontText) ||
+    draft.frontTechnique !== DEFAULT_DRAFT.frontTechnique || draft.sleeveFlag !== "none" ||
+    draft.sleeveDetail || draft.sleeveTechnique !== DEFAULT_DRAFT.sleeveTechnique));
+}
+export function useOriginalDesign() {
+  return useSyncExternalStore(subscribe, () => Boolean(savedOriginal()), () => false);
+}
+export function restoreOriginalDesign() {
+  const saved = savedOriginal();
+  if (!saved) return null;
+  original = null;
+  try { sessionStorage.removeItem(ORIGINAL_KEY); } catch { /* Optional storage */ }
+  return publish(saved.draft, saved.quantityChosen, saved.inkChosen);
 }
 const current = () => session()?.draft ?? null;
 const hasAmount = () => session()?.quantityChosen ?? false;
@@ -136,8 +164,29 @@ export function editorDraft(query: URLSearchParams) {
       return publish(matches ? { ...original, quantity: saved.quantity } : saved, true, true);
     }
   }
-  const result = mergeSelection(current() || DEFAULT_DRAFT, query);
-  return publish(result, hasAmount() || query.has("quantity"), hasInk() || query.has("printColor") || query.has("designFields"));
+  const previous = session();
+  const demo = query.get("escena") === "1";
+  if (demo && query.get("ejemplo") === "1" && previous) {
+    // Keep an untouched copy, including hidden fields, cached logos and explicit choices.
+    // Trying a second scene must never overwrite that copy or the 30-day local save.
+    if (!savedOriginal()) {
+      original = previous;
+      try { sessionStorage.setItem(ORIGINAL_KEY, JSON.stringify(original)); }
+      catch { /* Client navigation also works with the in-memory backup. */ }
+    }
+    const example = mergeSelection(DEFAULT_DRAFT, query);
+    return publish({ ...example, quantity: previous.draft.quantity }, previous.quantityChosen, false);
+  }
+  const params = new URLSearchParams(query);
+  if (demo && previous) {
+    if (previous.inkChosen) params.delete("printColor");
+    if (hasPersonalDesign(previous.draft, previous.inkChosen)) {
+      params.delete("frontText");
+      params.delete("frontType");
+    }
+  }
+  const result = mergeSelection(previous?.draft || DEFAULT_DRAFT, params);
+  return publish(result, hasAmount() || params.has("quantity"), hasInk() || (!demo && params.has("printColor")) || params.has("designFields"));
 }
 
 export function productChange(draft: DesignDraft, product: CatalogProduct): Partial<DesignDraft> | null {

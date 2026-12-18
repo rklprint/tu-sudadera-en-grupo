@@ -18,12 +18,13 @@ import {
   type DesignDraft,
 } from "@/lib/design-draft";
 import {
-  editorDraft, persistEditor, productChange, shareFingerprint, storeConsultation, updateSession,
+  editorDraft, persistEditor, productChange, restoreOriginalDesign, shareFingerprint, storeConsultation, updateSession, useOriginalDesign,
 } from "@/lib/design-session";
 import { pricingForSelection } from "@/lib/commercial";
 import { inquiryWhatsappUrl } from "@/lib/contact";
 import { isDefinitiveHoodieMockup } from "@/lib/hoodie-mockups";
-import { storefrontSwatch } from "@/lib/storefront-photo";
+import { getGarmentProfile, previewDesign } from "@/lib/garment-profile";
+import { storefrontColorName, storefrontSwatch } from "@/lib/storefront-photo";
 import { duplicateNames, EXAMPLE_NAMES, layoutNames, matchesName, parseNames, supportsLiveDesign } from "@/lib/name-layout";
 import { resolveSleeveFlag, sleevePlacement } from "@/lib/sleeve-preview";
 import { prepareLogo } from "@/lib/client-logo";
@@ -67,16 +68,18 @@ function luminance(hex: string) {
   return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
 }
 
-export function Personalizer() {
+export function Personalizer({ initialDraft, initialSide, products }: {
+  initialDraft: DesignDraft; initialSide: "front" | "back"; products?: readonly CatalogProduct[];
+}) {
   const router = useRouter();
-  const [draft, setDraft] = useState<DesignDraft>({ ...DEFAULT_DRAFT });
+  const [draft, setDraft] = useState(initialDraft);
+  const hasOriginal = useOriginalDesign();
   const [hydrated, setHydrated] = useState(false);
-  const [catalog, setCatalog] =
-    useState<readonly CatalogProduct[]>(DEFAULT_CATALOG);
+  const catalog = products ?? DEFAULT_CATALOG;
   const [saved, setSaved] = useState<DesignDraft | null>(null);
   const [step, setStep] = useState(0);
   const [returnStep, setReturnStep] = useState<number | null>(null);
-  const [side, setSide] = useState<"front" | "back">("back");
+  const [side, setSide] = useState(initialSide);
   const [zoomed, setZoomed] = useState(false);
   const [zoomMode, setZoomMode] = useState<"garment" | "detail" | "print" | "sleeve">("detail");
   const [search, setSearch] = useState("");
@@ -95,7 +98,7 @@ export function Personalizer() {
   const [sharing, setSharing] = useState(false);
   const [sharingAvailable, setSharingAvailable] = useState(false);
   const [consent, setConsent] = useState(false);
-  const [catalogNotice, setCatalogNotice] = useState("");
+  const catalogNotice = !products ? REFERENCE_NOTICE : products.length ? "" : "Ahora mismo no hay prendas disponibles.";
   const dialog = useRef<HTMLDialogElement>(null);
   const zoomOpener = useRef<HTMLButtonElement>(null);
   const compareOpener = useRef<HTMLButtonElement>(null);
@@ -194,27 +197,14 @@ export function Personalizer() {
         /* Storage can be unavailable. */
       }
     });
-    const controller = new AbortController();
-    fetch("/api/catalogo", { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error();
-        const data = await response.json();
-        if (!Array.isArray(data.products)) throw new Error();
-        setCatalog(data.products);
-        setCatalogNotice(data.reference ? REFERENCE_NOTICE : data.products.length ? "" : "Ahora mismo no hay prendas disponibles.");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted)
-          setCatalogNotice(REFERENCE_NOTICE);
-      });
     void trackProductEvent("personalizador_started");
     return () => {
       active = false;
-      controller.abort();
     };
   }, []);
   const product = productForDraft(draft, catalog);
   const color = product?.colors.find((c) => c.name === draft.color);
+  const colorLabel = color ? storefrontColorName(color) : draft.color;
   const fabricLight = color && luminance(storefrontSwatch(color));
   const inkLight = luminance(draft.printColor);
   const lowContrast = fabricLight != null && inkLight != null &&
@@ -226,14 +216,15 @@ export function Personalizer() {
     ) || [];
   const design = designs.find((d) => d.id === draft.designStyle);
   const suppliedFront = product?.slug === "sudadera-gildan-18500" && isDefinitiveHoodieMockup(color?.frontImage, "front");
-  const artworkOnSide = design?.view === side && canPreviewDesign(design) ? design : undefined;
-  const focusX = artworkOnSide ? artworkOnSide.position.x + artworkOnSide.size.width / 2 : 50;
+  const profile = product && color ? getGarmentProfile(product, color, side) : undefined;
+  const artworkOnSide = design?.view === side && canPreviewDesign(design) ? previewDesign(design, profile) : undefined;
+  const focusX = artworkOnSide ? artworkOnSide.position.x + artworkOnSide.size.width / 2 : profile?.chest.x ?? 50;
   const focusY = artworkOnSide ? artworkOnSide.position.y + artworkOnSide.size.height / 2
-    : side === "back" ? 60 : suppliedFront ? 47 : 43;
+    : side === "back" ? 60 : profile?.chest.y ?? (suppliedFront ? 47 : 43);
   // Leave a margin round the full artwork, including the name and promotion.
   const detailScale = artworkOnSide
     ? Math.max(1, Math.min(6, 86 / Math.max(artworkOnSide.size.width, artworkOnSide.size.height)))
-    : side === "back" ? 2.4 : suppliedFront ? 5.7 : 2.85;
+    : side === "back" ? 2.4 : profile?.chest.scale ?? (suppliedFront ? 5.7 : 2.85);
   const live = Boolean(
     design &&
       supportsLiveDesign(design.id, design.file) &&
@@ -416,17 +407,19 @@ export function Personalizer() {
   );
   const contrastNotice = lowContrast && fabricLight != null && (live || design?.preview?.recolorable) && (
     <div className={s.notice}>
-      <p role="status">{inkName} tiene poco contraste sobre {draft.color.toLocaleLowerCase("es")}.</p>
+      <p role="status">{inkName} tiene poco contraste sobre {colorLabel.toLocaleLowerCase("es")}.</p>
       <button type="button" className={editor.help}
         onClick={() => update({ printColor: fabricLight > .2 ? "#17191d" : "#ffffff" })}>
         Probar tinta {fabricLight > .2 ? "negra" : "blanca"}
       </button>
     </div>
   );
-  const renderPreview = (fullResolution = false, previewSide = side, previewColor = color) =>
+  const renderPreview = (fullResolution = false, previewSide = side, previewColor = color, context?: "primary" | "summary") =>
     product && previewColor ? (
       <ProductPreview
         animateSideChange
+        priority={context === "primary"}
+        size={context === "summary" ? 320 : undefined}
         fullResolution={fullResolution}
         product={product}
         color={previewColor}
@@ -500,12 +493,12 @@ export function Personalizer() {
             </button>
           </div>
           <div className={`${s.previewImage} ${editor.normalCanvas}`}>
-            {renderPreview()}
+            {renderPreview(false, side, color, "primary")}
             <button className={editor.tapTarget} tabIndex={-1} aria-label="Ver detalle de la prenda" aria-haspopup="dialog" onClick={(event) => zoom(event)} />
           </div>
           <div className={editor.previewFoot}>
             <p className={s.previewCaption}>
-              <span>{product?.model || "Prenda"} · {draft.color}</span>
+              <span>{product?.model || "Prenda"} · {colorLabel}</span>
               <small>{example && side === "back" ? "Nombres de ejemplo" : "Vista orientativa"}</small>
             </p>
             {color && product && product.colors.length > 1 && (
@@ -525,11 +518,25 @@ export function Personalizer() {
           </div>
           {step > 0 && (
             <div className={editor.previousChoices} role="group" aria-label="Editar elecciones anteriores">
-              {[draft.color, design?.name || "Por definir", draft.frontType === "logo" ? "Logo" : draft.frontText || "Por definir", quantityLabel]
+              {[colorLabel, design?.name || "Por definir", draft.frontType === "logo" ? "Logo" : draft.frontText || "Por definir", quantityLabel]
                 .slice(0, step).map((value, index) => (
                   <button key={index} type="button" onClick={() => go(index, returnStep ?? step)}
                     aria-label={`Cambiar ${STEPS[index]}: ${value}`}>{value} <span aria-hidden="true">✎</span></button>
                 ))}
+            </div>
+          )}
+          {hasOriginal && (
+            <div className={s.saved}>
+              <span>Estás probando una copia.</span>
+              <button type="button" className={s.quiet} onClick={() => {
+                const original = restoreOriginalDesign();
+                if (!original) return;
+                logoRequest.current++;
+                setConsent(false);
+                setError("");
+                setDraft(original);
+                setMessage("Diseño original recuperado.");
+              }}>Recuperar mi diseño</button>
             </div>
           )}
           {saved && saved !== draft && (
@@ -572,14 +579,14 @@ export function Personalizer() {
                     </button>
                   ))}
               </div>
-              <h3 className={editor.colorTitle}>Color · {draft.color}</h3>
+              <h3 className={editor.colorTitle}>Color · {colorLabel}</h3>
               <div className={editor.swatches} role="group" aria-label="Color de la prenda">
                 {product?.colors.map((c) => (
                   <button
                     className={editor.swatch}
                     key={c.name}
-                    aria-label={c.name}
-                    title={c.name}
+                    aria-label={storefrontColorName(c)}
+                    title={storefrontColorName(c)}
                     aria-pressed={draft.color === c.name}
                     onClick={() => {
                       update({ color: c.name });
@@ -589,7 +596,7 @@ export function Personalizer() {
                     }}
                   >
                     <span aria-hidden="true" style={{ background: storefrontSwatch(c) }} />
-                    {c.name}
+                    {storefrontColorName(c)}
                   </button>
                 ))}
               </div>
@@ -1024,7 +1031,7 @@ export function Personalizer() {
               {product && color && <div className={editor.reviewPhotos} role="group" aria-label="Ambas caras de tu diseño">
                 {(["front", "back"] as const).map(view => (
                   <figure key={view}>
-                    <div className={s.previewImage}>{renderPreview(false, view)}</div>
+                    <div className={s.previewImage}>{renderPreview(false, view, color, "summary")}</div>
                     <figcaption>{view === "front" ? "Delante" : "Espalda"}</figcaption>
                   </figure>
                 ))}
@@ -1033,7 +1040,7 @@ export function Personalizer() {
               <dl className={s.summary}>
                 {[
                   ["Prenda", product?.name || draft.productSlug],
-                  ["Color", draft.color],
+                  ["Color", colorLabel],
                   ["Espalda", design?.name || "Por definir"],
                   ["Estampado", inkName],
                   ...(live ? [

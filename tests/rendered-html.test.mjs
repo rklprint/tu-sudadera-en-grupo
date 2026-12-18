@@ -84,7 +84,7 @@ test("renders every public SEO landing without thin or broken pages", async () =
 
 test("public content is server-rendered and the guided editor has a dedicated route", async () => {
   const home=await (await fetchPath('/')).text();
-  assert.match(home,/Diseñar mi sudadera/);
+  assert.match(home,/Probar este diseño/);
   assert.match(home,/aria-label="Color de la sudadera de portada"/);
   assert.match(home,/designStyle=number27/);
   assert.match(home,/href="#precios"[^>]*>(?:(?!<\/a>)[\s\S])*?Calcular precio/i);

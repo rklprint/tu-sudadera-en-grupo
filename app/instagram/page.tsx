@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LaunchHeader, LaunchFooter } from "../_components/launch-shell";
-import { CORE_COLORS } from "@/lib/catalog";
+import { publicCatalog } from "@/lib/public-catalog";
+import { storefrontColorName, storefrontPhoto } from "@/lib/storefront-photo";
 import { BRAND } from "@/lib/brand";
 import { whatsappUrl } from "@/lib/contact";
 import { createPageMetadata } from "@/lib/site";
@@ -12,7 +13,11 @@ export const metadata = createPageMetadata({
     "¿Venís de Instagram? Elegid una sudadera o camiseta para vuestro grupo, probad los diseños de la web y consultad vuestro pedido por WhatsApp.",
   path: "/instagram",
 });
-export default function InstagramLanding() {
+export const dynamic = "force-dynamic";
+export default async function InstagramLanding() {
+  const { products } = await publicCatalog();
+  const product = products.find(p => p.active && p.category === "hoodie" && p.colors.some(c => c.frontImage));
+  const color = product?.colors.find(c => c.slug === "azul-cielo" && c.frontImage) ?? product?.colors.find(c => c.frontImage);
   return (
     <div className={s.site}>
       <LaunchHeader />
@@ -44,15 +49,16 @@ export default function InstagramLanding() {
               </Link>
             </div>
           </div>
-          <Image
+          {product && color?.frontImage && <Image
             unoptimized
-            priority
-            src={CORE_COLORS[1].frontImage!}
-            width={570}
-            height={691}
-            alt="Sudadera azul cielo, base para personalizar"
+            fetchPriority="high"
+            loading="eager"
+            src={storefrontPhoto(color.frontImage, "front")}
+            width={800}
+            height={800}
+            alt={`${product.model} en ${storefrontColorName(color).toLocaleLowerCase("es")}, base para personalizar`}
             style={{ width: "100%", height: "auto" }}
-          />
+          />}
         </section>
         <nav
           className={s.productGrid}

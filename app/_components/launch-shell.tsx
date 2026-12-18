@@ -31,7 +31,7 @@ export function LaunchHeader({ home = false }: { home?: boolean }) {
       <a className={s.skip} href="#contenido">
         Saltar al contenido
       </a>
-      <header className={c.masthead}>
+      <header className={c.masthead} data-home={home || undefined}>
         <div className={`${s.header} ${s.wrap}`}>
           <Link prefetch={false} className={`${s.brand} ${c.mark}`} href="/">
             <BearMark />

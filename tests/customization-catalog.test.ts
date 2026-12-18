@@ -67,7 +67,7 @@ test('priced t-shirt keeps its own photography and shared approved designs', () 
   assert.equal(shirt.priceTiers.length, 8);
   assert.equal(designsForProduct(shirt.slug, shirt.model, []).length, 6);
   for (const color of shirt.colors) {
-    assert.ok(color.frontImage.startsWith('/products/camiseta/'));
-    assert.ok(color.backImage.startsWith('/products/camiseta/'));
+    assert.equal(color.frontImage, `/products/v2/2000/${color.slug}/front-2000.webp`);
+    assert.equal(color.backImage, `/products/v2/2000/${color.slug}/back-2000.webp`);
   }
 });

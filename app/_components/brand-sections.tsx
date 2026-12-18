@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { type CatalogProduct } from "@/lib/catalog";
+import { storefrontColorName, storefrontPhoto } from "@/lib/storefront-photo";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/contact";
 import { WhatsAppLink } from "./whatsapp-link";
 
@@ -14,7 +15,7 @@ export function GarmentDirectory({ products }: { products: readonly CatalogProdu
       const color = product.colors.find(item => item.name === "Azul cielo") || product.colors[0];
       const href = `/?productSlug=${encodeURIComponent(product.slug)}&productCategory=${product.category}#personalizador`;
       return <article key={product.slug}>
-        {color?.frontImage && <Link className="garment-card-image" href={href} aria-label={`Personalizar ${product.name.toLowerCase()}`}><Image unoptimized src={color.frontImage} width={500} height={500} alt={`${product.model}, vista frontal en ${color.name.toLowerCase()}`} /></Link>}
+        {color?.frontImage && <Link className="garment-card-image" href={href} aria-label={`Personalizar ${product.name.toLowerCase()}`}><Image unoptimized src={storefrontPhoto(color.frontImage, "front")} width={500} height={500} alt={`${product.model}, vista frontal en ${storefrontColorName(color).toLowerCase()}`} /></Link>}
         <div><span>{product.model}</span><h3>{product.category === "hoodie" ? "Vuestra sudadera" : "Vuestra camiseta"}</h3><p>{product.description}</p><strong>{price ? `Desde ${price} · 76–99 unidades` : "Presupuesto a medida"}</strong><Link href={href}>Elegir y personalizar <span aria-hidden="true">↗</span></Link></div>
       </article>;
     })}</div>

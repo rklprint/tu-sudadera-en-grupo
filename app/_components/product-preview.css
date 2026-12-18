@@ -1,3 +1,9 @@
+.product-preview-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+}
 .product-preview-frame {
   position: relative;
   width: 100%;
@@ -5,6 +11,9 @@
   aspect-ratio: 1;
   background: #fff;
 }
+.product-preview-frame[data-profile="v2"] { background: transparent; }
+.product-preview-frame[data-outgoing] { position: absolute; inset: 0; }
+.product-preview-frame[data-incoming] { pointer-events: none; }
 .product-preview-photo,
 .product-preview-photo img {
   display: block;
@@ -12,15 +21,24 @@
   height: 100%;
   object-fit: contain;
 }
-@media (scripting: enabled) {
-  .product-preview-frame[data-loading-photo] { visibility: hidden; }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .product-preview-frame[data-turn] { animation: garment-side-in .2s ease-out; }
+  .product-preview-stack[data-motion="fade"] > :not([data-outgoing]) { animation: garment-dissolve .22s ease-out both; }
+  .product-preview-stack[data-motion="turn"] > [data-outgoing] { animation: garment-turn-out .4s ease-in-out both; }
+  .product-preview-stack[data-motion="turn"] > :not([data-outgoing]) { animation: garment-turn-in .4s ease-in-out both; }
 }
-@keyframes garment-side-in {
-  from { opacity: .6; }
+@keyframes garment-dissolve {
+  from { opacity: 0; }
   to { opacity: 1; }
+}
+@keyframes garment-turn-out {
+  from { opacity: 1; rotate: y 0deg; }
+  30% { opacity: 1; }
+  64%, to { opacity: 0; rotate: y 36deg; }
+}
+@keyframes garment-turn-in {
+  from, 35% { opacity: 0; rotate: y -36deg; }
+  72% { opacity: 1; }
+  to { opacity: 1; rotate: y 0deg; }
 }
 .product-preview-artwork {
   display: flex;

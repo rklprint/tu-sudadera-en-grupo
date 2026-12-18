@@ -25,7 +25,8 @@ test('changing a product preserves the draft and uses the matching color pair on
   const product=productForDraft(shirt)!;
   assert.equal(shirt.name,'ANA');assert.equal(shirt.names,original.names);assert.equal(shirt.quantity,40);
   const color=product.colors.find(c=>c.name===shirt.color)!;
-  assert.match(color.frontImage!,/camiseta\/verde-oliva\/front/);assert.match(color.backImage!,/camiseta\/verde-oliva\/back/);
+  assert.equal(color.frontImage, '/products/v2/2000/verde-oliva/front-2000.webp');
+  assert.equal(color.backImage, '/products/v2/2000/verde-oliva/back-2000.webp');
   assert.equal(productForDraft({...original,productSlug:'missing'}),undefined);
 });
 test('calculator links keep the chosen product, quantity and color when saved and restored', () => {

@@ -1,4 +1,8 @@
-# Mockups definitivos de sudadera
+# Mockups de sudadera
+
+La [colección v2 y su procedimiento](TSG-PREMIUM-MOTION.md) se aplican al catálogo público de referencia. Las [guías actuales de impresión](STUDIO-CALIBRATION-V2.md) corresponden al nuevo lienzo cuadrado.
+
+## Registro histórico de la serie original
 
 Los 18 WebP aportados por el titular (1139 × 1381) son la fuente del zoom. `hoodie-assets-provenance.json` conserva nombres y SHA-256. La portada, las fichas y el lienzo normal hasta 900 px utilizan copias WebP ligeras en `storefront` con el mismo encuadre. Al ampliar, el personalizador carga el original de esa vista y color. Cada color tiene frontal con lazo y espalda propios. El identificador `gris` corresponde a `gris-oscuro`.
 

@@ -43,7 +43,18 @@ export function GroupPriceSelector({ products, reference, initialSlug = "", init
   const unitPrice = pricing?.quotedUnitPriceCents ?? null;
   const next = valid && product ? nextPrice(product, quantity, draft) : null;
   const pending = invalidEntry === null && session?.quantity === null;
+  const lastQuantity = useRef(preset ?? DEFAULT_DRAFT.quantity ?? 25);
   const interaction = useRef(false);
+  function togglePending() {
+    if (pending) {
+      changeQuantity(String(lastQuantity.current));
+      return;
+    }
+    lastQuantity.current = session?.quantity ?? preset ?? DEFAULT_DRAFT.quantity ?? 25;
+    setInvalidEntry(null);
+    updateSession({ quantity: null });
+    void trackProductEvent("calculator_used", { product_slug: product?.slug, quantity: null });
+  }
   function changeQuantity(raw: string) {
     interaction.current = true;
     const n = Number(raw);
@@ -124,14 +135,17 @@ export function GroupPriceSelector({ products, reference, initialSlug = "", init
               aria-valuetext={valid && quantity >= 100 ? "100 o más prendas" : undefined}
               onChange={(event) => changeQuantity(event.currentTarget.value)} />
             <div className={s.marks} aria-hidden="true"><span>1</span><span>25</span><span>50</span><span>75</span><span>100+</span></div>
+            <button type="button" className={s.unknown} onClick={togglePending}>
+              {pending ? "Volver a la cantidad anterior" : "Aún no sé la cantidad"}
+            </button>
             <div className={s.result} role="status" aria-atomic="true">
               {pending ? <p>Cantidad por confirmar. Introduce una estimación para ver el precio.</p> :
                 !valid ? <p id="group-price-error">Introduce una cantidad entera entre 1 y 10.000 prendas.</p> : (
                 <>
-                  <span>{tierLabel ? `Tramo de ${tierLabel} prendas` : `${quantity} prendas`}</span>
+                  <span key={priceBand}>{tierLabel ? `Tramo de ${tierLabel} prendas` : `${quantity} prendas`}</span>
                   {unitPrice !== null ? <>
                     <strong ref={price}>{euros(unitPrice)} <small>/ unidad</small></strong>
-                    <p>{euros(unitPrice * quantity)} en total · IVA incluido</p>
+                    <p key={quantity} className={s.total}>{euros(unitPrice * quantity)} en total · IVA incluido</p>
                     {!!pricing?.commonExtrasCents && <p>Incluye {euros(pricing.commonExtrasCents)} de extras por prenda.</p>}
                     {next && <p className={s.next}>Con {next.next} prendas, {euros(next.newUnit)} por persona.{next.difference > 0 && <strong> Ahorráis {euros(next.difference)} en el total del grupo.</strong>}</p>}
                   </> : <>
@@ -141,13 +155,16 @@ export function GroupPriceSelector({ products, reference, initialSlug = "", init
                 </>
               )}
             </div>
-            {valid && <div className={s.actions}>
+            {(valid || pending) && <div className={s.actions}>
               <Link prefetch={false} className={unitPrice === null ? s.link : s.cta}
-                href={{ pathname: "/personalizador", query: { productSlug: product.slug, quantity } }}>
+                href={{ pathname: "/personalizador", query: {
+                  productSlug: product.slug, quantity: pending ? "pending" : quantity,
+                  ...(session && session.rendering !== "reference" ? { designStyle: session.designStyle, color: session.color } : {}),
+                } }}>
                 Personalizar esta prenda <span aria-hidden="true">↗</span>
               </Link>
               <Link prefetch={false} className={unitPrice === null ? s.cta : s.link}
-                href={{ pathname: "/presupuesto", query: { prenda: product.slug, quantity } }}>
+                href={{ pathname: "/presupuesto", query: { prenda: product.slug, quantity: pending ? "pending" : quantity } }}>
                 Pedir presupuesto <span aria-hidden="true">↗</span>
               </Link>
             </div>}

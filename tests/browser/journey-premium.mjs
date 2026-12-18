@@ -6,7 +6,7 @@ import { createServer } from "node:https";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 const { chromium, webkit } = createRequire(import.meta.url)("playwright");
-const dir = "outputs/premium";
+const dir = "outputs/motion";
 const result = [];
 const port = Number(process.env.QA_PORT || 4173);
 const tls = createServer({
@@ -114,6 +114,11 @@ async function journey(browser, engine) {
   await wait();
   await button(gallery,"Ver delante").click(); await wait();
   await button(gallery,"Ver espalda").click(); await wait();
+  await button(gallery,"Ampliar la prenda").click(); await wait();
+  const enlarged = page.getByRole("dialog",{name:"Vista ampliada de la galería"});
+  await enlarged.locator(".product-preview-photo img").last().evaluate(img=>img.decode());
+  await button(enlarged,"Cerrar").click();
+  await enlarged.waitFor({state:"hidden"});
   const cta = gallery.getByRole("link",{name:/Quiero este diseño/});
   assert.equal(new URL(await cta.getAttribute("href"),base).searchParams.get("quantity"),"31");
   await cta.click(); await ready(page);
@@ -139,30 +144,30 @@ async function journey(browser, engine) {
   const quantity = page.getByLabel("Cantidad aproximada");
   await quantity.click();
   await quantity.press("ControlOrMeta+a");
-  await quantity.pressSequentially("32", {delay:80});
-  assert.equal(await quantity.inputValue(),"32");
-  await page.getByText(/832,00\s*€ en total/).first().waitFor();
+  await quantity.pressSequentially("35", {delay:80});
+  assert.equal(await quantity.inputValue(),"35");
+  await page.getByText(/910,00\s*€ en total/).first().waitFor();
   await wait();
   await step(page,5).click(); await wait();
   await button(preview,"Ampliar prenda").click(); await wait();
   await button(dialog,"Cerrar").click();
   await page.getByRole("button",{name:"Guardar en este navegador"}).click();
   await page.getByRole("button",{name:/Pedir presupuesto/}).click(); await ready(page);
-  await page.getByText(/Granate · 32 unidades/).first().waitFor();
+  await page.getByText(/Granate · 35 unidades/).first().waitFor();
   await page.getByRole("link",{name:"Modificar idea"}).click(); await ready(page);
   const d = await read(page);
-  assert.deepEqual([d.quantity,d.color,d.names,d.frontText,d.sleeveFlag,d.designStyle],[32,"Granate",names,"CLASE 27","spain","number27"]);
+  assert.deepEqual([d.quantity,d.color,d.names,d.frontText,d.sleeveFlag,d.designStyle],[35,"Granate",names,"CLASE 27","spain","number27"]);
   assert.doesNotMatch(page.url(),/Andrés|Lucía|CLASE|data:/);
   await step(page,2).click(); await wait();
   assert.equal(await page.locator("textarea").inputValue(),names);
   for (const selector of ['main input[type=number]', '[aria-label="Pasos del personalizador"]', '#group-price-quantity']) {
     await page.goBack();
     await page.waitForTimeout(500);
-    assert.equal((await read(page)).quantity, 32);
+    assert.equal((await read(page)).quantity, 35);
     await page.locator(selector).first().waitFor();
   }
   await page.waitForURL(/#inspiracion/);
-  assert.equal(await amount.inputValue(),"32");
+  assert.equal(await amount.inputValue(),"35");
   assert.equal((await read(page)).color,"Granate");
   await scroll(gallery);
   assert.deepEqual(errors,[]);
